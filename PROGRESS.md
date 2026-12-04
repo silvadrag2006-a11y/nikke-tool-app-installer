@@ -44,7 +44,7 @@
 ### Phase 2: Bộ công cụ bảo trì UI (UI Maintenance Workbench)
 - [x] **`tools/roi_calibrator.py`:** Live View (WGC) + Load PNG từ `logs/spike_test_capture.png` / `logs/incidents/`; vẽ/kéo thả/chỉnh từng pixel ROI (`Arrow` / `Shift+Arrow`); Live Test Bench (Template score, OCR output, Red Dot / Button active); lưu `selectors_roi.json` tự động tạo bản backup `.bak.json`.
 - [x] **`tools/asset_cropper.py`:** Nạp frame trực tiếp từ game (WGC) hoặc file PNG; Zoom 6x kèm snap nhanh từ ROI có sẵn; chuẩn hóa tên `[tinh_nang]_[loai]_[ten_mo_ta].png`; self-check điểm khớp `>= 0.95` ngay sau khi lưu.
-- [ ] Thu thập bộ ảnh mẫu & ROI nền tảng đầu tiên cho Lobby, Menu, Popup chung, và các nút hệ thống (dùng trực tiếp 2 công cụ trên với game thật).
+- [x] Thu thập bộ ảnh mẫu & ROI nền tảng đầu tiên cho **Lobby** (`lobby_anchor_nav.png`, `lobby_btn_*`, `common_indicator_gem.png`, `outpost_red_dot`, `gems_amount`, `credits_amount` — tất cả đạt `score=1.0000`). Còn các màn con (Outpost/Advise/Arena/Sim Room...) sẽ cắt tiếp khi có ảnh chụp từng màn.
 
 ### Phase 3: Lõi điều phối, Bảo vệ & Phím tắt
 - [x] **State Machine Base (`core/state_machine/base.py`):** Định nghĩa `BaseStateMachine`, `BotContext`, `StateStepResult`, tích hợp tự động `PopupInterceptor -> Watchdog -> handle_state`.

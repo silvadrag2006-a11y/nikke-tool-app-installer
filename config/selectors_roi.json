@@ -2,8 +2,119 @@
   "resolution": "1280x720",
   "screens": {
     "lobby": {
-      "anchors": [],
-      "rois": {}
+      "anchors": [
+        {
+          "name": "lobby_nav_icon",
+          "asset_key": "anchors/lobby_anchor_nav.png",
+          "box": [
+            600,
+            628,
+            680,
+            712
+          ]
+        }
+      ],
+      "rois": {
+        "shop_btn": {
+          "box": [
+            305,
+            465,
+            442,
+            525
+          ],
+          "purpose": "template_search"
+        },
+        "outpost_btn": {
+          "box": [
+            302,
+            522,
+            452,
+            594
+          ],
+          "purpose": "template_search"
+        },
+        "outpost_red_dot": {
+          "box": [
+            435,
+            514,
+            456,
+            535
+          ],
+          "purpose": "red_dot_check"
+        },
+        "ark_btn": {
+          "box": [
+            828,
+            450,
+            982,
+            520
+          ],
+          "purpose": "template_search"
+        },
+        "ark_red_dot": {
+          "box": [
+            965,
+            448,
+            982,
+            465
+          ],
+          "purpose": "red_dot_check"
+        },
+        "campaign_btn": {
+          "box": [
+            818,
+            525,
+            982,
+            615
+          ],
+          "purpose": "template_search"
+        },
+        "friends_btn": {
+          "box": [
+            1218,
+            150,
+            1270,
+            206
+          ],
+          "purpose": "template_search"
+        },
+        "mail_btn": {
+          "box": [
+            1212,
+            10,
+            1245,
+            38
+          ],
+          "purpose": "template_search"
+        },
+        "gems_amount": {
+          "box": [
+            550,
+            14,
+            612,
+            38
+          ],
+          "purpose": "ocr_number"
+        },
+        "credits_amount": {
+          "box": [
+            674,
+            14,
+            738,
+            38
+          ],
+          "purpose": "ocr_number"
+        },
+        "gem_icon_top": {
+          "box": [
+            518,
+            10,
+            550,
+            40
+          ],
+          "purpose": "gem_icon_check"
+        }
+      }
     }
   }
 }
