@@ -164,7 +164,12 @@ class WindowCapturer:
         if not found:
             raise RuntimeError(f"Game window matching '{self.title_pattern}' not found.")
         hwnd, title = found
-        if ctypes.windll.user32.IsIconic(hwnd):
+        user32 = ctypes.windll.user32
+        if user32.IsIconic(hwnd):
+            # Auto-restore minimized window (SW_RESTORE = 9) so WGC can capture frames
+            user32.ShowWindow(hwnd, 9)
+            time.sleep(0.35)
+        if user32.IsIconic(hwnd):
             raise RuntimeError(f"Game window '{title}' (hwnd={hwnd}) is minimized.")
         geom = get_window_geometry(hwnd, title)
         if geom.client_width <= 0 or geom.client_height <= 0:

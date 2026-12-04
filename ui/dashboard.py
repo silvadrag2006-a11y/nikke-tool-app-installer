@@ -275,6 +275,7 @@ class DashboardApp:
         self._make_btn(top, "▶ Start", COLORS["green"], "#052E16", self._start_worker).pack(side=tk.LEFT, padx=3)
         self._make_btn(top, "⏸ Pause/Resume", COLORS["amber"], "#451A03", self._toggle_pause).pack(side=tk.LEFT, padx=3)
         self._make_btn(top, "⏹ Stop After Step", COLORS["panel"], COLORS["fg"], lambda: self.cmd_queue.put("STOP_AFTER_STEP")).pack(side=tk.LEFT, padx=3)
+        self._make_btn(top, "🔄 Reset Day", COLORS["panel"], COLORS["accent"], self._reset_session_day).pack(side=tk.LEFT, padx=3)
         self._make_btn(top, "⛔ EMERGENCY STOP (F8)", COLORS["red"], "#FFFFFF", lambda: self.cmd_queue.put("EMERGENCY_STOP")).pack(side=tk.LEFT, padx=(8, 12))
 
         # Status Badges on right
@@ -409,6 +410,14 @@ class DashboardApp:
         if not self.worker or not self.worker.is_alive():
             return
         self.cmd_queue.put("RESUME" if self.worker.bot_status == "PAUSED" else "PAUSE")
+
+    def _reset_session_day(self) -> None:
+        state_file = DATA_ROOT / "logs" / "session_state.json"
+        if state_file.exists():
+            state_file.unlink()
+        self.queue_tree.delete(*self.queue_tree.get_children())
+        self.log_buffer.append((datetime.now().strftime("%H:%M:%S"), "INFO", "Session state reset! All tasks are PENDING."))
+        self._render_logs()
 
     def _poll_telemetry(self) -> None:
         while True:
