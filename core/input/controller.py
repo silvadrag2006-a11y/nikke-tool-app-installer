@@ -135,12 +135,15 @@ class InputController:
             time.sleep(random.uniform(0.03, 0.07))
             user32.PostMessageW(hwnd, WM_LBUTTONUP, 0, lparam)
         else:
-            import pydirectinput
-
             ensure_foreground(hwnd)
+            user32 = ctypes.windll.user32
             sx = client_origin[0] + cx
             sy = client_origin[1] + cy
-            pydirectinput.click(sx, sy)
+            user32.SetCursorPos(sx, sy)
+            time.sleep(0.03)
+            user32.mouse_event(0x0002, 0, 0, 0, 0)  # MOUSEEVENTF_LEFTDOWN
+            time.sleep(random.uniform(0.04, 0.07))
+            user32.mouse_event(0x0004, 0, 0, 0, 0)  # MOUSEEVENTF_LEFTUP
 
         self._random_delay()
         return record
@@ -209,23 +212,23 @@ class InputController:
             logger.info("[DRY-RUN] drag (%d,%d) -> (%d,%d) target=%s", x1, y1, x2, y2, target)
             return record
 
-        import pydirectinput
-
+        user32 = ctypes.windll.user32
         size = client_size or (self.target_width, self.target_height)
         cx1, cy1 = self._scale_to_client(x1, y1, size)
         cx2, cy2 = self._scale_to_client(x2, y2, size)
         sx1, sy1 = client_origin[0] + cx1, client_origin[1] + cy1
         sx2, sy2 = client_origin[0] + cx2, client_origin[1] + cy2
 
-        pydirectinput.moveTo(sx1, sy1)
-        pydirectinput.mouseDown()
+        user32.SetCursorPos(sx1, sy1)
+        time.sleep(0.03)
+        user32.mouse_event(0x0002, 0, 0, 0, 0)
         for step in range(1, max(1, steps) + 1):
             t = step / max(1, steps)
             ix = round(sx1 + (sx2 - sx1) * t)
             iy = round(sy1 + (sy2 - sy1) * t)
-            pydirectinput.moveTo(ix, iy)
+            user32.SetCursorPos(ix, iy)
             time.sleep(0.015)
-        pydirectinput.mouseUp()
+        user32.mouse_event(0x0004, 0, 0, 0, 0)
         self._random_delay()
         return record
 
