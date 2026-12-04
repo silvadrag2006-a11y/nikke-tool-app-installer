@@ -115,6 +115,368 @@
           "purpose": "gem_icon_check"
         }
       }
+    },
+    "outpost": {
+      "anchors": [
+        {
+          "name": "outpost_title",
+          "asset_key": "anchors/outpost_anchor_title.png",
+          "box": [
+            2,
+            8,
+            80,
+            38
+          ]
+        }
+      ],
+      "rois": {
+        "back_btn": {
+          "box": [
+            2,
+            662,
+            95,
+            706
+          ],
+          "purpose": "template_search"
+        },
+        "home_btn": {
+          "box": [
+            90,
+            662,
+            134,
+            706
+          ],
+          "purpose": "template_search"
+        },
+        "command_center_btn": {
+          "box": [
+            580,
+            582,
+            698,
+            656
+          ],
+          "purpose": "template_search"
+        },
+        "bulletin_board_btn": {
+          "box": [
+            640,
+            650,
+            716,
+            716
+          ],
+          "purpose": "template_search"
+        },
+        "defense_claim_btn": {
+          "box": [
+            1090,
+            650,
+            1230,
+            716
+          ],
+          "purpose": "template_search"
+        },
+        "dispatch_board_btn": {
+          "box": [
+            640,
+            650,
+            716,
+            716
+          ],
+          "purpose": "template_search"
+        }
+      }
+    },
+    "outpost_command_center_modal": {
+      "anchors": [
+        {
+          "name": "modal_enter",
+          "asset_key": "buttons/outpost_btn_modal_enter.png",
+          "box": [
+            640,
+            658,
+            800,
+            712
+          ]
+        }
+      ],
+      "rois": {
+        "enter_btn": {
+          "box": [
+            640,
+            658,
+            800,
+            712
+          ],
+          "purpose": "template_search"
+        },
+        "close_btn": {
+          "box": [
+            480,
+            658,
+            640,
+            712
+          ],
+          "purpose": "template_search"
+        }
+      }
+    },
+    "command_center": {
+      "anchors": [
+        {
+          "name": "command_center_title",
+          "asset_key": "anchors/command_center_anchor_title.png",
+          "box": [
+            2,
+            8,
+            110,
+            38
+          ]
+        }
+      ],
+      "rois": {
+        "advise_btn": {
+          "box": [
+            472,
+            435,
+            616,
+            480
+          ],
+          "purpose": "template_search"
+        },
+        "back_btn": {
+          "box": [
+            2,
+            662,
+            95,
+            706
+          ],
+          "purpose": "template_search"
+        }
+      }
+    },
+    "advise_list": {
+      "anchors": [
+        {
+          "name": "advise_title",
+          "asset_key": "anchors/advise_anchor_title.png",
+          "box": [
+            550,
+            75,
+            725,
+            120
+          ]
+        }
+      ],
+      "rois": {
+        "attempts_remaining": {
+          "box": [
+            710,
+            165,
+            830,
+            195
+          ],
+          "purpose": "ocr_number"
+        },
+        "nikke_grid_area": {
+          "box": [
+            80,
+            210,
+            1200,
+            660
+          ],
+          "purpose": "template_search"
+        },
+        "back_btn": {
+          "box": [
+            2,
+            662,
+            95,
+            706
+          ],
+          "purpose": "template_search"
+        }
+      }
+    },
+    "ark": {
+      "anchors": [
+        {
+          "name": "ark_title",
+          "asset_key": "anchors/ark_anchor_title.png",
+          "box": [
+            2,
+            8,
+            52,
+            38
+          ]
+        }
+      ],
+      "rois": {
+        "tribe_tower_btn": {
+          "box": [
+            670,
+            158,
+            805,
+            322
+          ],
+          "purpose": "template_search"
+        },
+        "simulation_room_btn": {
+          "box": [
+            460,
+            258,
+            595,
+            428
+          ],
+          "purpose": "template_search"
+        },
+        "arena_btn": {
+          "box": [
+            690,
+            332,
+            810,
+            502
+          ],
+          "purpose": "template_search"
+        },
+        "interception_btn": {
+          "box": [
+            495,
+            458,
+            615,
+            622
+          ],
+          "purpose": "template_search"
+        },
+        "back_btn": {
+          "box": [
+            2,
+            662,
+            95,
+            706
+          ],
+          "purpose": "template_search"
+        }
+      }
+    },
+    "simulation_room_hub": {
+      "anchors": [
+        {
+          "name": "sim_title",
+          "asset_key": "anchors/sim_anchor_title.png",
+          "box": [
+            545,
+            338,
+            735,
+            418
+          ]
+        }
+      ],
+      "rois": {
+        "begin_simulation_btn": {
+          "box": [
+            560,
+            408,
+            718,
+            466
+          ],
+          "purpose": "template_search"
+        },
+        "reset_timer": {
+          "box": [
+            585,
+            305,
+            695,
+            335
+          ],
+          "purpose": "ocr_text"
+        },
+        "squad_cp": {
+          "box": [
+            1110,
+            662,
+            1185,
+            692
+          ],
+          "purpose": "ocr_number"
+        }
+      }
+    },
+    "interception_hub": {
+      "anchors": [
+        {
+          "name": "interception_title",
+          "asset_key": "anchors/interception_anchor_title.png",
+          "box": [
+            2,
+            8,
+            95,
+            38
+          ]
+        }
+      ],
+      "rois": {
+        "attempts_remaining": {
+          "box": [
+            10,
+            75,
+            120,
+            105
+          ],
+          "purpose": "ocr_number"
+        },
+        "level_s_btn": {
+          "box": [
+            710,
+            255,
+            835,
+            420
+          ],
+          "purpose": "template_search"
+        },
+        "back_btn": {
+          "box": [
+            2,
+            662,
+            95,
+            706
+          ],
+          "purpose": "template_search"
+        }
+      }
+    },
+    "campaign_field": {
+      "anchors": [
+        {
+          "name": "campaign_field_title",
+          "asset_key": "anchors/campaign_anchor_field.png",
+          "box": [
+            2,
+            8,
+            60,
+            38
+          ]
+        }
+      ],
+      "rois": {
+        "mission_banner": {
+          "box": [
+            1090,
+            70,
+            1272,
+            108
+          ],
+          "purpose": "ocr_text"
+        },
+        "back_btn": {
+          "box": [
+            2,
+            662,
+            95,
+            706
+          ],
+          "purpose": "template_search"
+        }
+      }
     }
   }
 }

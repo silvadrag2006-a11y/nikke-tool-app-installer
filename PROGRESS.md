@@ -89,4 +89,5 @@
 | Ngày | Nội Dung Thực Hiện | Kết Quả / Ghi Chú |
 |---|---|---|
 | 2026-12-04 | Đọc và phân tích toàn bộ tài liệu kiến trúc `Làm Tool Auto NIKKE.pdf` (35 trang); lập lộ trình 8 Phase và khởi tạo tệp theo dõi `PROGRESS.md`. | Hoàn tất bước lập kế hoạch. |
-| 2026-12-04 | Hoàn tất **Phase 8**: `ui/dashboard.py` (Dark Slate GUI + Queue), `core/squad_advisor.py`, `data/nikke_alias_map.json`, `data/community_comps.json`, `tools/upstream_sync.py` + `tests/test_phase8_extensions.py`. | Toàn bộ 8 Phase kiến trúc đã hoàn thiện phần mềm & kiểm thử tự động. Bước thực chiến tiếp theo là dùng `roi_calibrator.py` và `asset_cropper.py` để cắt bộ ảnh/tọa độ thật từ game NIKKE PC. |
+| 2026-12-04 | Hoàn tất **Phase 8**: `ui/dashboard.py` (Dark Slate GUI + Queue), `core/squad_advisor.py`, `data/nikke_alias_map.json`, `data/community_comps.json`, `tools/upstream_sync.py` + `tests/test_phase8_extensions.py`. | Toàn bộ 8 Phase kiến trúc đã hoàn thiện phần mềm & kiểm thử tự động. |
+| 2026-12-04 | Phân tích 8 ảnh chụp mới trong `logs/` (`outpost`, `outpost_command_center_modal`, `command_center`, `advise_list`, `ark`, `simulation_room_hub`, `interception_hub`, `campaign_field`), cắt 22 asset (`score=1.0000`), cập nhật `selectors_roi.json` (9 màn hình) và xây dựng `tools/ui_tree_explorer.py`. | Toàn bộ `29 passed` trên `pytest`. |
