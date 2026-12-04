@@ -1,0 +1,51 @@
+{
+  "version": "1.0",
+  "nikkes": {
+    "rapi": {
+      "display_name": "Rapi",
+      "variant_of": null,
+      "dialogues": [
+        {
+          "question": "Commander, what do you think is the most important quality for a squad leader?",
+          "best_answer": "Calm judgment in a crisis",
+          "points": 120,
+          "aliases": ["most important quality for a squad leader"],
+          "verified_local": true
+        },
+        {
+          "question": "The surface mission took longer than expected. Should we rest here?",
+          "best_answer": "Let's take a short break and stay alert",
+          "points": 120,
+          "aliases": ["surface mission took longer"],
+          "verified_local": true
+        }
+      ]
+    },
+    "anis": {
+      "display_name": "Anis",
+      "variant_of": null,
+      "dialogues": [
+        {
+          "question": "Ugh, it's so hot today! What should I drink?",
+          "best_answer": "An ice-cold soda",
+          "points": 120,
+          "aliases": ["so hot today what should I drink"],
+          "verified_local": true
+        }
+      ]
+    },
+    "anis_sparkling_summer": {
+      "display_name": "Anis: Sparkling Summer",
+      "variant_of": "anis",
+      "dialogues": [
+        {
+          "question": "The beach sun is blinding! What should we do first?",
+          "best_answer": "Apply sunscreen and grab a cold drink",
+          "points": 120,
+          "aliases": ["beach sun is blinding"],
+          "verified_local": true
+        }
+      ]
+    }
+  }
+}

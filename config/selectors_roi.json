@@ -1,0 +1,9 @@
+{
+  "resolution": "1280x720",
+  "screens": {
+    "lobby": {
+      "anchors": [],
+      "rois": {}
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["profile_name", "tasks"],
+  "properties": {
+    "profile_name": { "type": "string" },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["mode", "enabled", "priority", "params"],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "outpost",
+              "advise",
+              "simulation_room",
+              "campaign",
+              "rookie_arena",
+              "special_arena",
+              "interception",
+              "tribe_tower",
+              "shop",
+              "event_farm"
+            ]
+          },
+          "enabled": { "type": "boolean" },
+          "priority": { "type": "integer", "minimum": 1 },
+          "stop_on_consecutive_fails": { "type": "integer", "minimum": 1, "default": 3 },
+          "params": { "type": "object" }
+        }
+      }
+    }
+  }
+}

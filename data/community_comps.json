@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "comps": [
+    {
+      "comp_id": "campaign_meta_crown_core",
+      "title": "Campaign Meta (Crown + Liter + Red Hood + SBS + Naga)",
+      "source": "community_meta_2026",
+      "updated_at": "2026-12-01",
+      "context": {
+        "mode": "campaign",
+        "boss_or_tag": "general_push",
+        "element_weakness": null
+      },
+      "slots": [
+        {
+          "primary_nikke_id": "crown",
+          "core_required": true,
+          "functional_role": "burst_2_buffer",
+          "substitutes": ["naga"]
+        },
+        {
+          "primary_nikke_id": "liter",
+          "core_required": true,
+          "functional_role": "burst_1_cdr",
+          "substitutes": ["d_killer_wife"]
+        },
+        {
+          "primary_nikke_id": "red_hood",
+          "core_required": false,
+          "functional_role": "burst_3_boss_dps",
+          "substitutes": ["alice", "cinderella"]
+        },
+        {
+          "primary_nikke_id": "scarlet_black_shadow",
+          "core_required": false,
+          "functional_role": "burst_3_aoe_dps",
+          "substitutes": ["modernia", "alice"]
+        },
+        {
+          "primary_nikke_id": "naga",
+          "core_required": false,
+          "functional_role": "burst_2_sustain",
+          "substitutes": ["modernia", "alice"]
+        }
+      ]
+    }
+  ]
+}

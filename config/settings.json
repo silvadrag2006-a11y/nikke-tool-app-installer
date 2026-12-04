@@ -1,0 +1,28 @@
+{
+  "window": {
+    "title_pattern": "^(NIKKE|GODDESS OF VICTORY: NIKKE)$",
+    "target_resolution": {
+      "width": 1280,
+      "height": 720
+    },
+    "allow_background_input": false
+  },
+  "vision": {
+    "template_threshold": 0.85,
+    "ocr_confidence_min": 0.65,
+    "fuzzy_match_min": 75.0,
+    "poll_interval_ms": 300
+  },
+  "safety": {
+    "block_gem_spending": true,
+    "max_retries_per_state": 3,
+    "state_timeout_sec": 30,
+    "click_delay_range_ms": [80, 180],
+    "dry_run": true
+  },
+  "runtime": {
+    "server_reset_hour_utc": 20,
+    "save_incident_screenshots": true,
+    "keep_incident_days": 14
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "nikkes": {
+    "liter": {
+      "display_name": "Liter",
+      "aliases": ["liter", "granny"],
+      "burst_stage": "B1",
+      "weapon_type": "SMG",
+      "element": "Iron",
+      "role_tags": ["burst_1_cdr", "atk_buffer", "cover_repair"]
+    },
+    "d_killer_wife": {
+      "display_name": "D: Killer Wife",
+      "aliases": ["dkw", "d killer wife", "killer wife"],
+      "burst_stage": "B1",
+      "weapon_type": "SR",
+      "element": "Electric",
+      "role_tags": ["burst_1_cdr", "pierce_support"]
+    },
+    "crown": {
+      "display_name": "Crown",
+      "aliases": ["crown", "king"],
+      "burst_stage": "B2",
+      "weapon_type": "MG",
+      "element": "Iron",
+      "role_tags": ["burst_2_buffer", "shield_taunt", "reload_support"]
+    },
+    "naga": {
+      "display_name": "Naga",
+      "aliases": ["naga"],
+      "burst_stage": "B2",
+      "weapon_type": "SG",
+      "element": "Electric",
+      "role_tags": ["burst_2_sustain", "healer", "core_dmg_buffer"]
+    },
+    "red_hood": {
+      "display_name": "Red Hood",
+      "aliases": ["rh", "red hood", "redhood"],
+      "burst_stage": "FLEX",
+      "weapon_type": "SR",
+      "element": "Iron",
+      "role_tags": ["burst_3_boss_dps", "aoe_clear", "b1_re-enter", "pierce"]
+    },
+    "scarlet_black_shadow": {
+      "display_name": "Scarlet: Black Shadow",
+      "aliases": ["sbs", "scarlet bs", "black shadow"],
+      "burst_stage": "B3",
+      "weapon_type": "RL",
+      "element": "Wind",
+      "role_tags": ["burst_3_aoe_dps", "burst_3_boss_dps", "distributed_dmg"]
+    },
+    "cinderella": {
+      "display_name": "Cinderella",
+      "aliases": ["cindy", "cinderella"],
+      "burst_stage": "B3",
+      "weapon_type": "RL",
+      "element": "Electric",
+      "role_tags": ["burst_3_boss_dps", "defender_dps"]
+    },
+    "alice": {
+      "display_name": "Alice",
+      "aliases": ["alice"],
+      "burst_stage": "B3",
+      "weapon_type": "SR",
+      "element": "Fire",
+      "role_tags": ["burst_3_boss_dps", "pierce"]
+    },
+    "modernia": {
+      "display_name": "Modernia",
+      "aliases": ["modernia", "marian"],
+      "burst_stage": "B3",
+      "weapon_type": "MG",
+      "element": "Fire",
+      "role_tags": ["burst_3_aoe_dps", "sustained_dps"]
+    }
+  }
+}

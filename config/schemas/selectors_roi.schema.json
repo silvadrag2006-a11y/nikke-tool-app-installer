@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["resolution", "screens"],
+  "properties": {
+    "resolution": { "type": "string", "pattern": "^[0-9]+x[0-9]+$" },
+    "screens": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["anchors", "rois"],
+        "properties": {
+          "anchors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "asset_key", "box"],
+              "properties": {
+                "name": { "type": "string" },
+                "asset_key": { "type": "string" },
+                "box": {
+                  "type": "array",
+                  "items": { "type": "integer" },
+                  "minItems": 4,
+                  "maxItems": 4
+                }
+              }
+            }
+          },
+          "rois": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["box", "purpose"],
+              "properties": {
+                "box": {
+                  "type": "array",
+                  "items": { "type": "integer" },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "purpose": {
+                  "type": "string",
+                  "enum": ["ocr_text", "ocr_number", "template_search", "red_dot_check", "gem_icon_check"]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0",
+  "description": "Bảng cấu hình chấm điểm ưu tiên Buff, cộng hưởng đội hình và luật ghi đè cho Simulation Room",
+  "tier_base_scores": {
+    "SSR": 40,
+    "SR": 25,
+    "R": 12,
+    "UNKNOWN": 10
+  },
+  "stat_weights": {
+    "attack_up": {
+      "base_score": 35,
+      "category": "offense",
+      "keywords": ["ATK", "Attack", "Tấn công"],
+      "stacking_penalty": 0.15
+    },
+    "crit_damage_up": {
+      "base_score": 30,
+      "category": "offense",
+      "keywords": ["Critical Damage", "Crit DMG", "Sát thương chí mạng"],
+      "stacking_penalty": 0.2
+    },
+    "crit_rate_up": {
+      "base_score": 26,
+      "category": "offense",
+      "keywords": ["Critical Rate", "Crit Rate", "Tỷ lệ chí mạng"],
+      "stacking_penalty": 0.25
+    },
+    "reload_speed_up": {
+      "base_score": 32,
+      "category": "tempo",
+      "keywords": ["Reload Speed", "Tốc độ nạp đạn"],
+      "stacking_penalty": 0.3
+    },
+    "burst_charge_speed": {
+      "base_score": 30,
+      "category": "tempo",
+      "keywords": ["Burst Gauge", "Charge Speed", "Hồi thanh Burst"],
+      "stacking_penalty": 0.25
+    },
+    "cooldown_reduction": {
+      "base_score": 34,
+      "category": "tempo",
+      "keywords": ["Cooldown", "Skill Cooldown", "Giảm hồi chiêu"],
+      "stacking_penalty": 0.35
+    },
+    "hit_rate_up": {
+      "base_score": 18,
+      "category": "utility",
+      "keywords": ["Hit Rate", "Độ chính xác"],
+      "stacking_penalty": 0.4
+    },
+    "lifesteal_hp_recovery": {
+      "base_score": 22,
+      "category": "sustain",
+      "keywords": ["HP Recovery", "Recover HP", "Drain", "Hồi phục HP", "Hút máu"],
+      "stacking_penalty": 0.35
+    },
+    "max_hp_shield": {
+      "base_score": 15,
+      "category": "sustain",
+      "keywords": ["Max HP", "Shield", "Defense", "DEF", "Khiên", "Phòng thủ"],
+      "stacking_penalty": 0.3
+    }
+  },
+  "squad_synergies": [
+    {
+      "synergy_id": "rapid_fire_mg_smg_ar",
+      "description": "Đội hình bắn liên thanh tốc độ cao (AR/MG/SMG)",
+      "trigger_tags": ["AR", "MG", "SMG"],
+      "min_matching_units": 2,
+      "bonus_by_stat": {
+        "reload_speed_up": 14,
+        "attack_up": 10,
+        "crit_rate_up": 8
+      },
+      "incompatible_keywords": ["Charge Damage", "Sniper", "Rocket Launcher"]
+    },
+    {
+      "synergy_id": "charge_sr_rl",
+      "description": "Đội hình vũ khí tụ lực (Sniper Rifle / Rocket Launcher)",
+      "trigger_tags": ["SR", "RL"],
+      "min_matching_units": 2,
+      "bonus_by_stat": {
+        "burst_charge_speed": 15,
+        "attack_up": 10,
+        "crit_damage_up": 10
+      },
+      "incompatible_keywords": ["Normal Attack Pellet", "Shotgun"]
+    },
+    {
+      "synergy_id": "shotgun_close_range",
+      "description": "Đội hình Shotgun tầm gần",
+      "trigger_tags": ["SG"],
+      "min_matching_units": 2,
+      "bonus_by_stat": {
+        "hit_rate_up": 18,
+        "reload_speed_up": 12,
+        "attack_up": 10
+      },
+      "incompatible_keywords": ["Charge Speed", "Sniper"]
+    }
+  ],
+  "situational_modifiers": {
+    "low_squad_hp": {
+      "hp_threshold_percent": 65,
+      "category_multipliers": {
+        "sustain": 1.65,
+        "offense": 0.95,
+        "tempo": 1.0,
+        "utility": 1.0
+      }
+    },
+    "pre_boss_stage": {
+      "remaining_nodes_to_boss_lte": 2,
+      "category_multipliers": {
+        "offense": 1.25,
+        "tempo": 1.15,
+        "sustain": 1.1,
+        "utility": 0.9
+      }
+    },
+    "incompatible_penalty": -35
+  },
+  "inventory_management": {
+    "max_buff_slots": 8,
+    "replace_rules": {
+      "min_score_delta_to_replace": 12.0,
+      "protect_highest_tier_if_synergy_active": true,
+      "prefer_replace_same_category_first": true,
+      "never_replace_stat_keys": ["cooldown_reduction"]
+    },
+    "fallback_when_ocr_uncertain": {
+      "pick_highest_visual_tier": true,
+      "skip_replace_if_inventory_full": true
+    }
+  }
+}

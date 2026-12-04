@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "description": "Ánh xạ hành động ngữ nghĩa sang phím tắt trên NIKKE bản PC",
+  "actions": {
+    "ACTION_NEXT_STAGE": "t",
+    "ACTION_SKIP_DIALOGUE": "]",
+    "ACTION_TOGGLE_COVER": "space",
+    "ACTION_BACK_OR_PAUSE": "esc",
+    "ACTION_SELECT_NIKKE_1": "1",
+    "ACTION_SELECT_NIKKE_2": "2",
+    "ACTION_SELECT_NIKKE_3": "3",
+    "ACTION_SELECT_NIKKE_4": "4",
+    "ACTION_SELECT_NIKKE_5": "5"
+  },
+  "global_hotkeys": {
+    "PAUSE_RESUME": "f6",
+    "STOP_AFTER_STEP": "f7",
+    "EMERGENCY_HALT": "f8"
+  }
+}

@@ -1,0 +1,15 @@
+# Python & Caches
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# Build & Installer Artifacts
+dist/
+build/work/
+*.bak.json
+
+# Runtime Logs & Incident Captures
+logs/

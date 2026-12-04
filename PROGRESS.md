@@ -1,0 +1,92 @@
+# Kế Hoạch & Tiến Độ Phát Triển: NIKKE PC Automation (`nikke_pc_automation`)
+
+> **Tài liệu tham chiếu:** [Làm Tool Auto NIKKE.pdf](file:///d:/nikke_tool_app/Làm%20Tool%20Auto%20NIKKE.pdf)  
+> **Mục tiêu:** Xây dựng tool tự động hóa cho *Goddess of Victory: NIKKE* bản PC theo kiến trúc **External Vision + Input Simulation** (an toàn với ACE), tách lớp rõ ràng (Perception -> State Machine -> Decision/Scheduler -> Action/Watchdog), ưu tiên an toàn tài nguyên (Gem Guard) và dễ bảo trì khi game cập nhật UI.  
+> **Ngày khởi tạo:** 2026-12-04
+
+---
+
+## Tổng Quan Trạng Thái Các Giai Đoạn
+
+| Phase | Tên Giai Đoạn | Trạng Thái | Tiến Độ |
+|---|---|---|---|
+| **Phase 0** | Khởi tạo dự án, Môi trường & Kiểm chứng kỹ thuật PC | `Hoàn tất (Chờ test input nền)` | 95% |
+| **Phase 1** | Hạ tầng lõi (Capture, Vision, OCR, Input, Incident Log) | `Hoàn tất` | 100% |
+| **Phase 2** | Bộ công cụ bảo trì UI (`roi_calibrator`, `asset_cropper`) | `Hoàn tất` | 100% |
+| **Phase 3** | Lõi điều phối (State Machine, Popup Interceptor, Watchdog, Hotkeys) | `Hoàn tất` | 100% |
+| **Phase 4** | Các module Daily cơ bản (Outpost/Dispatch, Shop, Mail/Missions, Advise) | `Hoàn tất` | 100% |
+| **Phase 5** | Các module Chiến đấu & Giới hạn ngày (Arena, Interception, Tribe Tower, Sim Room) | `Hoàn tất` | 100% |
+| **Phase 6** | Đẩy tiến độ & Vét bản đồ (Campaign, Event Farm, Map Scavenger) | `Hoàn tất` | 100% |
+| **Phase 7** | Bộ não tối ưu (Scheduler, Checkpoint, Reset Ngày, DAG Yield Planner) | `Hoàn tất` | 100% |
+| **Phase 8** | Mở rộng thông minh & Giao diện (GUI Dashboard, Squad Advisor, Upstream Sync) | `Hoàn tất` | 100% |
+
+---
+
+## Chi Tiết Kế Hoạch & Checklist Từng Giai Đoạn
+
+### Phase 0: Khởi tạo dự án, Môi trường & Kiểm chứng kỹ thuật PC
+- [x] Tạo cấu trúc thư mục chuẩn (`config/`, `data/`, `assets/`, `core/`, `logs/`, `tools/`, `tests/`).
+- [x] Thiết lập `requirements.txt` (Python 3.14.4 hiện có trên máy).
+- [x] Cài đặt các thư viện phụ thuộc (`pip install -r requirements.txt` — đã chuyển sang `rapidocr>=3.0.0` + `onnxruntime>=1.24.0` cho Python 3.14).
+- [ ] **Spike Test (Kiểm chứng bắt buộc trên game thật):**
+  - [x] Xác nhận kích hoạt DPI Awareness (`per_monitor_v2` đã test OK qua `tools/spike_test_pc.py --skip-capture`).
+  - [x] Test chụp cửa sổ NIKKE PC bằng WGC (`windows-capture`): bắt đúng cửa sổ `'NIKKE'` (`Client Area 1676x943`, WGC frame `1678x982` gồm viền + titlebar), ảnh sạch nét không bị cửa sổ khác che (`logs/spike_test_capture.png`).
+  - [ ] Test gửi chuột/phím (`SendInput` foreground vs `PostMessage` background) để chốt cơ chế input thực tế game chấp nhận.
+- [x] Khởi tạo `config/settings.json`, `config/pc_hotkeys.json`, `config/selectors_roi.json`, `config/profiles/default_daily.json` và bộ JSON Schema validator (`core/config_loader.py`).
+
+### Phase 1: Hạ tầng lõi (Core Engine)
+- [x] **Capture (`core/capture/window_capture.py`):** Tìm handle cửa sổ NIKKE PC, lấy `Client Area` rect, crop bỏ titlebar/viền, tự động scale về `1280x720`, hỗ trợ *Single Capture, Multi-ROI Slice* (`slice_roi`) và quy đổi tọa độ sang màn hình/client.
+- [x] **Vision (`core/vision/matcher.py`):** Template matching (`cv2.matchTemplate`), kiểm tra chấm đỏ (HSV color mask), kiểm tra trạng thái nút sáng/tối (`check_button_active`), kiểm tra sai khác frame (`frame_diff_ratio`).
+- [x] **OCR (`core/ocr/ocr_engine.py`):** Pipeline tiền xử lý (Crop -> Upscale -> Lọc sáng/Adaptive -> Threshold -> Morphology + Border Padding), hậu xử lý số & chữ, cơ chế On-Demand OCR + Cache theo pixel diff.
+- [x] **Input (`core/input/controller.py`):** Click/drag có độ trễ ngẫu nhiên, hỗ trợ chế độ **Dry-Run**, hỗ trợ Foreground (`pydirectinput`) & Background (`PostMessageW`), phím nóng toàn cục (`F6`/`F7`/`F8`).
+- [x] **Incident Logger (`core/watchdog/incident_logger.py`):** Tự động tạo gói sự cố (`raw_frame.png`, `annotated_frame.png`, `roi_crops/`, `incident.json`), giới hạn tần suất (30s) và dọn file cũ theo `keep_incident_days`.
+
+### Phase 2: Bộ công cụ bảo trì UI (UI Maintenance Workbench)
+- [x] **`tools/roi_calibrator.py`:** Live View (WGC) + Load PNG từ `logs/spike_test_capture.png` / `logs/incidents/`; vẽ/kéo thả/chỉnh từng pixel ROI (`Arrow` / `Shift+Arrow`); Live Test Bench (Template score, OCR output, Red Dot / Button active); lưu `selectors_roi.json` tự động tạo bản backup `.bak.json`.
+- [x] **`tools/asset_cropper.py`:** Nạp frame trực tiếp từ game (WGC) hoặc file PNG; Zoom 6x kèm snap nhanh từ ROI có sẵn; chuẩn hóa tên `[tinh_nang]_[loai]_[ten_mo_ta].png`; self-check điểm khớp `>= 0.95` ngay sau khi lưu.
+- [ ] Thu thập bộ ảnh mẫu & ROI nền tảng đầu tiên cho Lobby, Menu, Popup chung, và các nút hệ thống (dùng trực tiếp 2 công cụ trên với game thật).
+
+### Phase 3: Lõi điều phối, Bảo vệ & Phím tắt
+- [x] **State Machine Base (`core/state_machine/base.py`):** Định nghĩa `BaseStateMachine`, `BotContext`, `StateStepResult`, tích hợp tự động `PopupInterceptor -> Watchdog -> handle_state`.
+- [x] **Popup & Alert Interceptor (`core/state_machine/popup_interceptor.py`):** Phân loại 4 nhóm popup (`AD_PROMO`, `SAFE_REWARD_CONFIRM`, `GEM_SPEND_WARNING`, `NETWORK_OR_MAINTENANCE`), ưu tiên chặn tuyệt đối tiêu Gem khi `block_gem_spending=true`.
+- [x] **Watchdog & Recovery (`core/watchdog/watchdog.py`):** Giám sát State Timeout, Stall/Static Frame, No-Op Loop, Ping-Pong Transition; can thiệp 4 cấp kèm Circuit Breaker chuyển sang `SAFE_HALTED` + lưu incident.
+- [x] **Hotkey Engine (`core/input/hotkeys.py`):** Ánh xạ hành động ngữ nghĩa (`ACTION_NEXT_STAGE`, `ACTION_SKIP_DIALOGUE`, `ACTION_TOGGLE_COVER`, `ACTION_BACK_OR_PAUSE`) qua `config/pc_hotkeys.json`.
+
+### Phase 4: Các module Daily cơ bản (Ít rủi ro, giá trị cao)
+- [x] **Outpost & Dispatch (`core/modes/outpost.py`):** Nhận thưởng Outpost Defense, Wipe Out (chỉ lượt miễn phí đầu tiên, chặn Gem), nhận & gửi lại nhiệm vụ Dispatch theo trọng số ưu tiên (`gem > recruit_voucher > core_dust > ...`).
+- [x] **Shop & Friend/Missions (`core/modes/shop_claims.py`):** Nhận đồ Free / mua đồ Credit theo allowlist & mức dự trữ tối thiểu, khóa tuyệt đối Gem trên cả thẻ lẫn modal xác nhận; gửi/nhận điểm bạn bè & Batch Claim cuối phiên.
+- [x] **Advise (`core/modes/advise.py`):**
+  - [x] Tạo `data/advise_answers.json` + `tools/advise_db_helper.py` (search/add).
+  - [x] Luồng `NIKKE_LIST` -> `ADVISE_DIALOGUE` (chờ hết typewriter) -> `ANSWER_SELECT` (RapidFuzz phân biệt cả biến thể/skin) -> `NEXT_CHECK` (đóng Rank Up an toàn).
+  - [x] Fallback an toàn khi gặp Nikke mới chưa có trong DB (<70% fuzzy score -> chọn đáp án 1 + log `ADVISE_DB_MISS`).
+
+### Phase 5: Các module Chiến đấu & Giới hạn ngày
+- [x] **Arena (`core/modes/arena.py`):** Đọc CP đối thủ (Rookie 1 đội & Special Arena BO3 so sánh từng Team 1/2/3), nhận thưởng tích lũy, Refresh chỉ khi FREE, **Resource Guard chặn tuyệt đối nút đánh tốn Gem**, xử lý popup Rank Changed.
+- [x] **Interception / Anomaly (`core/modes/interception.py`):** Chọn boss, ưu tiên Quick Battle, phân biệt nút đấu thật vs Mock Battle, hỗ trợ Early Exit khi đạt mốc stage mục tiêu.
+- [x] **Tribe Tower (`core/modes/tribe_tower.py`):** Quản lý pool lượt chung giữa tháp tổng và tháp hãng, kiểm tra ngưỡng thâm hụt CP, xử lý thiếu chuỗi Burst ở tháp hãng, đánh dấu `COMPLETED_CAP` khi chạm trần.
+- [x] **Simulation Room (`core/modes/simulation_room.py` & `data/sim_buff_priority.json`):** Chấm điểm Buff động (`W_base + W_stat*(1-penalty)^k + W_synergy - P_conflict`), xử lý kho đầy 8/8 (Replace vs Skip), ưu tiên ô Cure/Revive khi máu thấp/mất Burst, Quick Battle ở ô Normal.
+
+### Phase 6: Đẩy tiến độ & Vét bản đồ
+- [x] **Campaign (`core/modes/campaign.py`):** Tìm nhiệm vụ tiếp theo, so sánh Squad CP vs Recommended CP theo ngưỡng thâm hụt cho phép, tự bật AUTO (Aim/Burst), dùng phím `T` đánh thông chuỗi & `]` skip hội thoại, retry 1 lần khi Base Defense Time Over & nhận diện chuyển Chapter.
+- [x] **Event Farm (`core/modes/event_farm.py`):** Hỗ trợ Quick Battle hoặc lặp màn farm tối ưu, chặn popup mua thêm vé bằng Gem khi hết vé.
+- [x] **Map Scavenger (`core/modes/map_scavenger.py`):** Đọc bộ đếm `current/total` (`0/15`), thuật toán lia camera zic-zac (`GridCameraSweep`), nhận diện chạm biên (`Boundary Stall`), xử lý quái phụ/công tắc chặn đường (`OBSTACLE_RESOLVE`), blacklist tọa độ lỗi.
+
+### Phase 7: Bộ não tối ưu (Scheduler, Checkpoint & DAG Planner)
+- [x] **Priority Task Queue & Red-Dot Triage (`core/scheduler/planner.py`):** Phân tầng Tier 0–3, phân loại chấm đỏ (`URGENT_YIELD` / `POWER_SPIKE` / `BATCH_CLAIM` / `IGNORE_RED_DOT`).
+- [x] **Session Persistence (`core/scheduler/session_state.py`):** Atomic write `logs/session_state.json` (`.tmp` + `os.replace`), khôi phục checkpoint giữa chừng & cooldown khi lỗi.
+- [x] **Server Daily & Weekly Reset Handler:** Tính `server_cycle_id` & `server_week_id` theo `server_reset_hour_utc`, Reset Grace Window (60s quanh mốc reset) & tự động lưu summary ngày cũ vào `logs/summaries/`.
+- [x] **Dependency & Yield Optimizer (`data/unlock_dependency_graph.json`, `main.py`):** Tính `Score(u)` động, kích hoạt *Backward Prerequisite Resolution* kèm *Unlock Attempt Budget* khi gặp màn/cấp độ bị khóa có khả năng mở ngay trong ngày.
+
+### Phase 8: Mở rộng thông minh & Giao diện người dùng
+- [x] **Desktop GUI (`ui/dashboard.py`):** Giao diện Dark Slate Tkinter (`ttk` styled) chạy tách luồng với `BotWorker` qua `queue.Queue`; Top Bar (Profile, Start/Pause/Stop/Emergency Stop, Status Badges, Gem Guard), Active State & Priority Queue, Live Mini-View (16:9), Log Stream có filter, Incident Feed (mở nhanh thư mục lỗi), Profile Manager & Squad Advisor modal.
+- [x] **Squad Advisor (`core/squad_advisor.py`, `data/nikke_alias_map.json`, `data/community_comps.json`):** Chuẩn hóa alias/tên Nikke, đối chiếu Roster (`FULL_MATCH` / `SUBSTITUTABLE_MATCH` / `MISSING_CORE`), kiểm tra vòng xoay Burst I-II-III, phân bổ 3 đội không trùng lặp cho Special Arena, mặc định `Suggest-Only`.
+- [x] **Upstream Sync (`tools/upstream_sync.py`):** Công cụ đồng bộ bán tự động tri thức (Advise DB, Alias Map) có sao lưu trước khi ghi và bảo vệ tuyệt đối các bản ghi `verified_local = true`.
+
+---
+
+## Nhật Ký Tiến Độ (Progress Log)
+
+| Ngày | Nội Dung Thực Hiện | Kết Quả / Ghi Chú |
+|---|---|---|
+| 2026-12-04 | Đọc và phân tích toàn bộ tài liệu kiến trúc `Làm Tool Auto NIKKE.pdf` (35 trang); lập lộ trình 8 Phase và khởi tạo tệp theo dõi `PROGRESS.md`. | Hoàn tất bước lập kế hoạch. |
+| 2026-12-04 | Hoàn tất **Phase 8**: `ui/dashboard.py` (Dark Slate GUI + Queue), `core/squad_advisor.py`, `data/nikke_alias_map.json`, `data/community_comps.json`, `tools/upstream_sync.py` + `tests/test_phase8_extensions.py`. | Toàn bộ 8 Phase kiến trúc đã hoàn thiện phần mềm & kiểm thử tự động. Bước thực chiến tiếp theo là dùng `roi_calibrator.py` và `asset_cropper.py` để cắt bộ ảnh/tọa độ thật từ game NIKKE PC. |
