@@ -127,7 +127,7 @@ class DependencyPlanner:
 
         for mode in enabled_modes:
             rt = runtime_map.get(mode, NodeRuntimeState())
-            if rt.status in ("COMPLETED", "BLOCKED_PROGRESSION", "FAILED_ERROR"):
+            if rt.status in ("COMPLETED", "BLOCKED_PROGRESSION", "FAILED_ERROR", "SAFE_HALTED"):
                 continue
 
             node_cfg = self.nodes.get(mode, {})

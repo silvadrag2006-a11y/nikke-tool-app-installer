@@ -37,6 +37,24 @@ def _pack_lparam(x: int, y: int) -> int:
     return ((y & 0xFFFF) << 16) | (x & 0xFFFF)
 
 
+def is_running_as_admin() -> bool:
+    """Return True if the current process has Administrator privileges."""
+    try:
+        return bool(ctypes.windll.shell32.IsUserAnAdmin())
+    except Exception:
+        return False
+
+
+def ensure_foreground(hwnd: int | None) -> None:
+    """Bring target window to foreground before sending SendInput/pydirectinput events."""
+    if not hwnd:
+        return
+    user32 = ctypes.windll.user32
+    if user32.GetForegroundWindow() != hwnd:
+        user32.SetForegroundWindow(hwnd)
+        time.sleep(0.08)
+
+
 @dataclass
 class InputActionRecord:
     """Record of an executed or dry-run input action."""
@@ -119,6 +137,7 @@ class InputController:
         else:
             import pydirectinput
 
+            ensure_foreground(hwnd)
             sx = client_origin[0] + cx
             sy = client_origin[1] + cy
             pydirectinput.click(sx, sy)
@@ -158,6 +177,7 @@ class InputController:
         else:
             import pydirectinput
 
+            ensure_foreground(hwnd)
             pydirectinput.press(key)
 
         self._random_delay()

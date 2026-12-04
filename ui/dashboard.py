@@ -26,6 +26,7 @@ if str(ROOT_DIR) not in sys.path:
 
 from core.capture.window_capture import WindowCapturer, normalize_resolution
 from core.config_loader import ConfigManager
+from core.input.controller import is_running_as_admin
 from core.paths import ensure_user_data_seeded, get_data_root, is_frozen
 from core.runner import LiveRunner
 from core.scheduler.planner import DependencyPlanner, NodeRuntimeState
@@ -191,6 +192,10 @@ class BotWorker(threading.Thread):
                 mapped = "COMPLETED" if status == MachineStatus.COMPLETED else status.value
                 session.update_task(nxt.mode, mapped, notes=f"Run -> {status.value}")
                 self._emit_log("INFO", f"Mode '{nxt.mode}' finished with status: {mapped}.")
+                if status == MachineStatus.SAFE_HALTED:
+                    self.bot_status = "SAFE_HALTED"
+                    self._emit_log("ERROR", "Halting worker due to SAFE_HALTED.")
+                    break
             except Exception as exc:
                 session.update_task(nxt.mode, "FAILED_ERROR", cooldown_sec=900, notes=str(exc))
                 self._emit_log("ERROR", f"Mode '{nxt.mode}' error: {exc}")
@@ -353,6 +358,8 @@ class DashboardApp:
         ttk.Button(bottom, text="🛡 Squad Advisor", command=self._open_squad_advisor).pack(side=tk.LEFT, padx=4)
         ttk.Button(bottom, text=f"🔄 Check Update (v{APP_VERSION})", command=self._check_updates).pack(side=tk.LEFT, padx=4)
         dry_lbl = "DRY-RUN: ON (Safe)" if self.settings["safety"].get("dry_run", True) else "DRY-RUN: OFF (LIVE)"
+        if not self.settings["safety"].get("dry_run", True) and not is_running_as_admin():
+            dry_lbl += " | ⚠ RUN AS ADMIN FOR NIKKE"
         tk.Label(bottom, text=dry_lbl, bg=COLORS["card"], fg=COLORS["green"] if self.settings["safety"].get("dry_run", True) else COLORS["red"], font=("Segoe UI", 9, "bold")).pack(side=tk.RIGHT)
 
     @staticmethod

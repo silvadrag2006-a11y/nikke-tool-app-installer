@@ -17,10 +17,10 @@ class ConfigError(RuntimeError):
 
 
 def load_json(path: Path) -> dict[str, Any]:
-    """Load a JSON file with UTF-8 encoding."""
+    """Load a JSON file (accepts both UTF-8 and UTF-8 with BOM from Windows tools)."""
     if not path.exists():
         raise ConfigError(f"Configuration file not found: {path}")
-    with path.open("r", encoding="utf-8") as fh:
+    with path.open("r", encoding="utf-8-sig") as fh:
         return json.load(fh)
 
 
