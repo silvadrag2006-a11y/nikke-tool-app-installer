@@ -357,6 +357,7 @@ class DashboardApp:
         ttk.Button(bottom, text="📜 Flow Editor", command=self._open_flow_editor).pack(side=tk.LEFT, padx=3)
         ttk.Button(bottom, text="🎯 ROI Calibrator", command=lambda: self._launch_tool("tools/roi_calibrator.py")).pack(side=tk.LEFT, padx=3)
         ttk.Button(bottom, text="✂️ Asset Cropper", command=lambda: self._launch_tool("tools/asset_cropper.py")).pack(side=tk.LEFT, padx=3)
+        ttk.Button(bottom, text="❓ Guide", command=self._open_guide_modal).pack(side=tk.LEFT, padx=3)
         ttk.Button(bottom, text=f"🔄 Update (v{APP_VERSION})", command=self._check_updates).pack(side=tk.LEFT, padx=3)
 
         dry_on = bool(self.settings["safety"].get("dry_run", True))
@@ -560,6 +561,65 @@ class DashboardApp:
                 messagebox.showerror("Invalid JSON", str(exc))
 
         ttk.Button(win, text="Save flow.json", command=_save).pack(pady=(0, 10))
+
+    def _open_guide_modal(self) -> None:
+        win = tk.Toplevel(self.root)
+        win.title(f"Hướng Dẫn Sử Dụng — {APP_NAME}")
+        win.geometry("760x560")
+        win.configure(bg=COLORS["card"])
+
+        wrap = tk.Frame(win, bg=COLORS["card"], padx=12, pady=10)
+        wrap.pack(fill=tk.BOTH, expand=True)
+        txt = tk.Text(
+            wrap,
+            bg="#050810",
+            fg=COLORS["fg"],
+            font=("Segoe UI", 10),
+            wrap=tk.WORD,
+            borderwidth=0,
+            padx=12,
+            pady=10,
+        )
+        scr = ttk.Scrollbar(wrap, orient=tk.VERTICAL, command=txt.yview)
+        txt.configure(yscrollcommand=scr.set)
+        txt.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        scr.pack(side=tk.RIGHT, fill=tk.Y)
+
+        guide_text = """CHÀO MỪNG ĐẾN VỚI GAME AUTO STUDIO
+
+1. GIẢI THÍCH CÁC THÀNH PHẦN TRÊN GIAO DIỆN
+• Game (Dropdown góc trên): Chọn tựa game bạn muốn chạy (mỗi game nằm trong thư mục games/<game_id>/).
+• ▶ Start / ⏸ Pause / ⏹ Stop After Step: Bắt đầu, tạm dừng hoặc dừng sạch sau bước hiện tại.
+• ⛔ EMERGENCY STOP (F8): Phím nóng dừng khẩn cấp ngay lập tức bất cứ lúc nào.
+• TARGET badge: Cho biết đã tìm thấy cửa sổ game PC (WIN: WxH) hay thiết bị giả lập Android (ADB: serial).
+• FLOW RULES (bảng bên trái): Danh sách các luật tự động đọc từ flow.json của game đang chọn.
+• LIVE MINI-VIEW: Bật "Enable Preview" để xem trực tiếp khung hình tool đang nhìn thấy.
+• RECENT INCIDENTS: Tự động lưu ảnh chụp màn hình mỗi khi có lỗi để bạn bấm "Open Folder" kiểm tra.
+• DRY-RUN: ON/OFF (góc dưới phải): Khi ON, tool chỉ giả lập chạy thử & ghi log, KHÔNG bấm chuột thật.
+
+2. QUY TRÌNH 4 BƯỚC ĐỂ AUTO MỘT GAME MỚI
+Bước 1 — Tạo Game mới (➕ New Game):
+  • Game ID: tên viết liền không dấu (ví dụ: my_rpg).
+  • Backend: chọn 'pc_wgc' (game PC) hoặc 'adb' (giả lập LDPlayer / MuMu / BlueStacks).
+  • Window Regex / ADB Serial: nhập tên cửa sổ game PC (vd: ^MyGame$) hoặc serial ADB (vd: emulator-5554).
+
+Bước 2 — Cắt Ảnh Mẫu & Khoanh Vùng (✂️ Asset Cropper & 🎯 ROI Calibrator):
+  • Mở game lên (không Minimize xuống taskbar).
+  • Dùng Asset Cropper chụp màn hình game và cắt hình các nút bấm đặc trưng lưu vào assets/.
+  • Dùng ROI Calibrator khoanh vùng chữ cần đọc (OCR), vùng tìm nút hoặc chấm đỏ, rồi bấm Test để kiểm tra.
+
+Bước 3 — Viết Kịch Bản Không Cần Code (📜 Flow Editor):
+  • Mỗi luật trong flow.json gồm 2 phần:
+    - "when": điều kiện kích hoạt (vd: red_dot_in, template_present, ocr_contains, guard_no_gem).
+    - "actions": hành động thực hiện (click_roi, click_xy, press_key, drag, wait_ms, stop_flow).
+
+Bước 4 — Chạy Thử & Chạy Thật:
+  • Bấm ▶ Start để test trước khi DRY-RUN đang ON.
+  • Khi log nhận diện đúng hết, mở config/settings.json đổi "dry_run": false để tool bấm thật.
+"""
+        txt.insert("1.0", guide_text)
+        txt.config(state=tk.DISABLED)
+        ttk.Button(win, text="Đóng", command=win.destroy).pack(pady=(0, 10))
 
     def _check_updates(self) -> None:
         def _bg() -> None:
