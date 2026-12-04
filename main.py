@@ -1,4 +1,4 @@
-"""Main CLI entry point for NIKKE PC Automation."""
+"""Main CLI entry point for Universal Game Automation Studio."""
 
 from __future__ import annotations
 
@@ -12,82 +12,63 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from core.config_loader import ConfigManager
+from core.flow_engine import BackendAdapter, FlowEngine
+from core.game_manager import GameManager
 from core.paths import ensure_user_data_seeded
-from core.runner import LiveRunner
-from core.scheduler.planner import DependencyPlanner, NodeRuntimeState
-from core.scheduler.session_state import SessionStateManager
-from core.state_machine.base import MachineStatus
 
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
-logger = logging.getLogger("nikke_main")
+logger = logging.getLogger("game_auto_main")
 
 
-def build_runtime(
-    profile_name: str,
+def run_cli(
+    game_id: str,
     dry_run_override: bool | None,
-    force_recheck: bool,
-    execute: bool = False,
+    max_ticks: int | None,
+    execute: bool,
 ) -> int:
     data_root = ensure_user_data_seeded()
     cfg = ConfigManager(data_root)
     settings = cfg.load_settings()
-    selectors = cfg.load_selectors_roi()
-    hotkeys_cfg = cfg.load_hotkeys()
-    profile = cfg.load_profile(profile_name)
 
-    dry_run = bool(settings["safety"].get("dry_run", True))
-    if dry_run_override is not None:
-        dry_run = dry_run_override
+    gm = GameManager(data_root)
+    game = gm.load_game(game_id)
+    selectors = gm.load_selectors(game_id)
+    flow_data = gm.load_flow(game_id)
 
-    session = SessionStateManager(
-        state_path=data_root / "logs" / "session_state.json",
-        summaries_dir=data_root / "logs" / "summaries",
-        profile_name=profile["profile_name"],
-        server_reset_hour_utc=int(settings["runtime"]["server_reset_hour_utc"]),
-    )
-    reset_happened = session.load_or_reset(force_recheck=force_recheck)
+    dry_run = bool(settings["safety"].get("dry_run", True)) if dry_run_override is None else dry_run_override
     logger.info(
-        "Session ready (cycle=%s, reset=%s, dry_run=%s)",
-        session.state["server_cycle_id"],
-        reset_happened,
+        "Loaded game '%s' (backend=%s, rules=%d, dry_run=%s)",
+        game.display_name,
+        game.backend,
+        len(flow_data.get("rules", [])),
         dry_run,
     )
 
-    planner = DependencyPlanner.from_file(data_root / "data" / "unlock_dependency_graph.json")
-    enabled_modes = [t["mode"] for t in profile["tasks"] if t.get("enabled", True)]
-    rt_map = {m: NodeRuntimeState(status=session.get_task_status(m)) for m in enabled_modes}
-    next_task = planner.select_next_task(enabled_modes, rt_map)
-    if next_task:
-        logger.info("Top planned task: %s (score=%.2f, reason=%s)", next_task.mode, next_task.score, next_task.reason)
-    else:
-        logger.info("No pending tasks remaining for cycle %s.", session.state["server_cycle_id"])
-        return 0
-
     if execute:
-        runner = LiveRunner(data_root, settings, selectors, hotkeys_cfg, dry_run=dry_run)
-        while next_task is not None:
-            status = runner.run_mode(next_task.mode)
-            mapped = "COMPLETED" if status == MachineStatus.COMPLETED else status.value
-            session.update_task(next_task.mode, mapped, notes=f"CLI run -> {status.value}")
-            rt_map[next_task.mode] = NodeRuntimeState(status=mapped)
-            next_task = planner.select_next_task(enabled_modes, rt_map)
+        backend = BackendAdapter(
+            game,
+            dry_run=dry_run,
+            click_delay_range_ms=tuple(settings["safety"].get("click_delay_range_ms", [80, 180])),
+        )
+        engine = FlowEngine(game, selectors, flow_data, backend=backend)
+        engine.run_loop(poll_interval_sec=0.5, max_ticks=max_ticks)
     return 0
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="NIKKE PC Automation")
-    parser.add_argument("--profile", default="default_daily", help="Profile name in config/profiles/")
+    parser = argparse.ArgumentParser(description="Universal Game Automation Studio")
+    parser.add_argument("--game", default="template_pc_game", help="Game ID in games/")
     parser.add_argument("--dry-run", action="store_true", help="Force dry-run mode (no real clicks)")
-    parser.add_argument("--force-recheck", action="store_true", help="Re-evaluate completed/blocked tasks")
-    parser.add_argument("--run", action="store_true", help="Execute planned tasks on live NIKKE PC window")
+    parser.add_argument("--max-ticks", type=int, default=None, help="Stop after N polling ticks")
+    parser.add_argument("--run", action="store_true", help="Execute flow loop on target game")
     args = parser.parse_args()
-    return build_runtime(
-        profile_name=args.profile,
+    return run_cli(
+        game_id=args.game,
         dry_run_override=True if args.dry_run else None,
-        force_recheck=args.force_recheck,
+        max_ticks=args.max_ticks,
         execute=args.run,
     )
 

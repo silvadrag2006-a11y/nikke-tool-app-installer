@@ -46,13 +46,76 @@ def is_running_as_admin() -> bool:
 
 
 def ensure_foreground(hwnd: int | None) -> None:
-    """Bring target window to foreground before sending SendInput/pydirectinput events."""
+    """Bring target window to foreground before sending SendInput events."""
     if not hwnd:
         return
     user32 = ctypes.windll.user32
     if user32.GetForegroundWindow() != hwnd:
         user32.SetForegroundWindow(hwnd)
         time.sleep(0.08)
+
+
+_PUL = ctypes.POINTER(ctypes.c_ulong)
+
+
+class _MOUSEINPUT(ctypes.Structure):
+    _fields_ = [
+        ("dx", ctypes.c_long),
+        ("dy", ctypes.c_long),
+        ("mouseData", ctypes.c_ulong),
+        ("dwFlags", ctypes.c_ulong),
+        ("time", ctypes.c_ulong),
+        ("dwExtraInfo", _PUL),
+    ]
+
+
+class _KEYBDINPUT(ctypes.Structure):
+    _fields_ = [
+        ("wVk", ctypes.c_ushort),
+        ("wScan", ctypes.c_ushort),
+        ("dwFlags", ctypes.c_ulong),
+        ("time", ctypes.c_ulong),
+        ("dwExtraInfo", _PUL),
+    ]
+
+
+class _INPUT_UNION(ctypes.Union):
+    _fields_ = [("mi", _MOUSEINPUT), ("ki", _KEYBDINPUT)]
+
+
+class _INPUT(ctypes.Structure):
+    _fields_ = [("type", ctypes.c_ulong), ("union", _INPUT_UNION)]
+
+
+def _send_input_click(sx: int, sy: int) -> None:
+    user32 = ctypes.windll.user32
+    sw = user32.GetSystemMetrics(0)
+    sh = user32.GetSystemMetrics(1)
+    nx = int(sx * 65535 / max(1, sw - 1))
+    ny = int(sy * 65535 / max(1, sh - 1))
+    extra = ctypes.c_ulong(0)
+    move = _INPUT(type=0, union=_INPUT_UNION(mi=_MOUSEINPUT(nx, ny, 0, 0x8001, 0, ctypes.pointer(extra))))
+    down = _INPUT(type=0, union=_INPUT_UNION(mi=_MOUSEINPUT(nx, ny, 0, 0x8002, 0, ctypes.pointer(extra))))
+    up = _INPUT(type=0, union=_INPUT_UNION(mi=_MOUSEINPUT(nx, ny, 0, 0x8004, 0, ctypes.pointer(extra))))
+    user32.SendInput(1, ctypes.byref(move), ctypes.sizeof(move))
+    time.sleep(0.04)
+    user32.SendInput(1, ctypes.byref(down), ctypes.sizeof(down))
+    time.sleep(random.uniform(0.05, 0.08))
+    user32.SendInput(1, ctypes.byref(up), ctypes.sizeof(up))
+
+
+def _send_input_key(key: str) -> None:
+    user32 = ctypes.windll.user32
+    vk = VK_MAP.get(key.lower())
+    if vk is None:
+        vk = ord(key.upper()) if len(key) == 1 else 0
+    scan = user32.MapVirtualKeyW(vk, 0)
+    extra = ctypes.c_ulong(0)
+    down = _INPUT(type=1, union=_INPUT_UNION(ki=_KEYBDINPUT(vk, scan, 0x0000, 0, ctypes.pointer(extra))))
+    up = _INPUT(type=1, union=_INPUT_UNION(ki=_KEYBDINPUT(vk, scan, 0x0002, 0, ctypes.pointer(extra))))
+    user32.SendInput(1, ctypes.byref(down), ctypes.sizeof(down))
+    time.sleep(random.uniform(0.05, 0.07))
+    user32.SendInput(1, ctypes.byref(up), ctypes.sizeof(up))
 
 
 @dataclass
@@ -136,14 +199,9 @@ class InputController:
             user32.PostMessageW(hwnd, WM_LBUTTONUP, 0, lparam)
         else:
             ensure_foreground(hwnd)
-            user32 = ctypes.windll.user32
             sx = client_origin[0] + cx
             sy = client_origin[1] + cy
-            user32.SetCursorPos(sx, sy)
-            time.sleep(0.03)
-            user32.mouse_event(0x0002, 0, 0, 0, 0)  # MOUSEEVENTF_LEFTDOWN
-            time.sleep(random.uniform(0.04, 0.07))
-            user32.mouse_event(0x0004, 0, 0, 0, 0)  # MOUSEEVENTF_LEFTUP
+            _send_input_click(sx, sy)
 
         self._random_delay()
         return record
@@ -178,10 +236,8 @@ class InputController:
             time.sleep(random.uniform(0.03, 0.06))
             user32.PostMessageW(hwnd, WM_KEYUP, vk, 0)
         else:
-            import pydirectinput
-
             ensure_foreground(hwnd)
-            pydirectinput.press(key)
+            _send_input_key(key)
 
         self._random_delay()
         return record

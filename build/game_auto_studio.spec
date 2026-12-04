@@ -6,13 +6,14 @@ ROOT = Path(SPECPATH).resolve().parent
 
 datas = [
     (str(ROOT / "config"), "config"),
-    (str(ROOT / "data"), "data"),
+    (str(ROOT / "games"), "games"),
     (str(ROOT / "assets"), "assets"),
 ]
 binaries = []
 hiddenimports = [
     "tools.roi_calibrator",
     "tools.asset_cropper",
+    "tools.ui_tree_explorer",
     "ui.dashboard",
     "main",
     "windows_capture",
@@ -62,7 +63,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="NikkeAuto",
+    name="GameAutoStudio",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -78,5 +79,5 @@ coll = COLLECT(
     strip=False,
     upx=True,
     upx_exclude=[],
-    name="NikkeAuto",
+    name="GameAutoStudio",
 )

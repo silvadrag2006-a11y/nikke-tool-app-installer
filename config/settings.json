@@ -1,6 +1,6 @@
 {
   "window": {
-    "title_pattern": "^(NIKKE|GODDESS OF VICTORY: NIKKE)$",
+    "title_pattern": "^MyGame$",
     "target_resolution": {
       "width": 1280,
       "height": 720

@@ -17,9 +17,9 @@ from core.capture.window_capture import WindowCapturer, slice_roi
 from core.game_manager import GameConfig
 from core.input.controller import InputController
 from core.ocr.ocr_engine import OcrEngine
-from core.runner import ScreenDetector
 from core.state_machine.popup_interceptor import is_gem_cost_present
 from core.vision.matcher import check_red_dot, match_template
+from core.vision.screen_detector import ScreenDetector
 
 logger = logging.getLogger(__name__)
 

@@ -24,12 +24,12 @@ def get_bundle_root() -> Path:
 
 
 def get_data_root() -> Path:
-    """Return writable root directory for config, data, assets, and logs."""
+    """Return writable root directory for config, games, data, assets, and logs."""
     if is_frozen():
         local_app_data = os.environ.get("LOCALAPPDATA")
         if local_app_data:
-            return Path(local_app_data) / "NIKKE_PC_Automation"
-        return Path.home() / "NIKKE_PC_Automation"
+            return Path(local_app_data) / "GameAutoStudio"
+        return Path.home() / "GameAutoStudio"
     return Path(__file__).resolve().parent.parent
 
 
