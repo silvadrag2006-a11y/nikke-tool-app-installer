@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "rules": [
+    {
+      "rule_id": "claim_red_dot",
+      "name": "Click Claim All when Red Dot appears",
+      "enabled": true,
+      "priority": 10,
+      "cooldown_sec": 3.0,
+      "when": {
+        "screen": "home",
+        "red_dot_in": "claim_all_btn"
+      },
+      "actions": [
+        { "type": "click_roi", "screen": "home", "roi": "claim_all_btn" },
+        { "type": "wait_ms", "ms": 600 }
+      ]
+    }
+  ]
+}

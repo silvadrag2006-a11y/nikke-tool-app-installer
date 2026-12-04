@@ -24,8 +24,11 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from core.capture.adb_backend import AdbBackend
 from core.capture.window_capture import WindowCapturer, normalize_resolution
 from core.config_loader import ConfigManager
+from core.flow_engine import BackendAdapter, FlowEngine
+from core.game_manager import GameManager
 from core.input.controller import is_running_as_admin
 from core.paths import ensure_user_data_seeded, get_data_root, is_frozen
 from core.runner import LiveRunner
@@ -69,11 +72,13 @@ class BotWorker(threading.Thread):
         cmd_queue: queue.Queue[str],
         telemetry_queue: queue.Queue[TelemetryEvent],
         profile_name: str,
+        game_id: str | None = None,
     ) -> None:
         super().__init__(daemon=True)
         self.cmd_queue = cmd_queue
         self.telemetry_queue = telemetry_queue
         self.profile_name = profile_name
+        self.game_id = game_id
         self._running = True
         self._paused = False
         self._stop_after_step = False
@@ -114,6 +119,59 @@ class BotWorker(threading.Thread):
             server_reset_hour_utc=int(settings["runtime"]["server_reset_hour_utc"]),
         )
         session.load_or_reset()
+
+        if self.game_id and self.game_id != "legacy_nikke_daily":
+            gm = GameManager(DATA_ROOT)
+            game = gm.load_game(self.game_id)
+            selectors = gm.load_selectors(self.game_id)
+            flow_data = gm.load_flow(self.game_id)
+            dry_run = bool(settings["safety"].get("dry_run", True))
+            backend = BackendAdapter(
+                game,
+                dry_run=dry_run,
+                click_delay_range_ms=tuple(settings["safety"].get("click_delay_range_ms", [80, 180])),
+            )
+            engine = FlowEngine(game, selectors, flow_data, backend=backend)
+            pause_ev = threading.Event()
+            stop_ev = threading.Event()
+            self.bot_status = "RUNNING"
+            self._emit_log("INFO", f"Started Universal Flow '{game.display_name}' ({game.backend}, dry_run={dry_run}).")
+            started = time.monotonic()
+
+            def _on_tick(outcome: Any) -> None:
+                while True:
+                    try:
+                        cmd = self.cmd_queue.get_nowait()
+                    except queue.Empty:
+                        break
+                    if cmd == "PAUSE":
+                        self._paused = True
+                        pause_ev.set()
+                        self.bot_status = "PAUSED"
+                    elif cmd == "RESUME":
+                        self._paused = False
+                        pause_ev.clear()
+                        self.bot_status = "RUNNING"
+                    elif cmd in ("STOP_AFTER_STEP", "EMERGENCY_STOP"):
+                        self._running = False
+                        stop_ev.set()
+                        pause_ev.clear()
+                        self.bot_status = "SAFE_HALTED" if cmd == "EMERGENCY_STOP" else "IDLE"
+
+                act = outcome.matched_rule_id or "scanning"
+                self._emit_state(game.game_id, game.backend.upper(), time.monotonic() - started, act)
+                if outcome.matched_rule_id:
+                    self._emit_log("INFO", f"Rule '{outcome.matched_rule_name}' executed ({outcome.actions_executed} actions).")
+                if self._stop_after_step or stop_ev.is_set():
+                    stop_ev.set()
+
+            try:
+                engine.run_loop(poll_interval_sec=0.5, pause_event=pause_ev, stop_event=stop_ev, on_tick=_on_tick)
+            except Exception as exc:
+                self._emit_log("ERROR", f"Flow error: {exc}")
+            self.bot_status = "IDLE"
+            self._emit_state(game.game_id, "IDLE", 0.0, "flow_stopped")
+            return
 
         runner = LiveRunner(DATA_ROOT, settings, selectors, hotkeys_cfg)
         pause_ev = threading.Event()
@@ -214,8 +272,8 @@ class DashboardApp:
 
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
-        self.root.title("NIKKE PC Automation — Command Center")
-        self.root.geometry("1260x780")
+        self.root.title("Universal Game Automation Studio")
+        self.root.geometry("1280x790")
         self.root.configure(bg=COLORS["bg"])
 
         self.cfg = ConfigManager(DATA_ROOT)
@@ -242,6 +300,7 @@ class DashboardApp:
 
         self._apply_styles()
         self._build_layout()
+        self._refresh_games()
         self._refresh_profiles()
         self._refresh_incidents()
         self._check_window_badge()
@@ -266,10 +325,14 @@ class DashboardApp:
         top = tk.Frame(self.root, bg=COLORS["card"], padx=14, pady=10, highlightbackground=COLORS["border"], highlightthickness=1)
         top.pack(fill=tk.X, padx=10, pady=(10, 6))
 
-        tk.Label(top, text="NIKKE PC AUTO", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 12, "bold")).pack(side=tk.LEFT, padx=(0, 14))
+        tk.Label(top, text="GAME AUTO STUDIO", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 12, "bold")).pack(side=tk.LEFT, padx=(0, 12))
+        tk.Label(top, text="Game:", bg=COLORS["card"], fg=COLORS["muted"]).pack(side=tk.LEFT)
+        self.game_var = tk.StringVar(value="template_pc_game")
+        self.game_combo = ttk.Combobox(top, textvariable=self.game_var, state="readonly", width=18)
+        self.game_combo.pack(side=tk.LEFT, padx=(4, 8))
         tk.Label(top, text="Profile:", bg=COLORS["card"], fg=COLORS["muted"]).pack(side=tk.LEFT)
         self.profile_var = tk.StringVar(value="default_daily")
-        self.profile_combo = ttk.Combobox(top, textvariable=self.profile_var, state="readonly", width=18)
+        self.profile_combo = ttk.Combobox(top, textvariable=self.profile_var, state="readonly", width=14)
         self.profile_combo.pack(side=tk.LEFT, padx=(4, 10))
 
         self._make_btn(top, "▶ Start", COLORS["green"], "#052E16", self._start_worker).pack(side=tk.LEFT, padx=3)
@@ -355,6 +418,8 @@ class DashboardApp:
         bottom.pack(fill=tk.X, padx=10, pady=(4, 10))
         ttk.Button(bottom, text="🎯 ROI Calibrator", command=lambda: self._launch_tool("tools/roi_calibrator.py")).pack(side=tk.LEFT, padx=4)
         ttk.Button(bottom, text="✂️ Asset Cropper", command=lambda: self._launch_tool("tools/asset_cropper.py")).pack(side=tk.LEFT, padx=4)
+        ttk.Button(bottom, text="➕ New Game", command=self._open_new_game_modal).pack(side=tk.LEFT, padx=4)
+        ttk.Button(bottom, text="📜 Flow Editor", command=self._open_flow_editor).pack(side=tk.LEFT, padx=4)
         ttk.Button(bottom, text="⚙ Profile Manager", command=self._open_profile_manager).pack(side=tk.LEFT, padx=4)
         ttk.Button(bottom, text="🛡 Squad Advisor", command=self._open_squad_advisor).pack(side=tk.LEFT, padx=4)
         ttk.Button(bottom, text=f"🔄 Check Update (v{APP_VERSION})", command=self._check_updates).pack(side=tk.LEFT, padx=4)
@@ -370,6 +435,13 @@ class DashboardApp:
     @staticmethod
     def _make_badge(parent: tk.Widget, text: str, bg: str) -> tk.Label:
         return tk.Label(parent, text=text, bg=bg, fg="#0B1120" if bg != COLORS["panel"] else COLORS["fg"], padx=8, pady=3, font=("Segoe UI", 8, "bold"))
+
+    def _refresh_games(self) -> None:
+        gm = GameManager(DATA_ROOT)
+        game_ids = [g.game_id for g in gm.list_games()] + ["legacy_nikke_daily"]
+        self.game_combo["values"] = game_ids
+        if game_ids and self.game_var.get() not in game_ids:
+            self.game_var.set(game_ids[0])
 
     def _refresh_profiles(self) -> None:
         pdir = DATA_ROOT / "config" / "profiles"
@@ -403,7 +475,7 @@ class DashboardApp:
     def _start_worker(self) -> None:
         if self.worker and self.worker.is_alive():
             return
-        self.worker = BotWorker(self.cmd_queue, self.telemetry_queue, self.profile_var.get())
+        self.worker = BotWorker(self.cmd_queue, self.telemetry_queue, self.profile_var.get(), game_id=self.game_var.get())
         self.worker.start()
 
     def _toggle_pause(self) -> None:
@@ -513,6 +585,74 @@ class DashboardApp:
 
         ttk.Button(win, text="Analyze Roster", command=_run).pack(pady=(0, 10))
         _run()
+
+    def _open_new_game_modal(self) -> None:
+        win = tk.Toplevel(self.root)
+        win.title("Add New Game Workspace")
+        win.configure(bg=COLORS["card"])
+
+        id_var = tk.StringVar(value="my_game")
+        name_var = tk.StringVar(value="My Game")
+        backend_var = tk.StringVar(value="pc_wgc")
+        target_var = tk.StringVar(value="^MyGame$")
+
+        fields = [
+            ("Game ID (slug):", id_var),
+            ("Display Name:", name_var),
+            ("Window Regex / ADB Serial:", target_var),
+        ]
+        for row_idx, (lbl, var) in enumerate(fields):
+            tk.Label(win, text=lbl, bg=COLORS["card"], fg=COLORS["fg"]).grid(row=row_idx, column=0, sticky=tk.W, padx=12, pady=4)
+            ttk.Entry(win, textvariable=var, width=30).grid(row=row_idx, column=1, padx=12, pady=4)
+
+        tk.Label(win, text="Backend:", bg=COLORS["card"], fg=COLORS["fg"]).grid(row=3, column=0, sticky=tk.W, padx=12, pady=4)
+        ttk.Combobox(win, textvariable=backend_var, values=["pc_wgc", "adb"], state="readonly", width=28).grid(row=3, column=1, padx=12, pady=4)
+
+        def _create() -> None:
+            try:
+                gm = GameManager(DATA_ROOT)
+                b = backend_var.get()
+                g = gm.create_game(
+                    game_id=id_var.get(),
+                    display_name=name_var.get(),
+                    backend=b,
+                    window_title_pattern=target_var.get() if b == "pc_wgc" else "",
+                    adb_serial=target_var.get() if b == "adb" else "",
+                )
+                self._refresh_games()
+                self.game_var.set(g.game_id)
+                win.destroy()
+                messagebox.showinfo("Created", f"Created game '{g.display_name}' in games/{g.game_id}/")
+            except Exception as exc:
+                messagebox.showerror("Error", str(exc))
+
+        ttk.Button(win, text="Create Game", command=_create).grid(row=4, column=0, columnspan=2, pady=10)
+
+    def _open_flow_editor(self) -> None:
+        gid = self.game_var.get()
+        if gid == "legacy_nikke_daily":
+            messagebox.showinfo("Legacy Mode", "Select a game in games/ to edit its flow.json.")
+            return
+        gm = GameManager(DATA_ROOT)
+        flow = gm.load_flow(gid)
+        win = tk.Toplevel(self.root)
+        win.title(f"Flow Editor — {gid}")
+        win.configure(bg=COLORS["card"])
+
+        txt = tk.Text(win, width=74, height=24, bg="#050810", fg=COLORS["fg"], font=("Consolas", 9))
+        txt.pack(padx=12, pady=8, fill=tk.BOTH, expand=True)
+        txt.insert("1.0", json.dumps(flow, ensure_ascii=False, indent=2))
+
+        def _save() -> None:
+            try:
+                parsed = json.loads(txt.get("1.0", tk.END))
+                gm.save_flow(gid, parsed)
+                win.destroy()
+                messagebox.showinfo("Saved", f"Saved flow.json for {gid}")
+            except Exception as exc:
+                messagebox.showerror("Invalid JSON", str(exc))
+
+        ttk.Button(win, text="Save flow.json", command=_save).pack(pady=(0, 10))
 
     def _check_updates(self) -> None:
         def _bg() -> None:

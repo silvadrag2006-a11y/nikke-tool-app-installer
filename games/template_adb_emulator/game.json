@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "game_id": "template_adb_emulator",
+  "display_name": "Android Emulator Game (ADB Template)",
+  "backend": "adb",
+  "window_title_pattern": "",
+  "adb_serial": "emulator-5554",
+  "target_resolution": {
+    "width": 1280,
+    "height": 720
+  },
+  "description": "Mẫu cấu hình cho game mobile chạy trên giả lập Android (LDPlayer, MuMu, BlueStacks) qua ADB."
+}

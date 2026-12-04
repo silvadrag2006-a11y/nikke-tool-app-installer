@@ -1,0 +1,14 @@
+{
+  "resolution": "1280x720",
+  "screens": {
+    "home": {
+      "anchors": [],
+      "rois": {
+        "claim_all_btn": {
+          "box": [980, 600, 1180, 670],
+          "purpose": "red_dot_check"
+        }
+      }
+    }
+  }
+}

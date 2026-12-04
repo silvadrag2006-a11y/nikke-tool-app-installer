@@ -1,0 +1,14 @@
+{
+  "resolution": "1280x720",
+  "screens": {
+    "main_menu": {
+      "anchors": [],
+      "rois": {
+        "start_btn": {
+          "box": [540, 500, 740, 580],
+          "purpose": "ocr_text"
+        }
+      }
+    }
+  }
+}

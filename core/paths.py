@@ -39,7 +39,7 @@ def ensure_user_data_seeded() -> Path:
     bundle_root = get_bundle_root()
     data_root.mkdir(parents=True, exist_ok=True)
 
-    for folder in ("config", "data", "assets"):
+    for folder in ("config", "data", "assets", "games"):
         src = bundle_root / folder
         dst = data_root / folder
         if src.exists() and not dst.exists():

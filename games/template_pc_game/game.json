@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "game_id": "template_pc_game",
+  "display_name": "Generic PC Game (Template)",
+  "backend": "pc_wgc",
+  "window_title_pattern": "^MyGame$",
+  "adb_serial": "",
+  "target_resolution": {
+    "width": 1280,
+    "height": 720
+  },
+  "description": "Mẫu cấu hình chuẩn cho bất kỳ game PC nào dùng Windows Graphics Capture + SendInput."
+}
