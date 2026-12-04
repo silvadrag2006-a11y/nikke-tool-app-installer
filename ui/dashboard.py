@@ -27,9 +27,13 @@ if str(ROOT_DIR) not in sys.path:
 from core.capture.window_capture import WindowCapturer, normalize_resolution
 from core.config_loader import ConfigManager
 from core.paths import ensure_user_data_seeded, get_data_root, is_frozen
+from core.runner import LiveRunner
 from core.scheduler.planner import DependencyPlanner, NodeRuntimeState
 from core.scheduler.session_state import SessionStateManager
 from core.squad_advisor import SquadAdvisor
+from core.state_machine.base import MachineStatus
+from core.updater import check_for_update, download_and_launch_installer
+from core.version import APP_VERSION
 
 DATA_ROOT = ensure_user_data_seeded()
 
@@ -98,6 +102,8 @@ class BotWorker(threading.Thread):
     def run(self) -> None:
         cfg = ConfigManager(DATA_ROOT)
         settings = cfg.load_settings()
+        selectors = cfg.load_selectors_roi()
+        hotkeys_cfg = cfg.load_hotkeys()
         profile = cfg.load_profile(self.profile_name)
         planner = DependencyPlanner.from_file(DATA_ROOT / "data" / "unlock_dependency_graph.json")
         session = SessionStateManager(
@@ -108,34 +114,47 @@ class BotWorker(threading.Thread):
         )
         session.load_or_reset()
 
+        runner = LiveRunner(DATA_ROOT, settings, selectors, hotkeys_cfg)
+        pause_ev = threading.Event()
+        stop_ev = threading.Event()
+
         self.bot_status = "RUNNING"
         self._emit_log("INFO", f"Started worker with profile '{self.profile_name}' (dry_run={settings['safety'].get('dry_run', True)}).")
 
         enabled = [t["mode"] for t in profile["tasks"] if t.get("enabled", True)]
         step_started = time.monotonic()
 
-        while self._running:
-            try:
-                cmd = self.cmd_queue.get_nowait()
+        def _drain_cmds() -> None:
+            while True:
+                try:
+                    cmd = self.cmd_queue.get_nowait()
+                except queue.Empty:
+                    break
                 if cmd == "PAUSE":
                     self._paused = True
+                    pause_ev.set()
                     self.bot_status = "PAUSED"
                     self._emit_log("WARN", "Bot paused by user.")
                 elif cmd == "RESUME":
                     self._paused = False
+                    pause_ev.clear()
                     self.bot_status = "RUNNING"
                     self._emit_log("INFO", "Bot resumed.")
                 elif cmd == "STOP_AFTER_STEP":
                     self._stop_after_step = True
-                    self._emit_log("INFO", "Will stop cleanly after current step.")
+                    self._emit_log("INFO", "Will stop cleanly after current task.")
                 elif cmd == "EMERGENCY_STOP":
                     self.bot_status = "SAFE_HALTED"
                     self._running = False
+                    stop_ev.set()
+                    pause_ev.clear()
                     self._emit_log("ERROR", "EMERGENCY STOP triggered! Halted immediately.")
                     self._emit_state("-", "SAFE_HALTED", 0.0, "emergency_stop", 0)
-                    break
-            except queue.Empty:
-                pass
+
+        while self._running:
+            _drain_cmds()
+            if not self._running:
+                break
 
             if self._paused:
                 self._emit_state("paused", "PAUSED", time.monotonic() - step_started, "waiting_resume")
@@ -158,14 +177,31 @@ class BotWorker(threading.Thread):
                 self._emit_state("idle", "ALL_DONE", 0.0, "cycle_complete")
                 break
 
-            self._emit_state(nxt.mode, "READY", time.monotonic() - step_started, f"planned:{nxt.reason}")
+            self._emit_log("INFO", f"Running mode '{nxt.mode}' ({nxt.reason})...")
+            try:
+                status = runner.run_mode(
+                    nxt.mode,
+                    pause_event=pause_ev,
+                    stop_event=stop_ev,
+                    on_step=lambda m, st, act: (
+                        _drain_cmds(),
+                        self._emit_state(m, st, time.monotonic() - step_started, act),
+                    ),
+                )
+                mapped = "COMPLETED" if status == MachineStatus.COMPLETED else status.value
+                session.update_task(nxt.mode, mapped, notes=f"Run -> {status.value}")
+                self._emit_log("INFO", f"Mode '{nxt.mode}' finished with status: {mapped}.")
+            except Exception as exc:
+                session.update_task(nxt.mode, "FAILED_ERROR", cooldown_sec=900, notes=str(exc))
+                self._emit_log("ERROR", f"Mode '{nxt.mode}' error: {exc}")
+
             if self._stop_after_step:
                 self.bot_status = "IDLE"
                 self._emit_log("INFO", "Stopped cleanly after step as requested.")
                 self._emit_state("idle", "STOPPED", 0.0, "stop_after_step")
                 break
 
-            time.sleep(0.6)
+            time.sleep(0.4)
 
 
 class DashboardApp:
@@ -315,6 +351,7 @@ class DashboardApp:
         ttk.Button(bottom, text="✂️ Asset Cropper", command=lambda: self._launch_tool("tools/asset_cropper.py")).pack(side=tk.LEFT, padx=4)
         ttk.Button(bottom, text="⚙ Profile Manager", command=self._open_profile_manager).pack(side=tk.LEFT, padx=4)
         ttk.Button(bottom, text="🛡 Squad Advisor", command=self._open_squad_advisor).pack(side=tk.LEFT, padx=4)
+        ttk.Button(bottom, text=f"🔄 Check Update (v{APP_VERSION})", command=self._check_updates).pack(side=tk.LEFT, padx=4)
         dry_lbl = "DRY-RUN: ON (Safe)" if self.settings["safety"].get("dry_run", True) else "DRY-RUN: OFF (LIVE)"
         tk.Label(bottom, text=dry_lbl, bg=COLORS["card"], fg=COLORS["green"] if self.settings["safety"].get("dry_run", True) else COLORS["red"], font=("Segoe UI", 9, "bold")).pack(side=tk.RIGHT)
 
@@ -460,6 +497,28 @@ class DashboardApp:
 
         ttk.Button(win, text="Analyze Roster", command=_run).pack(pady=(0, 10))
         _run()
+
+    def _check_updates(self) -> None:
+        def _bg() -> None:
+            try:
+                info = check_for_update()
+                if info.available and info.installer_url:
+                    def _prompt() -> None:
+                        if messagebox.askyesno(
+                            "Update Available",
+                            f"New version v{info.latest_version} available (current v{info.current_version}).\nDownload & upgrade now?",
+                        ):
+                            download_and_launch_installer(info.installer_url, silent_upgrade=True)
+                    self.root.after(0, _prompt)
+                else:
+                    self.root.after(
+                        0,
+                        lambda: messagebox.showinfo("Up to Date", f"You are on the latest version (v{info.current_version})."),
+                    )
+            except Exception as exc:
+                self.root.after(0, lambda: messagebox.showwarning("Update Check Failed", str(exc)))
+
+        threading.Thread(target=_bg, daemon=True).start()
 
 
 def main() -> int:
