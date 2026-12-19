@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "notes": "Goal items & currency taxonomy for Reverse: 1999. Bot updates `sources` automatically as exploration discovers which stage/mode rewards each item.",
+  "goals": {
+    "clear_drop": {
+      "category": "premium_currency",
+      "protected_never_spend": true,
+      "priority": 100,
+      "purpose": "Primary gacha/exchange currency (convert to Unilog / Summon).",
+      "sources": [
+        "daily_tasks_claim",
+        "weekly_activeness",
+        "mail",
+        "story_first_clear",
+        "story_puzzle",
+        "artificial_somnambulism",
+        "event_first_clear"
+      ]
+    },
+    "unilog": {
+      "category": "gacha_ticket",
+      "protected_never_spend": true,
+      "priority": 100,
+      "purpose": "Summon ticket for Arcanist banners.",
+      "sources": ["event_shop", "monthly_login", "tasks"]
+    },
+    "sharpodonty": {
+      "category": "upgrade_currency",
+      "protected_never_spend": false,
+      "priority": 85,
+      "purpose": "Main currency for leveling, Insight, and crafting materials.",
+      "sources": ["resource_mintage_aesthetics", "wilderness_daily_collect", "event_shop", "daily_mail_claim"]
+    },
+    "dust": {
+      "category": "upgrade_currency",
+      "protected_never_spend": false,
+      "priority": 85,
+      "purpose": "EXP resource for leveling Arcanists.",
+      "sources": ["resource_the_poussiere", "wilderness_daily_collect", "event_shop", "daily_mail_claim"]
+    },
+    "psychube_exp": {
+      "category": "equipment_material",
+      "protected_never_spend": false,
+      "priority": 80,
+      "purpose": "Leveling and engraving Psychubes.",
+      "sources": ["pneuma_analysis", "event_shop"]
+    },
+    "insight_materials": {
+      "category": "ascension_material",
+      "protected_never_spend": false,
+      "priority": 90,
+      "purpose": "Materials required for character Insight I/II/III upgrades.",
+      "sources": ["resource_harvest_prime", "story_hard_stages", "event_farm_stage", "event_shop", "craft_wilderness"]
+    },
+    "resonance_materials": {
+      "category": "build_material",
+      "protected_never_spend": false,
+      "priority": 75,
+      "purpose": "Materials required for Resonance grid upgrades.",
+      "sources": ["artificial_somnambulism", "event_shop"]
+    },
+    "event_currency": {
+      "category": "seasonal_currency",
+      "protected_never_spend": false,
+      "priority": 95,
+      "purpose": "Limited-time currency exchanged in event shop (usually highest stamina efficiency).",
+      "sources": ["event_farm_stage"]
+    }
+  },
+  "future_pipeline": {
+    "name": "character_upgrade_auto_farmer",
+    "steps": [
+      "1. Open Crew (hotkey: C) and select target Arcanist",
+      "2. Capture required upgrade item icons/names on Level / Insight / Resonance screen",
+      "3. Resolve each item -> best stage / crafting chain / event shop exchange (Kornblume/Prydwen + learned UI graph)",
+      "4. Navigate via hotkey-first UIGraph shortest path and farm with x4 Auto-Replay within Cellular Activity budget",
+      "5. Stop and notify when target upgrade requirements are met (never spending Clear Drop)"
+    ]
+  }
+}
