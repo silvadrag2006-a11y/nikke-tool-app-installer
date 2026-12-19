@@ -63,6 +63,9 @@ class ExplorerBot:
         self.config = config or ExplorerConfig()
 
     def _next_safe_hotspot(self, node: ScreenNode) -> Hotspot | None:
+        # Prioritize semantic VLM-labeled hotspots over generic OCR / red_dot / contour regions.
+        priority_rank = {"vlm": 0, "manual": 0, "ocr": 1, "red_dot": 2, "contour": 3}
+        candidates: list[Hotspot] = []
         for hs in node.hotspots.values():
             if hs.explored:
                 continue
@@ -75,8 +78,11 @@ class ExplorerBot:
                 allow_caution=self.config.allow_caution,
             )
             if check.allowed_for_explore:
-                return hs
-        return None
+                candidates.append(hs)
+        if not candidates:
+            return None
+        candidates.sort(key=lambda h: (priority_rank.get(h.source, 9), h.hotspot_id))
+        return candidates[0]
 
     def step(self, step_index: int = 0) -> ExplorerStepReport:
         """Execute a single observe -> analyze -> (probe/act) -> record cycle."""

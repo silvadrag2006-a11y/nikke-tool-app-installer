@@ -2,6 +2,42 @@
   "schema_version": "1.0",
   "rules": [
     {
+      "rule_id": "auto_item_details_mf_polarization_hs_00_82_24",
+      "name": "[core_ui] Click 'Close' on item_details_mf_polarization",
+      "enabled": true,
+      "priority": 90,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "item_details_mf_polarization",
+        "ocr_contains": {
+          "roi": "hs_00_82_24",
+          "keywords": [
+            "Close"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "item_details_mf_polarization",
+          "roi": "hs_00_82_24"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "beginning_of_the_tale",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
       "rule_id": "auto_beginning_of_the_tale_hs_00_46_90",
       "name": "[core_ui] Click 'Beginning of the Tale' on beginning_of_the_tale",
       "enabled": true,
@@ -21,6 +57,42 @@
           "type": "click_roi",
           "screen": "beginning_of_the_tale",
           "roi": "hs_00_46_90"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_item_details_mf_polarization_hs_01_72_63",
+      "name": "[core_ui] Click 'Go' on item_details_mf_polarization",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "item_details_mf_polarization",
+        "ocr_contains": {
+          "roi": "hs_01_72_63",
+          "keywords": [
+            "Go"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "item_details_mf_polarization",
+          "roi": "hs_01_72_63"
         },
         {
           "type": "wait_ms",
@@ -103,6 +175,42 @@
         "source": "auto_config_generator",
         "scope": "core_ui",
         "target_screen_id": "weekly_activeness",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_hs_00_02_03",
+      "name": "[core_ui] Click 'Back' on stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select",
+        "ocr_contains": {
+          "roi": "hs_00_02_03",
+          "keywords": [
+            "Back"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select",
+          "roi": "hs_00_02_03"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "beginning_of_the_tale",
         "scroll_offset": [
           0.0,
           0.0
@@ -417,6 +525,78 @@
           "type": "click_roi",
           "screen": "weekly_activeness",
           "roi": "hs_08_89_77"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_wilderness_hs_02_11_80",
+      "name": "[core_ui] Click 'Dreamwell' on wilderness",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "wilderness",
+        "ocr_contains": {
+          "roi": "hs_02_11_80",
+          "keywords": [
+            "Dreamwell"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "wilderness",
+          "roi": "hs_02_11_80"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_wilderness_hs_03_00_80",
+      "name": "[core_ui] Click 'Critter Center' on wilderness",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "wilderness",
+        "ocr_contains": {
+          "roi": "hs_03_00_80",
+          "keywords": [
+            "Critter Center"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "wilderness",
+          "roi": "hs_03_00_80"
         },
         {
           "type": "wait_ms",

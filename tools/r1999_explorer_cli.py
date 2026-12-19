@@ -121,6 +121,22 @@ def main() -> int:
         help="Test swipe/scroll directions on newly discovered screens when --execute is set",
     )
     parser.add_argument(
+        "--allow-caution",
+        action="store_true",
+        help="Allow exploring caution-level navigation (e.g. Wilderness/Enter Show); forbidden buttons stay blocked",
+    )
+    parser.add_argument(
+        "--max-no-new",
+        type=int,
+        default=10,
+        help="Stop when more than N consecutive steps discover no new screen/edge/scroll (0 = disabled)",
+    )
+    parser.add_argument(
+        "--backtrack-esc",
+        action="store_true",
+        help="Press ESC when a screen has no unexplored hotspots left to continue discovering other branches",
+    )
+    parser.add_argument(
         "--settle-sec",
         type=float,
         default=1.4,
@@ -200,7 +216,7 @@ def main() -> int:
         import time
 
         from core.capture.window_capture import WindowCapturer
-        from core.input.controller import _send_input_click, ensure_foreground
+        from core.input.controller import _send_input_click, _send_input_key, ensure_foreground
 
         meta = json.loads((game_dir / "game.json").read_text(encoding="utf-8-sig"))
         res = meta.get("target_resolution", {})
@@ -263,11 +279,17 @@ def main() -> int:
             config=ExplorerConfig(
                 max_steps=args.max_steps,
                 dry_run=not args.execute,
+                allow_caution=args.allow_caution,
                 probe_scroll=args.probe_scroll,
                 settle_sec=args.settle_sec,
             ),
         )
+        no_new_streak = 0
         for idx in range(args.max_steps):
+            prev_nodes = len(graph.nodes)
+            prev_cross_edges = sum(1 for e in graph.edges if e.source_id != e.target_id)
+            prev_scrolls = sum(len(n.scrollable_directions) for n in graph.nodes.values())
+
             rep = bot.step(step_index=idx)
             print(
                 f"[step {rep.step_index}] screen={rep.source_screen_id} "
@@ -276,8 +298,41 @@ def main() -> int:
             )
             if args.save:
                 graph.save(gpath)
-            if rep.action in ("dry_run_click", "idle", "skip_forbidden"):
+
+            if rep.action == "dry_run_click":
                 break
+
+            if rep.action in ("idle", "skip_forbidden") and args.execute and args.backtrack_esc:
+                geom = capturer.refresh_window()
+                ensure_foreground(geom.hwnd)
+                print("  -> BACKTRACK KEY: ESC")
+                _send_input_key("esc")
+                time.sleep(args.settle_sec)
+            elif rep.action in ("idle", "skip_forbidden"):
+                no_new_streak += 1
+                if args.max_no_new > 0 and no_new_streak > args.max_no_new:
+                    print(f"Stopping: no new discoveries for {no_new_streak} consecutive steps (>{args.max_no_new}).")
+                    break
+                continue
+
+            cur_nodes = len(graph.nodes)
+            cur_cross_edges = sum(1 for e in graph.edges if e.source_id != e.target_id)
+            cur_scrolls = sum(len(n.scrollable_directions) for n in graph.nodes.values())
+            discovered_new = (
+                cur_nodes > prev_nodes
+                or cur_cross_edges > prev_cross_edges
+                or cur_scrolls > prev_scrolls
+            )
+            if discovered_new:
+                no_new_streak = 0
+            else:
+                no_new_streak += 1
+                if args.max_no_new > 0 and no_new_streak > args.max_no_new:
+                    print(
+                        f"Stopping: no new discoveries for {no_new_streak} consecutive steps "
+                        f"(>{args.max_no_new})."
+                    )
+                    break
         print("Graph summary:", json.dumps(graph.summary(), ensure_ascii=False))
         if args.save:
             print(f"Saved graph to {gpath}")
