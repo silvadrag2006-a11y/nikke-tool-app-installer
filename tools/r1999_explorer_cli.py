@@ -154,6 +154,7 @@ def main() -> int:
     )
     parser.add_argument("--max-runtime-sec", type=float, default=600.0, help="Hard runtime cap per session (0=off)")
     parser.add_argument("--max-vlm-calls", type=int, default=40, help="Hard VLM API call cap per session (0=off)")
+    parser.add_argument("--no-ocr", action="store_true", help="Disable RapidOCR keyword extraction")
     args = parser.parse_args()
 
     game_dir = ROOT / "games" / args.game_id
@@ -327,12 +328,57 @@ def main() -> int:
             user32.mouse_event(0x0004, 0, 0, 0, 0)  # MOUSEEVENTF_LEFTUP
             time.sleep(0.30)
 
+        def _make_ocr_fn():
+            if args.no_ocr:
+                return None
+            try:
+                from rapidocr import RapidOCR
+            except ImportError:
+                print("WARN: rapidocr not installed; running without OCR keywords.")
+                return None
+            from core.autonomous.ui_graph import compute_dhash
+
+            engine = RapidOCR()
+            cache: dict[str, list[dict]] = {}
+
+            def _ocr_fn(frame_bgr):
+                dh = compute_dhash(frame_bgr)
+                if dh in cache:
+                    return cache[dh]
+                res = engine(frame_bgr)
+                items: list[dict] = []
+                txts = getattr(res, "txts", None) or []
+                scores = getattr(res, "scores", None) or []
+                boxes = getattr(res, "boxes", None)
+                if boxes is not None:
+                    for txt, sc, box in zip(txts, scores, boxes):
+                        text = str(txt).strip()
+                        conf = float(sc)
+                        if not text or conf < 0.60:
+                            continue
+                        xs = [float(p[0]) for p in box]
+                        ys = [float(p[1]) for p in box]
+                        items.append(
+                            {
+                                "text": text,
+                                "confidence": conf,
+                                "box": [min(xs), min(ys), max(xs), max(ys)],
+                            }
+                        )
+                if len(cache) > 64:
+                    cache.clear()
+                cache[dh] = items
+                return items
+
+            return _ocr_fn
+
         from core.autonomous.action_policy_nn import ActionPolicyNN, extract_hotspot_features
         from core.autonomous.explorer_bot import load_whitelist_boxes
 
         nn_path = game_dir / "knowledge" / "action_policy_nn.json"
         policy_nn = ActionPolicyNN.load(nn_path)
         root_whitelist = load_whitelist_boxes(game_dir / "knowledge" / "annotated_zones.json")
+        ocr_fn = _make_ocr_fn()
         guard = SafetyGuard.from_file(game_dir / "safety_policy.json")
         prober = ScreenProber()
         vlm_provider = _build_provider(args.provider, args.model)
@@ -350,6 +396,7 @@ def main() -> int:
             capture_fn=_grab_live_frame,
             click_fn=_live_click if args.execute else None,
             swipe_fn=_live_swipe if (args.execute and args.probe_scroll) else None,
+            ocr_fn=ocr_fn,
             root_whitelist=root_whitelist,
             policy_nn=policy_nn,
             config=ExplorerConfig(

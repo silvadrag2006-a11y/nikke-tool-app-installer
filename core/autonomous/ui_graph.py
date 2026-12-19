@@ -158,6 +158,9 @@ class UIGraph:
 
         for hid, hotspot in node.hotspots.items():
             if hid not in existing.hotspots:
+                # Cap total hotspots per node (always accept semantic VLM/manual entries).
+                if len(existing.hotspots) >= 50 and hotspot.source not in ("vlm", "manual"):
+                    continue
                 existing.hotspots[hid] = hotspot
             else:
                 cur = existing.hotspots[hid]

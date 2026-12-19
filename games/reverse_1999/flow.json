@@ -2,15 +2,15 @@
   "schema_version": "1.0",
   "rules": [
     {
-      "rule_id": "auto_character_details_hs_00_01_19",
-      "name": "[core_ui] Click 'Back' on character_details",
+      "rule_id": "auto_character_detail_semmelweis_hs_00_01_04",
+      "name": "[core_ui] Click 'Back' on character_detail_semmelweis",
       "enabled": true,
       "priority": 90,
       "cooldown_sec": 2.0,
       "when": {
-        "screen": "character_details",
+        "screen": "character_detail_semmelweis",
         "ocr_contains": {
-          "roi": "hs_00_01_19",
+          "roi": "hs_00_01_04",
           "keywords": [
             "Back"
           ]
@@ -19,8 +19,8 @@
       "actions": [
         {
           "type": "click_roi",
-          "screen": "character_details",
-          "roi": "hs_00_01_19"
+          "screen": "character_detail_semmelweis",
+          "roi": "hs_00_01_04"
         },
         {
           "type": "wait_ms",
@@ -30,7 +30,7 @@
       "meta": {
         "source": "auto_config_generator",
         "scope": "core_ui",
-        "target_screen_id": "",
+        "target_screen_id": "character_list",
         "scroll_offset": [
           0.0,
           0.0
@@ -38,13 +38,13 @@
       }
     },
     {
-      "rule_id": "auto_character_details_hs_00_02_04",
-      "name": "[core_ui] Click 'Back' on character_details",
+      "rule_id": "auto_character_detail_liang_yue_hs_00_02_04",
+      "name": "[core_ui] Click 'Back' on character_detail_liang_yue",
       "enabled": true,
-      "priority": 90,
+      "priority": 50,
       "cooldown_sec": 2.0,
       "when": {
-        "screen": "character_details",
+        "screen": "character_detail_liang_yue",
         "ocr_contains": {
           "roi": "hs_00_02_04",
           "keywords": [
@@ -55,7 +55,7 @@
       "actions": [
         {
           "type": "click_roi",
-          "screen": "character_details",
+          "screen": "character_detail_liang_yue",
           "roi": "hs_00_02_04"
         },
         {
@@ -66,7 +66,7 @@
       "meta": {
         "source": "auto_config_generator",
         "scope": "core_ui",
-        "target_screen_id": "character_gallery",
+        "target_screen_id": "character_list",
         "scroll_offset": [
           0.0,
           0.0
@@ -74,25 +74,25 @@
       }
     },
     {
-      "rule_id": "auto_cutscene_hs_00_88_03",
-      "name": "[core_ui] Click 'SKIP' on cutscene",
+      "rule_id": "auto_character_detail_semmelweis_hs_01_74_15",
+      "name": "[core_ui] Click 'Level Up' on character_detail_semmelweis",
       "enabled": true,
-      "priority": 90,
+      "priority": 50,
       "cooldown_sec": 2.0,
       "when": {
-        "screen": "cutscene",
+        "screen": "character_detail_semmelweis",
         "ocr_contains": {
-          "roi": "hs_00_88_03",
+          "roi": "hs_01_74_15",
           "keywords": [
-            "SKIP"
+            "Level Up"
           ]
         }
       },
       "actions": [
         {
           "type": "click_roi",
-          "screen": "cutscene",
-          "roi": "hs_00_88_03"
+          "screen": "character_detail_semmelweis",
+          "roi": "hs_01_74_15"
         },
         {
           "type": "wait_ms",
@@ -110,97 +110,25 @@
       }
     },
     {
-      "rule_id": "auto_item_details_mf_polarization_hs_00_82_24",
-      "name": "[core_ui] Click 'Close' on item_details_mf_polarization",
-      "enabled": true,
-      "priority": 90,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "item_details_mf_polarization",
-        "ocr_contains": {
-          "roi": "hs_00_82_24",
-          "keywords": [
-            "Close"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "item_details_mf_polarization",
-          "roi": "hs_00_82_24"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "beginning_of_the_tale",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_notice_popup_hs_00_25_54",
-      "name": "[core_ui] Click 'Cancel' on notice_popup",
-      "enabled": true,
-      "priority": 90,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "notice_popup",
-        "ocr_contains": {
-          "roi": "hs_00_25_54",
-          "keywords": [
-            "Cancel"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "notice_popup",
-          "roi": "hs_00_25_54"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "main_lobby",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_archive_menu_hs_00_08_02",
-      "name": "[core_ui] Click 'Debug Overlay' on archive_menu",
+      "rule_id": "auto_character_detail_semmelweis_hs_03_84_84",
+      "name": "[core_ui] Click 'Resonance' on character_detail_semmelweis",
       "enabled": true,
       "priority": 50,
       "cooldown_sec": 2.0,
       "when": {
-        "screen": "archive_menu",
+        "screen": "character_detail_semmelweis",
         "ocr_contains": {
-          "roi": "hs_00_08_02",
+          "roi": "hs_03_84_84",
           "keywords": [
-            "Debug Overlay"
+            "Resonance"
           ]
         }
       },
       "actions": [
         {
           "type": "click_roi",
-          "screen": "archive_menu",
-          "roi": "hs_00_08_02"
+          "screen": "character_detail_semmelweis",
+          "roi": "hs_03_84_84"
         },
         {
           "type": "wait_ms",
@@ -218,15 +146,51 @@
       }
     },
     {
-      "rule_id": "auto_archive_menu_hs_01_09_15",
-      "name": "[core_ui] Click 'Back' on archive_menu",
+      "rule_id": "auto_character_detail_semmelweis_hs_04_64_85",
+      "name": "[core_ui] Click 'Portrait' on character_detail_semmelweis",
       "enabled": true,
       "priority": 50,
       "cooldown_sec": 2.0,
       "when": {
-        "screen": "archive_menu",
+        "screen": "character_detail_semmelweis",
         "ocr_contains": {
-          "roi": "hs_01_09_15",
+          "roi": "hs_04_64_85",
+          "keywords": [
+            "Portrait"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_detail_semmelweis",
+          "roi": "hs_04_64_85"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_00_01_03",
+      "name": "[core_ui] Click 'Back' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_00_01_03",
           "keywords": [
             "Back"
           ]
@@ -235,8 +199,8 @@
       "actions": [
         {
           "type": "click_roi",
-          "screen": "archive_menu",
-          "roi": "hs_01_09_15"
+          "screen": "character_list",
+          "roi": "hs_00_01_03"
         },
         {
           "type": "wait_ms",
@@ -254,267 +218,15 @@
       }
     },
     {
-      "rule_id": "auto_archive_menu_hs_02_28_50",
-      "name": "[core_ui] Click 'Role Atlas' on archive_menu",
+      "rule_id": "auto_character_list_hs_00_01_04",
+      "name": "[core_ui] Click 'Back' on character_list",
       "enabled": true,
       "priority": 50,
       "cooldown_sec": 2.0,
       "when": {
-        "screen": "archive_menu",
+        "screen": "character_list",
         "ocr_contains": {
-          "roi": "hs_02_28_50",
-          "keywords": [
-            "Role Atlas"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "archive_menu",
-          "roi": "hs_02_28_50"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "uttu_bound_volume",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_archive_menu_hs_03_73_42",
-      "name": "[core_ui] Click 'Psychube' on archive_menu",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "archive_menu",
-        "ocr_contains": {
-          "roi": "hs_03_73_42",
-          "keywords": [
-            "Psychube"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "archive_menu",
-          "roi": "hs_03_73_42"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_archive_menu_hs_06_13_57",
-      "name": "[core_ui] Click 'Story Review' on archive_menu",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "archive_menu",
-        "ocr_contains": {
-          "roi": "hs_06_13_57",
-          "keywords": [
-            "Story Review"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "archive_menu",
-          "roi": "hs_06_13_57"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_archive_menu_hs_07_08_57",
-      "name": "[core_ui] Click 'Story Review Icon' on archive_menu",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "archive_menu",
-        "ocr_contains": {
-          "roi": "hs_07_08_57",
-          "keywords": [
-            "Story Review Icon"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "archive_menu",
-          "roi": "hs_07_08_57"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_archive_menu_hs_08_38_87",
-      "name": "[core_ui] Click 'Pagination Indicator' on archive_menu",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "archive_menu",
-        "ocr_contains": {
-          "roi": "hs_08_38_87",
-          "keywords": [
-            "Pagination Indicator"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "archive_menu",
-          "roi": "hs_08_38_87"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_archive_menu_hs_09_82_75",
-      "name": "[core_ui] Click 'Psychube Label' on archive_menu",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "archive_menu",
-        "ocr_contains": {
-          "roi": "hs_09_82_75",
-          "keywords": [
-            "Psychube Label"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "archive_menu",
-          "roi": "hs_09_82_75"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_beginning_of_the_tale_hs_00_46_90",
-      "name": "[core_ui] Click 'Beginning of the Tale' on beginning_of_the_tale",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "beginning_of_the_tale",
-        "ocr_contains": {
-          "roi": "hs_00_46_90",
-          "keywords": [
-            "Beginning of the Tale"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "beginning_of_the_tale",
-          "roi": "hs_00_46_90"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_character_detail_hs_00_02_19",
-      "name": "[core_ui] Click 'Back' on character_detail",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "character_detail",
-        "ocr_contains": {
-          "roi": "hs_00_02_19",
+          "roi": "hs_00_01_04",
           "keywords": [
             "Back"
           ]
@@ -523,8 +235,8 @@
       "actions": [
         {
           "type": "click_roi",
-          "screen": "character_detail",
-          "roi": "hs_00_02_19"
+          "screen": "character_list",
+          "roi": "hs_00_01_04"
         },
         {
           "type": "wait_ms",
@@ -542,517 +254,13 @@
       }
     },
     {
-      "rule_id": "auto_character_detail_hs_01_23_57",
-      "name": "[core_ui] Click 'Voice' on character_detail",
+      "rule_id": "auto_character_list_hs_00_02_04",
+      "name": "[core_ui] Click 'Back' on character_list",
       "enabled": true,
       "priority": 50,
       "cooldown_sec": 2.0,
       "when": {
-        "screen": "character_detail",
-        "ocr_contains": {
-          "roi": "hs_01_23_57",
-          "keywords": [
-            "Voice"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "character_detail",
-          "roi": "hs_01_23_57"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_character_detail_hs_02_23_61",
-      "name": "[core_ui] Click 'Item' on character_detail",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "character_detail",
-        "ocr_contains": {
-          "roi": "hs_02_23_61",
-          "keywords": [
-            "Item"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "character_detail",
-          "roi": "hs_02_23_61"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_character_detail_hs_03_77_56",
-      "name": "[core_ui] Click 'Story' on character_detail",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "character_detail",
-        "ocr_contains": {
-          "roi": "hs_03_77_56",
-          "keywords": [
-            "Story"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "character_detail",
-          "roi": "hs_03_77_56"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_character_detail_cover_hs_00_02_19",
-      "name": "[core_ui] Click 'Back' on character_detail_cover",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "character_detail_cover",
-        "ocr_contains": {
-          "roi": "hs_00_02_19",
-          "keywords": [
-            "Back"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "character_detail_cover",
-          "roi": "hs_00_02_19"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_character_detail_cover_hs_01_23_78",
-      "name": "[core_ui] Click 'Story' on character_detail_cover",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "character_detail_cover",
-        "ocr_contains": {
-          "roi": "hs_01_23_78",
-          "keywords": [
-            "Story"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "character_detail_cover",
-          "roi": "hs_01_23_78"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_character_details_hs_01_02_20",
-      "name": "[core_ui] Click 'Cover' on character_details",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "character_details",
-        "ocr_contains": {
-          "roi": "hs_01_02_20",
-          "keywords": [
-            "Cover"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "character_details",
-          "roi": "hs_01_02_20"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "character_detail",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_character_details_hs_01_18_65",
-      "name": "[core_ui] Click 'Cover' on character_details",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "character_details",
-        "ocr_contains": {
-          "roi": "hs_01_18_65",
-          "keywords": [
-            "Cover"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "character_details",
-          "roi": "hs_01_18_65"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_character_details_hs_02_03_34",
-      "name": "[core_ui] Click 'Voice' on character_details",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "character_details",
-        "ocr_contains": {
-          "roi": "hs_02_03_34",
-          "keywords": [
-            "Voice"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "character_details",
-          "roi": "hs_02_03_34"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_character_details_hs_02_19_92",
-      "name": "[core_ui] Click 'Story' on character_details",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "character_details",
-        "ocr_contains": {
-          "roi": "hs_02_19_92",
-          "keywords": [
-            "Story"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "character_details",
-          "roi": "hs_02_19_92"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_character_details_hs_03_03_48",
-      "name": "[core_ui] Click 'Item' on character_details",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "character_details",
-        "ocr_contains": {
-          "roi": "hs_03_03_48",
-          "keywords": [
-            "Item"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "character_details",
-          "roi": "hs_03_03_48"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_character_details_hs_04_03_61",
-      "name": "[core_ui] Click 'Story' on character_details",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "character_details",
-        "ocr_contains": {
-          "roi": "hs_04_03_61",
-          "keywords": [
-            "Story"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "character_details",
-          "roi": "hs_04_03_61"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_character_details_cover_hs_00_02_19",
-      "name": "[core_ui] Click 'Back' on character_details_cover",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "character_details_cover",
-        "ocr_contains": {
-          "roi": "hs_00_02_19",
-          "keywords": [
-            "Back"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "character_details_cover",
-          "roi": "hs_00_02_19"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_character_details_cover_hs_01_23_68",
-      "name": "[core_ui] Click 'Voice' on character_details_cover",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "character_details_cover",
-        "ocr_contains": {
-          "roi": "hs_01_23_68",
-          "keywords": [
-            "Voice"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "character_details_cover",
-          "roi": "hs_01_23_68"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_character_details_cover_hs_02_23_78",
-      "name": "[core_ui] Click 'Item' on character_details_cover",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "character_details_cover",
-        "ocr_contains": {
-          "roi": "hs_02_23_78",
-          "keywords": [
-            "Item"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "character_details_cover",
-          "roi": "hs_02_23_78"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_character_gallery_hs_00_02_04",
-      "name": "[core_ui] Click 'Back' on character_gallery",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "character_gallery",
+        "screen": "character_list",
         "ocr_contains": {
           "roi": "hs_00_02_04",
           "keywords": [
@@ -1063,7 +271,7 @@
       "actions": [
         {
           "type": "click_roi",
-          "screen": "character_gallery",
+          "screen": "character_list",
           "roi": "hs_00_02_04"
         },
         {
@@ -1082,25 +290,25 @@
       }
     },
     {
-      "rule_id": "auto_character_gallery_hs_01_96_47",
-      "name": "[core_ui] Click 'Next Page' on character_gallery",
+      "rule_id": "auto_character_list_hs_00_09_11",
+      "name": "[core_ui] Click 'Liang Yue' on character_list",
       "enabled": true,
       "priority": 50,
       "cooldown_sec": 2.0,
       "when": {
-        "screen": "character_gallery",
+        "screen": "character_list",
         "ocr_contains": {
-          "roi": "hs_01_96_47",
+          "roi": "hs_00_09_11",
           "keywords": [
-            "Next Page"
+            "Liang Yue"
           ]
         }
       },
       "actions": [
         {
           "type": "click_roi",
-          "screen": "character_gallery",
-          "roi": "hs_01_96_47"
+          "screen": "character_list",
+          "roi": "hs_00_09_11"
         },
         {
           "type": "wait_ms",
@@ -1118,61 +326,25 @@
       }
     },
     {
-      "rule_id": "auto_character_gallery_hs_02_24_13",
-      "name": "[core_ui] Click 'Regulus' on character_gallery",
+      "rule_id": "auto_character_list_hs_00_12_42",
+      "name": "[core_ui] Click 'Liang Yue' on character_list",
       "enabled": true,
       "priority": 50,
       "cooldown_sec": 2.0,
       "when": {
-        "screen": "character_gallery",
+        "screen": "character_list",
         "ocr_contains": {
-          "roi": "hs_02_24_13",
+          "roi": "hs_00_12_42",
           "keywords": [
-            "Regulus"
+            "Liang Yue"
           ]
         }
       },
       "actions": [
         {
           "type": "click_roi",
-          "screen": "character_gallery",
-          "roi": "hs_02_24_13"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "character_details",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_character_gallery_hs_03_30_41",
-      "name": "[core_ui] Click 'Centurion' on character_gallery",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "character_gallery",
-        "ocr_contains": {
-          "roi": "hs_03_30_41",
-          "keywords": [
-            "Centurion"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "character_gallery",
-          "roi": "hs_03_30_41"
+          "screen": "character_list",
+          "roi": "hs_00_12_42"
         },
         {
           "type": "wait_ms",
@@ -1190,25 +362,25 @@
       }
     },
     {
-      "rule_id": "auto_character_gallery_hs_04_53_17",
-      "name": "[core_ui] Click 'Medicine Pocket' on character_gallery",
+      "rule_id": "auto_character_list_hs_01_09_04",
+      "name": "[core_ui] Click 'Sort and Filter' on character_list",
       "enabled": true,
       "priority": 50,
       "cooldown_sec": 2.0,
       "when": {
-        "screen": "character_gallery",
+        "screen": "character_list",
         "ocr_contains": {
-          "roi": "hs_04_53_17",
+          "roi": "hs_01_09_04",
           "keywords": [
-            "Medicine Pocket"
+            "Sort and Filter"
           ]
         }
       },
       "actions": [
         {
           "type": "click_roi",
-          "screen": "character_gallery",
-          "roi": "hs_04_53_17"
+          "screen": "character_list",
+          "roi": "hs_01_09_04"
         },
         {
           "type": "wait_ms",
@@ -1218,7 +390,7 @@
       "meta": {
         "source": "auto_config_generator",
         "scope": "core_ui",
-        "target_screen_id": "character_details",
+        "target_screen_id": "character_roster",
         "scroll_offset": [
           0.0,
           0.0
@@ -1226,25 +398,25 @@
       }
     },
     {
-      "rule_id": "auto_character_gallery_hs_05_53_47",
-      "name": "[core_ui] Click 'Ms. NewBabel' on character_gallery",
+      "rule_id": "auto_character_list_hs_01_23_11",
+      "name": "[core_ui] Click 'Flutterpage' on character_list",
       "enabled": true,
       "priority": 50,
       "cooldown_sec": 2.0,
       "when": {
-        "screen": "character_gallery",
+        "screen": "character_list",
         "ocr_contains": {
-          "roi": "hs_05_53_47",
+          "roi": "hs_01_23_11",
           "keywords": [
-            "Ms. NewBabel"
+            "Flutterpage"
           ]
         }
       },
       "actions": [
         {
           "type": "click_roi",
-          "screen": "character_gallery",
-          "roi": "hs_05_53_47"
+          "screen": "character_list",
+          "roi": "hs_01_23_11"
         },
         {
           "type": "wait_ms",
@@ -1262,15 +434,1059 @@
       }
     },
     {
-      "rule_id": "auto_character_gallery_hs_06_71_59",
-      "name": "[core_ui] Click 'Tooth Fairy' on character_gallery",
+      "rule_id": "auto_character_list_hs_01_25_42",
+      "name": "[core_ui] Click 'Flutterpage' on character_list",
       "enabled": true,
       "priority": 50,
       "cooldown_sec": 2.0,
       "when": {
-        "screen": "character_gallery",
+        "screen": "character_list",
         "ocr_contains": {
-          "roi": "hs_06_71_59",
+          "roi": "hs_01_25_42",
+          "keywords": [
+            "Flutterpage"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_01_25_42"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_01_54_04",
+      "name": "[core_ui] Click 'Level Sorting' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_01_54_04",
+          "keywords": [
+            "Level Sorting"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_01_54_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_02_09_12",
+      "name": "[core_ui] Click 'Liang Yue' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_02_09_12",
+          "keywords": [
+            "Liang Yue"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_02_09_12"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_02_37_11",
+      "name": "[core_ui] Click 'Paper Heron' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_02_37_11",
+          "keywords": [
+            "Paper Heron"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_02_37_11"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_02_39_42",
+      "name": "[core_ui] Click 'Paper Heron' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_02_39_42",
+          "keywords": [
+            "Paper Heron"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_02_39_42"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_02_64_04",
+      "name": "[core_ui] Click 'Rarity Sorting' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_02_64_04",
+          "keywords": [
+            "Rarity Sorting"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_02_64_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_03_51_11",
+      "name": "[core_ui] Click 'Marsha' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_03_51_11",
+          "keywords": [
+            "Marsha"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_03_51_11"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_03_55_42",
+      "name": "[core_ui] Click 'Marsha' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_03_55_42",
+          "keywords": [
+            "Marsha"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_03_55_42"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_03_75_04",
+      "name": "[core_ui] Click 'Bond Sorting' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_03_75_04",
+          "keywords": [
+            "Bond Sorting"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_03_75_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_04_09_11",
+      "name": "[core_ui] Click 'Willow' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_04_09_11",
+          "keywords": [
+            "Willow"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_04_09_11"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "character_detail_liang_yue",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_04_09_12",
+      "name": "[core_ui] Click 'Liang Yue' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_04_09_12",
+          "keywords": [
+            "Liang Yue"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_04_09_12"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_04_65_11",
+      "name": "[core_ui] Click 'Recoleta' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_04_65_11",
+          "keywords": [
+            "Recoleta"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_04_65_11"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_04_68_41",
+      "name": "[core_ui] Click 'Reçoleta' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_04_68_41",
+          "keywords": [
+            "Reçoleta"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_04_68_41"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_05_23_11",
+      "name": "[core_ui] Click 'Anjo Nala' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_05_23_11",
+          "keywords": [
+            "Anjo Nala"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_05_23_11"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_05_23_12",
+      "name": "[core_ui] Click 'Flutterpage' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_05_23_12",
+          "keywords": [
+            "Flutterpage"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_05_23_12"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_05_79_11",
+      "name": "[core_ui] Click 'Semmelweis' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_05_79_11",
+          "keywords": [
+            "Semmelweis"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_05_79_11"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_05_81_42",
+      "name": "[core_ui] Click 'Semmelweis' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_05_81_42",
+          "keywords": [
+            "Semmelweis"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_05_81_42"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_06_37_11",
+      "name": "[core_ui] Click 'Lucy' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_06_37_11",
+          "keywords": [
+            "Lucy"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_06_37_11"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_06_37_12",
+      "name": "[core_ui] Click 'Paper Heron' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_06_37_12",
+          "keywords": [
+            "Paper Heron"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_06_37_12"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_06_50_04",
+      "name": "[core_ui] Click 'Level' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_06_50_04",
+          "keywords": [
+            "Level"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_06_50_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_06_54_04",
+      "name": "[core_ui] Click 'Level ▼' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_06_54_04",
+          "keywords": [
+            "Level ▼"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_06_54_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_07_51_11",
+      "name": "[core_ui] Click 'Kakania' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_07_51_11",
+          "keywords": [
+            "Kakania"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_07_51_11"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_07_51_12",
+      "name": "[core_ui] Click 'Marsha' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_07_51_12",
+          "keywords": [
+            "Marsha"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_07_51_12"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_07_61_04",
+      "name": "[core_ui] Click 'Rarity' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_07_61_04",
+          "keywords": [
+            "Rarity"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_07_61_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_07_64_04",
+      "name": "[core_ui] Click 'Rarity' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_07_64_04",
+          "keywords": [
+            "Rarity"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_07_64_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_08_65_11",
+      "name": "[core_ui] Click '6' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_08_65_11",
+          "keywords": [
+            "6"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_08_65_11"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_08_65_12",
+      "name": "[core_ui] Click 'Recoleta' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_08_65_12",
+          "keywords": [
+            "Recoleta"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_08_65_12"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_08_72_04",
+      "name": "[core_ui] Click 'Bond' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_08_72_04",
+          "keywords": [
+            "Bond"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_08_72_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_08_75_04",
+      "name": "[core_ui] Click 'Bond' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_08_75_04",
+          "keywords": [
+            "Bond"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_08_75_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_list_hs_09_79_11",
+      "name": "[core_ui] Click 'Tooth Fairy' on character_list",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_list",
+        "ocr_contains": {
+          "roi": "hs_09_79_11",
           "keywords": [
             "Tooth Fairy"
           ]
@@ -1279,8 +1495,8 @@
       "actions": [
         {
           "type": "click_roi",
-          "screen": "character_gallery",
-          "roi": "hs_06_71_59"
+          "screen": "character_list",
+          "roi": "hs_09_79_11"
         },
         {
           "type": "wait_ms",
@@ -1298,15 +1514,51 @@
       }
     },
     {
-      "rule_id": "auto_character_profile_or_archive_hs_00_02_04",
-      "name": "[core_ui] Click 'Back' on character_profile_or_archive",
+      "rule_id": "auto_character_list_hs_09_79_12",
+      "name": "[core_ui] Click 'Semmelweis' on character_list",
       "enabled": true,
       "priority": 50,
       "cooldown_sec": 2.0,
       "when": {
-        "screen": "character_profile_or_archive",
+        "screen": "character_list",
         "ocr_contains": {
-          "roi": "hs_00_02_04",
+          "roi": "hs_09_79_12",
+          "keywords": [
+            "Semmelweis"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_list",
+          "roi": "hs_09_79_12"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_00_01_04",
+      "name": "[core_ui] Click 'Back' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_00_01_04",
           "keywords": [
             "Back"
           ]
@@ -1315,8 +1567,8 @@
       "actions": [
         {
           "type": "click_roi",
-          "screen": "character_profile_or_archive",
-          "roi": "hs_00_02_04"
+          "screen": "character_roster",
+          "roi": "hs_00_01_04"
         },
         {
           "type": "wait_ms",
@@ -1334,25 +1586,25 @@
       }
     },
     {
-      "rule_id": "auto_cutscene_skip_hs_00_89_44",
-      "name": "[core_ui] Click 'Skip' on cutscene_skip",
+      "rule_id": "auto_character_roster_hs_00_09_11",
+      "name": "[core_ui] Click 'Willow' on character_roster",
       "enabled": true,
       "priority": 50,
       "cooldown_sec": 2.0,
       "when": {
-        "screen": "cutscene_skip",
+        "screen": "character_roster",
         "ocr_contains": {
-          "roi": "hs_00_89_44",
+          "roi": "hs_00_09_11",
           "keywords": [
-            "Skip"
+            "Willow"
           ]
         }
       },
       "actions": [
         {
           "type": "click_roi",
-          "screen": "cutscene_skip",
-          "roi": "hs_00_89_44"
+          "screen": "character_roster",
+          "roi": "hs_00_09_11"
         },
         {
           "type": "wait_ms",
@@ -1370,25 +1622,25 @@
       }
     },
     {
-      "rule_id": "auto_event_story_cutscene_hs_00_88_03",
-      "name": "[core_ui] Click 'SKIP' on event_story_cutscene",
+      "rule_id": "auto_character_roster_hs_00_09_13",
+      "name": "[core_ui] Click 'Dikke' on character_roster",
       "enabled": true,
       "priority": 50,
       "cooldown_sec": 2.0,
       "when": {
-        "screen": "event_story_cutscene",
+        "screen": "character_roster",
         "ocr_contains": {
-          "roi": "hs_00_88_03",
+          "roi": "hs_00_09_13",
           "keywords": [
-            "SKIP"
+            "Dikke"
           ]
         }
       },
       "actions": [
         {
           "type": "click_roi",
-          "screen": "event_story_cutscene",
-          "roi": "hs_00_88_03"
+          "screen": "character_roster",
+          "roi": "hs_00_09_13"
         },
         {
           "type": "wait_ms",
@@ -1406,25 +1658,25 @@
       }
     },
     {
-      "rule_id": "auto_item_details_mf_polarization_hs_01_72_63",
-      "name": "[core_ui] Click 'Go' on item_details_mf_polarization",
+      "rule_id": "auto_character_roster_hs_00_10_12",
+      "name": "[core_ui] Click 'Ezio Auditore' on character_roster",
       "enabled": true,
       "priority": 50,
       "cooldown_sec": 2.0,
       "when": {
-        "screen": "item_details_mf_polarization",
+        "screen": "character_roster",
         "ocr_contains": {
-          "roi": "hs_01_72_63",
+          "roi": "hs_00_10_12",
           "keywords": [
-            "Go"
+            "Ezio Auditore"
           ]
         }
       },
       "actions": [
         {
           "type": "click_roi",
-          "screen": "item_details_mf_polarization",
-          "roi": "hs_01_72_63"
+          "screen": "character_roster",
+          "roi": "hs_00_10_12"
         },
         {
           "type": "wait_ms",
@@ -1442,61 +1694,25 @@
       }
     },
     {
-      "rule_id": "auto_lobby_hs_00_02_66",
-      "name": "[core_ui] Click 'Mail' on lobby",
+      "rule_id": "auto_character_roster_hs_01_09_12",
+      "name": "[core_ui] Click 'Liang Yue' on character_roster",
       "enabled": true,
       "priority": 50,
       "cooldown_sec": 2.0,
       "when": {
-        "screen": "lobby",
+        "screen": "character_roster",
         "ocr_contains": {
-          "roi": "hs_00_02_66",
+          "roi": "hs_01_09_12",
           "keywords": [
-            "Mail"
+            "Liang Yue"
           ]
         }
       },
       "actions": [
         {
           "type": "click_roi",
-          "screen": "lobby",
-          "roi": "hs_00_02_66"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "main_lobby",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_lobby_hs_01_04_34",
-      "name": "[core_ui] Click 'Tasks' on lobby",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "lobby",
-        "ocr_contains": {
-          "roi": "hs_01_04_34",
-          "keywords": [
-            "Tasks"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "lobby",
-          "roi": "hs_01_04_34"
+          "screen": "character_roster",
+          "roi": "hs_01_09_12"
         },
         {
           "type": "wait_ms",
@@ -1514,7 +1730,835 @@
       }
     },
     {
-      "rule_id": "auto_main_lobby_hs_00_03_23",
+      "rule_id": "auto_character_roster_hs_01_23_11",
+      "name": "[core_ui] Click 'Anjo Nala' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_01_23_11",
+          "keywords": [
+            "Anjo Nala"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_01_23_11"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_01_23_12",
+      "name": "[core_ui] Click 'Nautika' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_01_23_12",
+          "keywords": [
+            "Nautika"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_01_23_12"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_01_23_13",
+      "name": "[core_ui] Click 'Ms. Moissan' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_01_23_13",
+          "keywords": [
+            "Ms. Moissan"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_01_23_13"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_02_23_12",
+      "name": "[core_ui] Click 'Flutterpage' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_02_23_12",
+          "keywords": [
+            "Flutterpage"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_02_23_12"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_02_37_11",
+      "name": "[core_ui] Click 'Lucy' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_02_37_11",
+          "keywords": [
+            "Lucy"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_02_37_11"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_02_37_12",
+      "name": "[core_ui] Click 'Sentinel' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_02_37_12",
+          "keywords": [
+            "Sentinel"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_02_37_12"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_02_37_13",
+      "name": "[core_ui] Click '6' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_02_37_13",
+          "keywords": [
+            "6"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_02_37_13"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_03_37_12",
+      "name": "[core_ui] Click 'Paper Heron' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_03_37_12",
+          "keywords": [
+            "Paper Heron"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_03_37_12"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_03_51_11",
+      "name": "[core_ui] Click 'Kakania' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_03_51_11",
+          "keywords": [
+            "Kakania"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_03_51_11"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_03_51_12",
+      "name": "[core_ui] Click 'Ulrich' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_03_51_12",
+          "keywords": [
+            "Ulrich"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_03_51_12"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_03_51_13",
+      "name": "[core_ui] Click 'Tooth Fairy' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_03_51_13",
+          "keywords": [
+            "Tooth Fairy"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_03_51_13"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_04_51_12",
+      "name": "[core_ui] Click 'Marsha' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_04_51_12",
+          "keywords": [
+            "Marsha"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_04_51_12"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_04_65_11",
+      "name": "[core_ui] Click '6' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_04_65_11",
+          "keywords": [
+            "6"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_04_65_11"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_04_65_12",
+      "name": "[core_ui] Click 'Beryl' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_04_65_12",
+          "keywords": [
+            "Beryl"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_04_65_12"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_04_65_13",
+      "name": "[core_ui] Click 'Liang Yue' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_04_65_13",
+          "keywords": [
+            "Liang Yue"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_04_65_13"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_05_65_12",
+      "name": "[core_ui] Click 'Recoleta' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_05_65_12",
+          "keywords": [
+            "Recoleta"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_05_65_12"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_05_79_11",
+      "name": "[core_ui] Click 'Tooth Fairy' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_05_79_11",
+          "keywords": [
+            "Tooth Fairy"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_05_79_11"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_05_79_12",
+      "name": "[core_ui] Click 'Rubuska' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_05_79_12",
+          "keywords": [
+            "Rubuska"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_05_79_12"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "character_detail_semmelweis",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_05_79_13",
+      "name": "[core_ui] Click 'Flutterpage' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_05_79_13",
+          "keywords": [
+            "Flutterpage"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_05_79_13"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_06_79_12",
+      "name": "[core_ui] Click 'Semmelweis' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_06_79_12",
+          "keywords": [
+            "Semmelweis"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_06_79_12"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_07_54_04",
+      "name": "[core_ui] Click 'Level' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_07_54_04",
+          "keywords": [
+            "Level"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_07_54_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_08_64_04",
+      "name": "[core_ui] Click 'Rarity' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_08_64_04",
+          "keywords": [
+            "Rarity"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_08_64_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_character_roster_hs_09_75_04",
+      "name": "[core_ui] Click 'Bond' on character_roster",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "character_roster",
+        "ocr_contains": {
+          "roi": "hs_09_75_04",
+          "keywords": [
+            "Bond"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "character_roster",
+          "roi": "hs_09_75_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_main_lobby_hs_00_04_28",
       "name": "[core_ui] Click 'Mail' on main_lobby",
       "enabled": true,
       "priority": 50,
@@ -1522,7 +2566,7 @@
       "when": {
         "screen": "main_lobby",
         "ocr_contains": {
-          "roi": "hs_00_03_23",
+          "roi": "hs_00_04_28",
           "keywords": [
             "Mail"
           ]
@@ -1532,7 +2576,7 @@
         {
           "type": "click_roi",
           "screen": "main_lobby",
-          "roi": "hs_00_03_23"
+          "roi": "hs_00_04_28"
         },
         {
           "type": "wait_ms",
@@ -1550,115 +2594,7 @@
       }
     },
     {
-      "rule_id": "auto_main_lobby_hs_00_03_66",
-      "name": "[core_ui] Click 'Mail' on main_lobby",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "main_lobby",
-        "ocr_contains": {
-          "roi": "hs_00_03_66",
-          "keywords": [
-            "Mail"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "main_lobby",
-          "roi": "hs_00_03_66"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "archive_menu",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_main_lobby_hs_00_05_65",
-      "name": "[core_ui] Click 'Atlas' on main_lobby",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "main_lobby",
-        "ocr_contains": {
-          "roi": "hs_00_05_65",
-          "keywords": [
-            "Atlas"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "main_lobby",
-          "roi": "hs_00_05_65"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_main_lobby_hs_00_62_71",
-      "name": "[core_ui] Click 'Mail' on main_lobby",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "main_lobby",
-        "ocr_contains": {
-          "roi": "hs_00_62_71",
-          "keywords": [
-            "Mail"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "main_lobby",
-          "roi": "hs_00_62_71"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_main_lobby_hs_01_03_34",
+      "rule_id": "auto_main_lobby_hs_01_03_39",
       "name": "[core_ui] Click 'Tasks' on main_lobby",
       "enabled": true,
       "priority": 50,
@@ -1666,7 +2602,7 @@
       "when": {
         "screen": "main_lobby",
         "ocr_contains": {
-          "roi": "hs_01_03_34",
+          "roi": "hs_01_03_39",
           "keywords": [
             "Tasks"
           ]
@@ -1676,7 +2612,7 @@
         {
           "type": "click_roi",
           "screen": "main_lobby",
-          "roi": "hs_01_03_34"
+          "roi": "hs_01_03_39"
         },
         {
           "type": "wait_ms",
@@ -1686,7 +2622,7 @@
       "meta": {
         "source": "auto_config_generator",
         "scope": "core_ui",
-        "target_screen_id": "weekly_activeness",
+        "target_screen_id": "",
         "scroll_offset": [
           0.0,
           0.0
@@ -1694,7 +2630,79 @@
       }
     },
     {
-      "rule_id": "auto_main_lobby_hs_01_03_57",
+      "rule_id": "auto_main_lobby_hs_05_86_63",
+      "name": "[core_ui] Click 'Crew' on main_lobby",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "main_lobby",
+        "ocr_contains": {
+          "roi": "hs_05_86_63",
+          "keywords": [
+            "Crew"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "main_lobby",
+          "roi": "hs_05_86_63"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "character_roster",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_main_lobby_hs_14_04_28",
+      "name": "[core_ui] Click 'Mail' on main_lobby",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "main_lobby",
+        "ocr_contains": {
+          "roi": "hs_14_04_28",
+          "keywords": [
+            "Mail"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "main_lobby",
+          "roi": "hs_14_04_28"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_main_lobby_hs_15_03_39",
       "name": "[core_ui] Click 'Tasks' on main_lobby",
       "enabled": true,
       "priority": 50,
@@ -1702,7 +2710,7 @@
       "when": {
         "screen": "main_lobby",
         "ocr_contains": {
-          "roi": "hs_01_03_57",
+          "roi": "hs_15_03_39",
           "keywords": [
             "Tasks"
           ]
@@ -1712,7 +2720,7 @@
         {
           "type": "click_roi",
           "screen": "main_lobby",
-          "roi": "hs_01_03_57"
+          "roi": "hs_15_03_39"
         },
         {
           "type": "wait_ms",
@@ -1722,7 +2730,7 @@
       "meta": {
         "source": "auto_config_generator",
         "scope": "core_ui",
-        "target_screen_id": "roaring_month_shop",
+        "target_screen_id": "",
         "scroll_offset": [
           0.0,
           0.0
@@ -1730,17 +2738,17 @@
       }
     },
     {
-      "rule_id": "auto_main_lobby_hs_01_13_65",
-      "name": "[core_ui] Click 'Achievements' on main_lobby",
+      "rule_id": "auto_main_lobby_hs_19_86_63",
+      "name": "[core_ui] Click 'Crew' on main_lobby",
       "enabled": true,
       "priority": 50,
       "cooldown_sec": 2.0,
       "when": {
         "screen": "main_lobby",
         "ocr_contains": {
-          "roi": "hs_01_13_65",
+          "roi": "hs_19_86_63",
           "keywords": [
-            "Achievements"
+            "Crew"
           ]
         }
       },
@@ -1748,1123 +2756,7 @@
         {
           "type": "click_roi",
           "screen": "main_lobby",
-          "roi": "hs_01_13_65"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_main_lobby_hs_02_22_65",
-      "name": "[core_ui] Click 'Friends' on main_lobby",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "main_lobby",
-        "ocr_contains": {
-          "roi": "hs_02_22_65",
-          "keywords": [
-            "Friends"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "main_lobby",
-          "roi": "hs_02_22_65"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_main_lobby_hs_03_31_65",
-      "name": "[core_ui] Click 'Travel Scrapbook' on main_lobby",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "main_lobby",
-        "ocr_contains": {
-          "roi": "hs_03_31_65",
-          "keywords": [
-            "Travel Scrapbook"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "main_lobby",
-          "roi": "hs_03_31_65"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_main_lobby_hs_04_05_77",
-      "name": "[core_ui] Click 'Notice' on main_lobby",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "main_lobby",
-        "ocr_contains": {
-          "roi": "hs_04_05_77",
-          "keywords": [
-            "Notice"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "main_lobby",
-          "roi": "hs_04_05_77"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_main_lobby_hs_05_13_77",
-      "name": "[core_ui] Click 'Sign-in' on main_lobby",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "main_lobby",
-        "ocr_contains": {
-          "roi": "hs_05_13_77",
-          "keywords": [
-            "Sign-in"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "main_lobby",
-          "roi": "hs_05_13_77"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_main_lobby_hs_05_74_00",
-      "name": "[core_ui] Click 'Critters Fry Day' on main_lobby",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "main_lobby",
-        "ocr_contains": {
-          "roi": "hs_05_74_00",
-          "keywords": [
-            "Critters Fry Day"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "main_lobby",
-          "roi": "hs_05_74_00"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_main_lobby_hs_06_22_77",
-      "name": "[core_ui] Click 'Settings' on main_lobby",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "main_lobby",
-        "ocr_contains": {
-          "roi": "hs_06_22_77",
-          "keywords": [
-            "Settings"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "main_lobby",
-          "roi": "hs_06_22_77"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_main_lobby_hs_07_31_77",
-      "name": "[core_ui] Click 'Udimorium' on main_lobby",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "main_lobby",
-        "ocr_contains": {
-          "roi": "hs_07_31_77",
-          "keywords": [
-            "Udimorium"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "main_lobby",
-          "roi": "hs_07_31_77"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_stage_select_hs_00_02_03",
-      "name": "[core_ui] Click 'Back' on stage_select",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "stage_select",
-        "ocr_contains": {
-          "roi": "hs_00_02_03",
-          "keywords": [
-            "Back"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "stage_select",
-          "roi": "hs_00_02_03"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "beginning_of_the_tale",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_uttu_bound_volume_hs_00_02_39",
-      "name": "[core_ui] Click 'Mythical Creatures' on uttu_bound_volume",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "uttu_bound_volume",
-        "ocr_contains": {
-          "roi": "hs_00_02_39",
-          "keywords": [
-            "Mythical Creatures"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "uttu_bound_volume",
-          "roi": "hs_00_02_39"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_uttu_bound_volume_hs_01_12_30",
-      "name": "[core_ui] Click 'Beyond' on uttu_bound_volume",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "uttu_bound_volume",
-        "ocr_contains": {
-          "roi": "hs_01_12_30",
-          "keywords": [
-            "Beyond"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "uttu_bound_volume",
-          "roi": "hs_01_12_30"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_uttu_bound_volume_hs_02_23_29",
-      "name": "[core_ui] Click 'Awakened' on uttu_bound_volume",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "uttu_bound_volume",
-        "ocr_contains": {
-          "roi": "hs_02_23_29",
-          "keywords": [
-            "Awakened"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "uttu_bound_volume",
-          "roi": "hs_02_23_29"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_uttu_bound_volume_hs_03_35_27",
-      "name": "[core_ui] Click 'Arcanists Are Among Them' on uttu_bound_volume",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "uttu_bound_volume",
-        "ocr_contains": {
-          "roi": "hs_03_35_27",
-          "keywords": [
-            "Arcanists Are Among Them"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "uttu_bound_volume",
-          "roi": "hs_03_35_27"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_uttu_bound_volume_hs_04_53_28",
-      "name": "[core_ui] Click 'The Mixed Where Did We Know You Are' on uttu_bound_volume",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "uttu_bound_volume",
-        "ocr_contains": {
-          "roi": "hs_04_53_28",
-          "keywords": [
-            "The Mixed Where Did We Know You Are"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "uttu_bound_volume",
-          "roi": "hs_04_53_28"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_uttu_bound_volume_hs_05_63_30",
-      "name": "[core_ui] Click 'Infected' on uttu_bound_volume",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "uttu_bound_volume",
-        "ocr_contains": {
-          "roi": "hs_05_63_30",
-          "keywords": [
-            "Infected"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "uttu_bound_volume",
-          "roi": "hs_05_63_30"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_uttu_bound_volume_hs_06_72_32",
-      "name": "[core_ui] Click 'The Truth of Other Things' on uttu_bound_volume",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "uttu_bound_volume",
-        "ocr_contains": {
-          "roi": "hs_06_72_32",
-          "keywords": [
-            "The Truth of Other Things"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "uttu_bound_volume",
-          "roi": "hs_06_72_32"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_uttu_bound_volume_hs_07_86_33",
-      "name": "[core_ui] Click 'Unclassified' on uttu_bound_volume",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "uttu_bound_volume",
-        "ocr_contains": {
-          "roi": "hs_07_86_33",
-          "keywords": [
-            "Unclassified"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "uttu_bound_volume",
-          "roi": "hs_07_86_33"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_uttu_bound_volume_hs_08_02_04",
-      "name": "[core_ui] Click 'Back' on uttu_bound_volume",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "uttu_bound_volume",
-        "ocr_contains": {
-          "roi": "hs_08_02_04",
-          "keywords": [
-            "Back"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "uttu_bound_volume",
-          "roi": "hs_08_02_04"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_weekly_activeness_hs_00_02_04",
-      "name": "[core_ui] Click 'Back' on weekly_activeness",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "weekly_activeness",
-        "ocr_contains": {
-          "roi": "hs_00_02_04",
-          "keywords": [
-            "Back"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "weekly_activeness",
-          "roi": "hs_00_02_04"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_weekly_activeness_hs_01_37_06",
-      "name": "[core_ui] Click 'Beginning of the Tale' on weekly_activeness",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "weekly_activeness",
-        "ocr_contains": {
-          "roi": "hs_01_37_06",
-          "keywords": [
-            "Beginning of the Tale"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "weekly_activeness",
-          "roi": "hs_01_37_06"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "beginning_of_the_tale",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_weekly_activeness_hs_02_58_06",
-      "name": "[core_ui] Click 'Daily Activeness' on weekly_activeness",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "weekly_activeness",
-        "ocr_contains": {
-          "roi": "hs_02_58_06",
-          "keywords": [
-            "Daily Activeness"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "weekly_activeness",
-          "roi": "hs_02_58_06"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_weekly_activeness_hs_03_76_06",
-      "name": "[core_ui] Click 'Weekly Activeness' on weekly_activeness",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "weekly_activeness",
-        "ocr_contains": {
-          "roi": "hs_03_76_06",
-          "keywords": [
-            "Weekly Activeness"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "weekly_activeness",
-          "roi": "hs_03_76_06"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_weekly_activeness_hs_04_89_15",
-      "name": "[core_ui] Click 'Go' on weekly_activeness",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "weekly_activeness",
-        "ocr_contains": {
-          "roi": "hs_04_89_15",
-          "keywords": [
-            "Go"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "weekly_activeness",
-          "roi": "hs_04_89_15"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_weekly_activeness_hs_05_89_33",
-      "name": "[core_ui] Click 'Go' on weekly_activeness",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "weekly_activeness",
-        "ocr_contains": {
-          "roi": "hs_05_89_33",
-          "keywords": [
-            "Go"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "weekly_activeness",
-          "roi": "hs_05_89_33"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_weekly_activeness_hs_06_89_46",
-      "name": "[core_ui] Click 'Go' on weekly_activeness",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "weekly_activeness",
-        "ocr_contains": {
-          "roi": "hs_06_89_46",
-          "keywords": [
-            "Go"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "weekly_activeness",
-          "roi": "hs_06_89_46"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_weekly_activeness_hs_07_89_60",
-      "name": "[core_ui] Click 'Go' on weekly_activeness",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "weekly_activeness",
-        "ocr_contains": {
-          "roi": "hs_07_89_60",
-          "keywords": [
-            "Go"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "weekly_activeness",
-          "roi": "hs_07_89_60"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_weekly_activeness_hs_08_89_77",
-      "name": "[core_ui] Click 'Go' on weekly_activeness",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "weekly_activeness",
-        "ocr_contains": {
-          "roi": "hs_08_89_77",
-          "keywords": [
-            "Go"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "weekly_activeness",
-          "roi": "hs_08_89_77"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_wilderness_hs_00_32_00",
-      "name": "[core_ui] Click 'Critter Dwelling' on wilderness",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "wilderness",
-        "ocr_contains": {
-          "roi": "hs_00_32_00",
-          "keywords": [
-            "Critter Dwelling"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "wilderness",
-          "roi": "hs_00_32_00"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "wilderness_placement",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_wilderness_hs_02_11_80",
-      "name": "[core_ui] Click 'Dreamwell' on wilderness",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "wilderness",
-        "ocr_contains": {
-          "roi": "hs_02_11_80",
-          "keywords": [
-            "Dreamwell"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "wilderness",
-          "roi": "hs_02_11_80"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_wilderness_hs_02_19_51",
-      "name": "[core_ui] Click 'Dreamwell' on wilderness",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "wilderness",
-        "ocr_contains": {
-          "roi": "hs_02_19_51",
-          "keywords": [
-            "Dreamwell"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "wilderness",
-          "roi": "hs_02_19_51"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_wilderness_hs_03_00_80",
-      "name": "[core_ui] Click 'Critter Center' on wilderness",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "wilderness",
-        "ocr_contains": {
-          "roi": "hs_03_00_80",
-          "keywords": [
-            "Critter Center"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "wilderness",
-          "roi": "hs_03_00_80"
-        },
-        {
-          "type": "wait_ms",
-          "ms": 700
-        }
-      ],
-      "meta": {
-        "source": "auto_config_generator",
-        "scope": "core_ui",
-        "target_screen_id": "",
-        "scroll_offset": [
-          0.0,
-          0.0
-        ]
-      }
-    },
-    {
-      "rule_id": "auto_wilderness_hs_03_00_92",
-      "name": "[core_ui] Click 'Critter Center' on wilderness",
-      "enabled": true,
-      "priority": 50,
-      "cooldown_sec": 2.0,
-      "when": {
-        "screen": "wilderness",
-        "ocr_contains": {
-          "roi": "hs_03_00_92",
-          "keywords": [
-            "Critter Center"
-          ]
-        }
-      },
-      "actions": [
-        {
-          "type": "click_roi",
-          "screen": "wilderness",
-          "roi": "hs_03_00_92"
+          "roi": "hs_19_86_63"
         },
         {
           "type": "wait_ms",
