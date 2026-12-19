@@ -2,6 +2,42 @@
   "schema_version": "1.0",
   "rules": [
     {
+      "rule_id": "auto_beginning_of_the_tale_hs_00_46_90",
+      "name": "[core_ui] Click 'Beginning of the Tale' on beginning_of_the_tale",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "beginning_of_the_tale",
+        "ocr_contains": {
+          "roi": "hs_00_46_90",
+          "keywords": [
+            "Beginning of the Tale"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "beginning_of_the_tale",
+          "roi": "hs_00_46_90"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
       "rule_id": "auto_main_lobby_hs_00_03_23",
       "name": "[core_ui] Click 'Mail' on main_lobby",
       "enabled": true,
@@ -57,6 +93,330 @@
           "type": "click_roi",
           "screen": "main_lobby",
           "roi": "hs_01_03_34"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "weekly_activeness",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_weekly_activeness_hs_00_02_04",
+      "name": "[core_ui] Click 'Back' on weekly_activeness",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "weekly_activeness",
+        "ocr_contains": {
+          "roi": "hs_00_02_04",
+          "keywords": [
+            "Back"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "weekly_activeness",
+          "roi": "hs_00_02_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_weekly_activeness_hs_01_37_06",
+      "name": "[core_ui] Click 'Beginning of the Tale' on weekly_activeness",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "weekly_activeness",
+        "ocr_contains": {
+          "roi": "hs_01_37_06",
+          "keywords": [
+            "Beginning of the Tale"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "weekly_activeness",
+          "roi": "hs_01_37_06"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "beginning_of_the_tale",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_weekly_activeness_hs_02_58_06",
+      "name": "[core_ui] Click 'Daily Activeness' on weekly_activeness",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "weekly_activeness",
+        "ocr_contains": {
+          "roi": "hs_02_58_06",
+          "keywords": [
+            "Daily Activeness"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "weekly_activeness",
+          "roi": "hs_02_58_06"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_weekly_activeness_hs_03_76_06",
+      "name": "[core_ui] Click 'Weekly Activeness' on weekly_activeness",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "weekly_activeness",
+        "ocr_contains": {
+          "roi": "hs_03_76_06",
+          "keywords": [
+            "Weekly Activeness"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "weekly_activeness",
+          "roi": "hs_03_76_06"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_weekly_activeness_hs_04_89_15",
+      "name": "[core_ui] Click 'Go' on weekly_activeness",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "weekly_activeness",
+        "ocr_contains": {
+          "roi": "hs_04_89_15",
+          "keywords": [
+            "Go"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "weekly_activeness",
+          "roi": "hs_04_89_15"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_weekly_activeness_hs_05_89_33",
+      "name": "[core_ui] Click 'Go' on weekly_activeness",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "weekly_activeness",
+        "ocr_contains": {
+          "roi": "hs_05_89_33",
+          "keywords": [
+            "Go"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "weekly_activeness",
+          "roi": "hs_05_89_33"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_weekly_activeness_hs_06_89_46",
+      "name": "[core_ui] Click 'Go' on weekly_activeness",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "weekly_activeness",
+        "ocr_contains": {
+          "roi": "hs_06_89_46",
+          "keywords": [
+            "Go"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "weekly_activeness",
+          "roi": "hs_06_89_46"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_weekly_activeness_hs_07_89_60",
+      "name": "[core_ui] Click 'Go' on weekly_activeness",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "weekly_activeness",
+        "ocr_contains": {
+          "roi": "hs_07_89_60",
+          "keywords": [
+            "Go"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "weekly_activeness",
+          "roi": "hs_07_89_60"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_weekly_activeness_hs_08_89_77",
+      "name": "[core_ui] Click 'Go' on weekly_activeness",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "weekly_activeness",
+        "ocr_contains": {
+          "roi": "hs_08_89_77",
+          "keywords": [
+            "Go"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "weekly_activeness",
+          "roi": "hs_08_89_77"
         },
         {
           "type": "wait_ms",

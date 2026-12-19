@@ -110,6 +110,22 @@ def main() -> int:
         action="store_true",
         help="Capture the live Reverse: 1999 PC window via WGC (safe dry-run by default)",
     )
+    parser.add_argument(
+        "--execute",
+        action="store_true",
+        help="Actually send real mouse clicks/swipes in --live mode (still guarded by SafetyGuard!)",
+    )
+    parser.add_argument(
+        "--probe-scroll",
+        action="store_true",
+        help="Test swipe/scroll directions on newly discovered screens when --execute is set",
+    )
+    parser.add_argument(
+        "--settle-sec",
+        type=float,
+        default=1.4,
+        help="Seconds to wait after a real click/swipe before capturing the next frame",
+    )
     parser.add_argument("--max-steps", type=int, default=1, help="Max explorer steps in --live mode")
     args = parser.parse_args()
 
@@ -181,15 +197,52 @@ def main() -> int:
         return 0
 
     if args.live:
+        import time
+
         from core.capture.window_capture import WindowCapturer
+        from core.input.controller import _send_input_click, ensure_foreground
 
         meta = json.loads((game_dir / "game.json").read_text(encoding="utf-8-sig"))
         res = meta.get("target_resolution", {})
+        tw = int(res.get("width", 1280))
+        th = int(res.get("height", 720))
         capturer = WindowCapturer(
             title_pattern=str(meta.get("window_title_pattern", r"^Reverse:\s*1999$")),
-            target_width=int(res.get("width", 1280)),
-            target_height=int(res.get("height", 720)),
+            target_width=tw,
+            target_height=th,
         )
+
+        def _live_click(nx: float, ny: float) -> None:
+            geom = capturer.refresh_window()
+            ensure_foreground(geom.hwnd)
+            sx, sy = capturer.target_to_screen_coords(int(round(nx * tw)), int(round(ny * th)))
+            print(f"  -> REAL CLICK norm=({nx:.3f},{ny:.3f}) screen=({sx},{sy})")
+            _send_input_click(sx, sy)
+
+        def _live_swipe(start_norm: list[float], end_norm: list[float]) -> None:
+            import ctypes
+
+            geom = capturer.refresh_window()
+            ensure_foreground(geom.hwnd)
+            sx1, sy1 = capturer.target_to_screen_coords(
+                int(round(start_norm[0] * tw)), int(round(start_norm[1] * th))
+            )
+            sx2, sy2 = capturer.target_to_screen_coords(
+                int(round(end_norm[0] * tw)), int(round(end_norm[1] * th))
+            )
+            user32 = ctypes.windll.user32
+            print(f"  -> REAL SWIPE ({sx1},{sy1}) -> ({sx2},{sy2})")
+            user32.SetCursorPos(sx1, sy1)
+            time.sleep(0.05)
+            user32.mouse_event(0x0002, 0, 0, 0, 0)  # MOUSEEVENTF_LEFTDOWN
+            steps = 12
+            for i in range(1, steps + 1):
+                ix = int(sx1 + (sx2 - sx1) * (i / steps))
+                iy = int(sy1 + (sy2 - sy1) * (i / steps))
+                user32.SetCursorPos(ix, iy)
+                time.sleep(0.02)
+            user32.mouse_event(0x0004, 0, 0, 0, 0)  # MOUSEEVENTF_LEFTUP
+
         guard = SafetyGuard.from_file(game_dir / "safety_policy.json")
         prober = ScreenProber()
         vlm_provider = _build_provider(args.provider, args.model)
@@ -205,17 +258,28 @@ def main() -> int:
             prober=prober,
             analyzer=analyzer,
             capture_fn=capturer.grab_frame,
-            config=ExplorerConfig(max_steps=args.max_steps, dry_run=True),
+            click_fn=_live_click if args.execute else None,
+            swipe_fn=_live_swipe if (args.execute and args.probe_scroll) else None,
+            config=ExplorerConfig(
+                max_steps=args.max_steps,
+                dry_run=not args.execute,
+                probe_scroll=args.probe_scroll,
+                settle_sec=args.settle_sec,
+            ),
         )
-        reports = bot.run()
-        for rep in reports:
+        for idx in range(args.max_steps):
+            rep = bot.step(step_index=idx)
             print(
                 f"[step {rep.step_index}] screen={rep.source_screen_id} "
-                f"action={rep.action} used_vlm={rep.used_vlm} note={rep.note}"
+                f"action={rep.action} target={rep.target_screen_id or '-'} "
+                f"used_vlm={rep.used_vlm} note={rep.note}"
             )
+            if args.save:
+                graph.save(gpath)
+            if rep.action in ("dry_run_click", "idle", "skip_forbidden"):
+                break
         print("Graph summary:", json.dumps(graph.summary(), ensure_ascii=False))
         if args.save:
-            graph.save(gpath)
             print(f"Saved graph to {gpath}")
         return 0
 
