@@ -30,6 +30,8 @@ def load_dotenv_if_present(env_path: Path | None = None) -> list[str]:
             continue
         key, val = line.split("=", 1)
         key = key.strip()
+        if key.lower().startswith("$env:"):
+            key = key[5:].strip()
         val = val.strip().strip('"').strip("'")
         if key and key not in os.environ:
             os.environ[key] = val
@@ -77,7 +79,9 @@ def build_ui_analysis_prompt(ocr_lines: list[str], candidates: list[HotspotCandi
         '"risk_level": "safe|caution|forbidden"}\n'
         "  ]\n"
         "}\n"
-        "Mark any Summon/Gacha/Shop/Clear Drop/Purchase/Reset/Delete button as risk_level='forbidden'.\n"
+        "Mark any Summon/Gacha/Shop/Bank/Clear Drop/Purchase/Reset/Delete button as risk_level='forbidden'.\n"
+        "Set mode_type='semi_auto' for main lobby / menu navigation screens, 'manual_or_guided' ONLY for puzzles or creative building.\n"
+        "Every box_norm MUST be 4 floats strictly in [0.0, 1.0] as [left, top, right, bottom] with left < right and top < bottom.\n"
         f"OCR lines: {json.dumps(ocr_preview, ensure_ascii=False)}\n"
         f"Probed candidates: {json.dumps(cand_preview, ensure_ascii=False)}"
     )
@@ -106,7 +110,7 @@ class GeminiVisionProvider:
     def __init__(
         self,
         api_key: str | None = None,
-        model: str = "gemini-2.5-flash",
+        model: str = "gemini-3.5-flash-lite",
         max_width: int = 960,
         jpeg_quality: int = 75,
         timeout_sec: float = 30.0,

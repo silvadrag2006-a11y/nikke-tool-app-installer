@@ -42,7 +42,7 @@ def _build_provider(provider_name: str, model: str):
     if provider_name == "none":
         return None
     if provider_name == "gemini":
-        return GeminiVisionProvider(model=model or "gemini-2.5-flash")
+        return GeminiVisionProvider(model=model or "gemini-3.5-flash-lite")
     if provider_name == "ollama":
         return OllamaVisionProvider(model=model or "qwen2.5vl:7b")
     raise ValueError(f"Unsupported provider: {provider_name}")

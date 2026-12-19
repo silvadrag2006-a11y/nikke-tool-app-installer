@@ -1,4 +1,77 @@
 {
   "schema_version": "1.0",
-  "rules": []
+  "rules": [
+    {
+      "rule_id": "auto_main_lobby_hs_00_03_23",
+      "name": "[core_ui] Click 'Mail' on main_lobby",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "main_lobby",
+        "ocr_contains": {
+          "roi": "hs_00_03_23",
+          "keywords": [
+            "Mail"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "main_lobby",
+          "roi": "hs_00_03_23"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_main_lobby_hs_01_03_34",
+      "name": "[core_ui] Click 'Tasks' on main_lobby",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "main_lobby",
+        "ocr_contains": {
+          "roi": "hs_01_03_34",
+          "keywords": [
+            "Tasks"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "main_lobby",
+          "roi": "hs_01_03_34"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ]
 }

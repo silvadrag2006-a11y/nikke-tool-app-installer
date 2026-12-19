@@ -129,6 +129,16 @@ def test_hybrid_analyzer_uses_vlm_once_and_safety_guard_vetoes():
     assert vlm.calls == 1
 
 
+def test_box_sanitizer_and_lobby_mode_normalization():
+    assert HybridAnalyzer._sanitize_box_norm([0.738, 406.0, 0.916, 0.522]) == [0.738, 0.406, 0.916, 0.522]
+    assert HybridAnalyzer._sanitize_box_norm([0.5, 0.5, 0.2, 0.8]) is None  # inverted x
+    assert HybridAnalyzer._sanitize_box_norm([0.0, 0.0, 0.99, 0.99]) is None  # near-fullscreen
+    assert HybridAnalyzer._sanitize_box_norm([-0.1, 0.2, 0.3, 0.4]) is None  # negative
+    assert HybridAnalyzer._normalize_mode_type("lobby", "manual_or_guided") == "semi_auto"
+    assert HybridAnalyzer._normalize_mode_type("gacha", "semi_auto") == "forbidden"
+    assert HybridAnalyzer._normalize_mode_type("puzzle", "semi_auto") == "manual_or_guided"
+
+
 def test_screen_prober_scroll_and_explorer_records_edge():
     root = Path(__file__).resolve().parent.parent
     guard = SafetyGuard.from_file(root / "games" / "reverse_1999" / "safety_policy.json")

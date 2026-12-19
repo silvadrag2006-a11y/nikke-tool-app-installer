@@ -101,6 +101,57 @@ class HybridAnalyzer:
             return "lobby", "semi_auto"
         return "unknown", "unknown"
 
+    @staticmethod
+    def _sanitize_box_norm(raw_box: Any) -> list[float] | None:
+        """Validate and sanitize a VLM box_norm into [x1, y1, x2, y2] within [0.0, 1.0].
+
+        Rejects inverted/degenerate/absurd boxes so bad LLM coordinates never pollute the graph.
+        """
+        if not isinstance(raw_box, (list, tuple)) or len(raw_box) != 4:
+            return None
+        try:
+            vals = [float(v) for v in raw_box]
+        except (TypeError, ValueError):
+            return None
+
+        # Only treat values > 1.0 as obvious decimal-drop mistakes if inside (1.0, 1000.0]
+        # when paired with normalized values (e.g. 406.0 -> 0.406). Otherwise drop if unrecoverable.
+        has_norm = any(0.0 < v <= 1.0 for v in vals)
+        sanitized: list[float] = []
+        for v in vals:
+            if v < 0.0:
+                return None
+            if v > 1.0:
+                if has_norm and v <= 999.0:
+                    v = v / 1000.0
+                else:
+                    return None
+            sanitized.append(round(max(0.0, min(1.0, v)), 4))
+
+        x1, y1, x2, y2 = sanitized
+        if x2 <= x1 or y2 <= y1:
+            return None
+        # Reject absurdly thin/tiny or near-fullscreen hallucinated boxes.
+        bw, bh = x2 - x1, y2 - y1
+        if bw < 0.015 or bh < 0.015:
+            return None
+        if bw * bh > 0.65:
+            return None
+        return [x1, y1, x2, y2]
+
+    @staticmethod
+    def _normalize_mode_type(screen_type: str, mode_type: str) -> str:
+        """Ensure navigable lobby/popup screens are not misclassified as manual_or_guided."""
+        st = (screen_type or "").strip().lower()
+        mt = (mode_type or "").strip().lower()
+        if st in ("gacha", "shop", "payment", "account_settings"):
+            return "forbidden"
+        if st == "puzzle":
+            return "manual_or_guided"
+        if st in ("lobby", "popup") and mt in ("", "unknown", "manual_or_guided"):
+            return "semi_auto"
+        return mt or "unknown"
+
     def _build_hotspot(
         self,
         idx: int,
@@ -198,15 +249,17 @@ class HybridAnalyzer:
 
         heur_type, heur_mode = self._heuristic_screen_type(ocr_lines)
         screen_type = str(vlm_data.get("screen_type") or heur_type)
-        mode_type = str(vlm_data.get("mode_type") or heur_mode)
+        raw_mode_type = str(vlm_data.get("mode_type") or heur_mode)
+        mode_type = self._normalize_mode_type(screen_type, raw_mode_type)
         screen_id = str(vlm_data.get("screen_id") or self._make_screen_id(dhash, screen_type, ocr_lines))
         display_name = str(vlm_data.get("display_name") or screen_id)
 
         hotspots: dict[str, Hotspot] = {}
         raw_vlm_hs = vlm_data.get("hotspots") or []
         for idx, item in enumerate(raw_vlm_hs):
-            box = item.get("box_norm")
-            if not box or len(box) != 4:
+            box = self._sanitize_box_norm(item.get("box_norm"))
+            if box is None:
+                notes.append(f"dropped_invalid_vlm_box:{item.get('label', idx)}")
                 continue
             hs = self._build_hotspot(
                 idx=idx,

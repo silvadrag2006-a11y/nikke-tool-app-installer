@@ -1,4 +1,734 @@
 {
   "resolution": "1280x720",
-  "screens": {}
+  "screens": {
+    "main_lobby": {
+      "anchors": [],
+      "scope": "core_ui",
+      "screen_type": "lobby",
+      "mode_type": "semi_auto",
+      "scrollable_directions": [],
+      "rois": {
+        "hs_00_03_23": {
+          "box": [
+            38,
+            166,
+            128,
+            230
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "Mail",
+          "risk_level": "safe"
+        },
+        "hs_01_03_34": {
+          "box": [
+            38,
+            245,
+            128,
+            302
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "Tasks",
+          "risk_level": "safe"
+        },
+        "hs_02_03_45": {
+          "box": [
+            38,
+            324,
+            128,
+            389
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "Warehouse",
+          "risk_level": "caution"
+        },
+        "hs_05_73_56": {
+          "box": [
+            934,
+            405,
+            1178,
+            461
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "Wilderness",
+          "risk_level": "caution"
+        },
+        "hs_06_73_20": {
+          "box": [
+            934,
+            146,
+            1178,
+            374
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "Enter Show",
+          "risk_level": "caution"
+        },
+        "hs_07_48_92": {
+          "box": [
+            610,
+            666,
+            635,
+            712
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_7",
+          "risk_level": "caution"
+        },
+        "hs_08_47_88": {
+          "box": [
+            597,
+            634,
+            623,
+            665
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_8",
+          "risk_level": "caution"
+        },
+        "hs_09_45_79": {
+          "box": [
+            577,
+            567,
+            608,
+            614
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_9",
+          "risk_level": "caution"
+        },
+        "hs_10_48_75": {
+          "box": [
+            620,
+            542,
+            655,
+            575
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_10",
+          "risk_level": "caution"
+        },
+        "hs_11_55_73": {
+          "box": [
+            707,
+            527,
+            744,
+            550
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_11",
+          "risk_level": "caution"
+        },
+        "hs_12_06_71": {
+          "box": [
+            79,
+            512,
+            104,
+            537
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_12",
+          "risk_level": "caution"
+        },
+        "hs_13_55_70": {
+          "box": [
+            701,
+            502,
+            766,
+            552
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_13",
+          "risk_level": "caution"
+        },
+        "hs_14_38_70": {
+          "box": [
+            491,
+            502,
+            515,
+            526
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_14",
+          "risk_level": "caution"
+        },
+        "hs_15_43_69": {
+          "box": [
+            546,
+            494,
+            571,
+            531
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_15",
+          "risk_level": "caution"
+        },
+        "hs_16_52_68": {
+          "box": [
+            670,
+            486,
+            700,
+            509
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_16",
+          "risk_level": "caution"
+        },
+        "hs_17_58_67": {
+          "box": [
+            747,
+            483,
+            771,
+            514
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_17",
+          "risk_level": "caution"
+        },
+        "hs_18_39_67": {
+          "box": [
+            500,
+            479,
+            524,
+            508
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_18",
+          "risk_level": "caution"
+        },
+        "hs_19_59_65": {
+          "box": [
+            761,
+            470,
+            794,
+            505
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_19",
+          "risk_level": "caution"
+        },
+        "hs_20_43_65": {
+          "box": [
+            548,
+            469,
+            647,
+            612
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_20",
+          "risk_level": "caution"
+        },
+        "hs_21_50_65": {
+          "box": [
+            643,
+            468,
+            673,
+            502
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_21",
+          "risk_level": "caution"
+        },
+        "hs_22_49_59": {
+          "box": [
+            629,
+            425,
+            654,
+            451
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_22",
+          "risk_level": "caution"
+        },
+        "hs_23_51_53": {
+          "box": [
+            653,
+            382,
+            708,
+            452
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_23",
+          "risk_level": "caution"
+        },
+        "hs_24_39_51": {
+          "box": [
+            500,
+            366,
+            541,
+            388
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_24",
+          "risk_level": "caution"
+        },
+        "hs_25_40_48": {
+          "box": [
+            508,
+            344,
+            564,
+            382
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_25",
+          "risk_level": "caution"
+        },
+        "hs_26_42_48": {
+          "box": [
+            534,
+            343,
+            606,
+            388
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_26",
+          "risk_level": "caution"
+        },
+        "hs_27_40_46": {
+          "box": [
+            515,
+            330,
+            577,
+            367
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_27",
+          "risk_level": "caution"
+        },
+        "hs_28_43_43": {
+          "box": [
+            555,
+            308,
+            668,
+            414
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_28",
+          "risk_level": "caution"
+        },
+        "hs_29_51_42": {
+          "box": [
+            650,
+            306,
+            705,
+            382
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_29",
+          "risk_level": "caution"
+        },
+        "hs_30_49_41": {
+          "box": [
+            622,
+            296,
+            678,
+            327
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_30",
+          "risk_level": "caution"
+        },
+        "hs_31_37_40": {
+          "box": [
+            470,
+            286,
+            501,
+            362
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_31",
+          "risk_level": "caution"
+        },
+        "hs_32_43_39": {
+          "box": [
+            555,
+            281,
+            651,
+            342
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_32",
+          "risk_level": "caution"
+        },
+        "hs_33_71_15": {
+          "box": [
+            913,
+            110,
+            942,
+            133
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_33",
+          "risk_level": "caution"
+        },
+        "hs_34_76_14": {
+          "box": [
+            967,
+            99,
+            1011,
+            128
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_34",
+          "risk_level": "caution"
+        },
+        "hs_35_75_11": {
+          "box": [
+            963,
+            80,
+            990,
+            118
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_35",
+          "risk_level": "caution"
+        },
+        "hs_36_73_10": {
+          "box": [
+            935,
+            73,
+            975,
+            115
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_36",
+          "risk_level": "caution"
+        },
+        "hs_37_78_09": {
+          "box": [
+            994,
+            66,
+            1046,
+            120
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_37",
+          "risk_level": "caution"
+        },
+        "hs_38_69_06": {
+          "box": [
+            887,
+            41,
+            1001,
+            92
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_38",
+          "risk_level": "caution"
+        },
+        "hs_39_79_05": {
+          "box": [
+            1005,
+            39,
+            1042,
+            89
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_39",
+          "risk_level": "caution"
+        },
+        "hs_40_06_96": {
+          "box": [
+            83,
+            690,
+            157,
+            720
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "contour_40",
+          "risk_level": "caution"
+        },
+        "hs_41_57_90": {
+          "box": [
+            729,
+            650,
+            783,
+            679
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "contour_41",
+          "risk_level": "caution"
+        },
+        "hs_42_04_90": {
+          "box": [
+            47,
+            646,
+            101,
+            697
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "contour_42",
+          "risk_level": "caution"
+        },
+        "hs_43_00_88": {
+          "box": [
+            0,
+            632,
+            42,
+            669
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "contour_43",
+          "risk_level": "caution"
+        },
+        "hs_44_92_87": {
+          "box": [
+            1179,
+            628,
+            1227,
+            720
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "contour_44",
+          "risk_level": "caution"
+        },
+        "hs_45_08_82": {
+          "box": [
+            103,
+            593,
+            150,
+            620
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "contour_45",
+          "risk_level": "caution"
+        },
+        "hs_46_95_82": {
+          "box": [
+            1220,
+            589,
+            1280,
+            720
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "contour_46",
+          "risk_level": "caution"
+        },
+        "hs_53_38_75": {
+          "box": [
+            492,
+            543,
+            521,
+            590
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_53",
+          "risk_level": "caution"
+        },
+        "hs_59_19_69": {
+          "box": [
+            242,
+            498,
+            267,
+            530
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_59",
+          "risk_level": "caution"
+        },
+        "hs_69_34_58": {
+          "box": [
+            435,
+            421,
+            459,
+            447
+          ],
+          "purpose": "button_region",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "label": "red_dot_69",
+          "risk_level": "caution"
+        }
+      }
+    }
+  }
 }
