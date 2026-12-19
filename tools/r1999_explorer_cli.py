@@ -14,6 +14,14 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+# Force UTF-8 stdout/stderr on Windows so Unicode OCR labels (e.g. '≤', '★', CJK) never crash print().
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
 from core.autonomous import (  # noqa: E402
     GEMINI_MODEL_PRESETS,
     CardBattleAI,
@@ -280,7 +288,8 @@ def main() -> int:
                 "width": max(1, int(geom.client_width)),
                 "height": max(1, int(geom.client_height)),
             }
-            with mss.mss() as sct:
+            _mss_cls = getattr(mss, "MSS", mss.mss)
+            with _mss_cls() as sct:
                 raw = np.array(sct.grab(monitor))[:, :, :3].copy()  # BGRA -> BGR
             return normalize_resolution(raw, tw, th)
 

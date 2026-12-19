@@ -737,9 +737,10 @@ class DashboardApp:
 
             def _worker() -> None:
                 try:
+                    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
                     p = subprocess.Popen(
                         cmd, cwd=str(ROOT_DIR), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                        text=True, encoding="utf-8", errors="replace",
+                        text=True, encoding="utf-8", errors="replace", env=env,
                     )
                     self._explore_proc_holder["proc"] = p
                     assert p.stdout is not None
@@ -803,9 +804,10 @@ class DashboardApp:
 
             def _worker() -> None:
                 try:
+                    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
                     p = subprocess.Popen(
                         cmd, cwd=str(ROOT_DIR), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                        text=True, encoding="utf-8", errors="replace",
+                        text=True, encoding="utf-8", errors="replace", env=env,
                     )
                     self._explore_proc_holder["proc"] = p
                     assert p.stdout is not None
