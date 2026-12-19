@@ -2012,8 +2012,8 @@
             0.0,
             0.0
           ],
-          "explored": false,
-          "target_screen_id": "",
+          "explored": true,
+          "target_screen_id": "puzzle_screen",
           "metadata": {
             "risk_reason": "matched caution keyword 'wilderness'"
           }
@@ -6021,7 +6021,7 @@
           }
         }
       },
-      "visit_count": 30,
+      "visit_count": 31,
       "last_seen_ts": 1797718003.1252136,
       "metadata": {
         "scroll_probed": true
@@ -11503,7 +11503,7 @@
             0.0,
             0.0
           ],
-          "explored": false,
+          "explored": true,
           "target_screen_id": "",
           "metadata": {
             "risk_reason": "analyzer classified hotspot as safe"
@@ -11894,8 +11894,8 @@
             0.0,
             0.48
           ],
-          "explored": false,
-          "target_screen_id": "",
+          "explored": true,
+          "target_screen_id": "wilderness",
           "metadata": {
             "risk_reason": "default unknown risk 'caution'"
           }
@@ -12039,7 +12039,7 @@
           }
         }
       },
-      "visit_count": 3,
+      "visit_count": 7,
       "last_seen_ts": 1797712074.6070752,
       "metadata": {
         "scroll_probed": true
@@ -13165,10 +13165,1068 @@
           "metadata": {
             "risk_reason": "default unknown risk 'caution'"
           }
+        },
+        "hs_48_31_89": {
+          "hotspot_id": "hs_48_31_89",
+          "box_norm": [
+            0.3148,
+            0.8903,
+            0.3641,
+            0.9861
+          ],
+          "label": "red_dot_48",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_50_36_83": {
+          "hotspot_id": "hs_50_36_83",
+          "box_norm": [
+            0.3586,
+            0.8319,
+            0.3773,
+            0.8806
+          ],
+          "label": "red_dot_50",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_55_50_78": {
+          "hotspot_id": "hs_55_50_78",
+          "box_norm": [
+            0.4953,
+            0.7764,
+            0.5188,
+            0.8125
+          ],
+          "label": "red_dot_55",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_57_47_69": {
+          "hotspot_id": "hs_57_47_69",
+          "box_norm": [
+            0.4711,
+            0.6917,
+            0.5016,
+            0.7306
+          ],
+          "label": "red_dot_57",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_58_26_68": {
+          "hotspot_id": "hs_58_26_68",
+          "box_norm": [
+            0.2562,
+            0.6847,
+            0.2781,
+            0.7153
+          ],
+          "label": "red_dot_58",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_60_23_60": {
+          "hotspot_id": "hs_60_23_60",
+          "box_norm": [
+            0.2313,
+            0.5958,
+            0.2625,
+            0.6653
+          ],
+          "label": "red_dot_60",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_61_30_56": {
+          "hotspot_id": "hs_61_30_56",
+          "box_norm": [
+            0.2969,
+            0.5611,
+            0.3187,
+            0.6139
+          ],
+          "label": "red_dot_61",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_63_30_48": {
+          "hotspot_id": "hs_63_30_48",
+          "box_norm": [
+            0.3,
+            0.4847,
+            0.3172,
+            0.5431
+          ],
+          "label": "red_dot_63",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_64_20_47": {
+          "hotspot_id": "hs_64_20_47",
+          "box_norm": [
+            0.1984,
+            0.4736,
+            0.2203,
+            0.5028
+          ],
+          "label": "red_dot_64",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_66_25_44": {
+          "hotspot_id": "hs_66_25_44",
+          "box_norm": [
+            0.2484,
+            0.4361,
+            0.2773,
+            0.5014
+          ],
+          "label": "red_dot_66",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_68_16_31": {
+          "hotspot_id": "hs_68_16_31",
+          "box_norm": [
+            0.157,
+            0.3056,
+            0.1781,
+            0.3361
+          ],
+          "label": "red_dot_68",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_71_24_94": {
+          "hotspot_id": "hs_71_24_94",
+          "box_norm": [
+            0.2445,
+            0.9403,
+            0.2727,
+            1.0
+          ],
+          "label": "contour_71",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_74_41_93": {
+          "hotspot_id": "hs_74_41_93",
+          "box_norm": [
+            0.4117,
+            0.9333,
+            0.4586,
+            0.9736
+          ],
+          "label": "contour_74",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_76_15_89": {
+          "hotspot_id": "hs_76_15_89",
+          "box_norm": [
+            0.1531,
+            0.8903,
+            0.2102,
+            0.9681
+          ],
+          "label": "contour_76",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_77_42_88": {
+          "hotspot_id": "hs_77_42_88",
+          "box_norm": [
+            0.4211,
+            0.8819,
+            0.4555,
+            0.9264
+          ],
+          "label": "contour_77",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_82_08_23": {
+          "hotspot_id": "hs_82_08_23",
+          "box_norm": [
+            0.0789,
+            0.2306,
+            0.1266,
+            0.2611
+          ],
+          "label": "contour_82",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_00_32_00": {
+          "hotspot_id": "hs_00_32_00",
+          "box_norm": [
+            0.318,
+            0.0,
+            0.373,
+            0.088
+          ],
+          "label": "Critter Dwelling",
+          "ocr_text": "",
+          "semantic_role": "nav",
+          "risk_level": "safe",
+          "source": "vlm",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": true,
+          "target_screen_id": "wilderness_placement",
+          "metadata": {
+            "risk_reason": "analyzer classified hotspot as safe"
+          }
+        },
+        "hs_01_57_05": {
+          "hotspot_id": "hs_01_57_05",
+          "box_norm": [
+            0.574,
+            0.052,
+            0.638,
+            0.141
+          ],
+          "label": "Sharpodonty Market",
+          "ocr_text": "",
+          "semantic_role": "shop",
+          "risk_level": "forbidden",
+          "source": "vlm",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "matched forbidden keyword 'shop'"
+          }
+        },
+        "hs_02_19_51": {
+          "hotspot_id": "hs_02_19_51",
+          "box_norm": [
+            0.186,
+            0.51,
+            0.295,
+            0.612
+          ],
+          "label": "Dreamwell",
+          "ocr_text": "",
+          "semantic_role": "nav",
+          "risk_level": "safe",
+          "source": "vlm",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "analyzer classified hotspot as safe"
+          }
+        },
+        "hs_03_00_92": {
+          "hotspot_id": "hs_03_00_92",
+          "box_norm": [
+            0.0,
+            0.916,
+            0.07,
+            0.999
+          ],
+          "label": "Critter Center",
+          "ocr_text": "",
+          "semantic_role": "nav",
+          "risk_level": "safe",
+          "source": "vlm",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "analyzer classified hotspot as safe"
+          }
+        },
+        "hs_04_33_90": {
+          "hotspot_id": "hs_04_33_90",
+          "box_norm": [
+            0.3297,
+            0.9042,
+            0.3625,
+            0.9653
+          ],
+          "label": "red_dot_4",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_05_32_89": {
+          "hotspot_id": "hs_05_32_89",
+          "box_norm": [
+            0.3219,
+            0.8861,
+            0.35,
+            0.9292
+          ],
+          "label": "red_dot_5",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_06_31_86": {
+          "hotspot_id": "hs_06_31_86",
+          "box_norm": [
+            0.3102,
+            0.8583,
+            0.3359,
+            0.9125
+          ],
+          "label": "red_dot_6",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_07_50_78": {
+          "hotspot_id": "hs_07_50_78",
+          "box_norm": [
+            0.4953,
+            0.7764,
+            0.5188,
+            0.8125
+          ],
+          "label": "red_dot_7",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_08_54_76": {
+          "hotspot_id": "hs_08_54_76",
+          "box_norm": [
+            0.5406,
+            0.7569,
+            0.5836,
+            0.8153
+          ],
+          "label": "red_dot_8",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_09_47_69": {
+          "hotspot_id": "hs_09_47_69",
+          "box_norm": [
+            0.4703,
+            0.6917,
+            0.5,
+            0.7292
+          ],
+          "label": "red_dot_9",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_10_29_63": {
+          "hotspot_id": "hs_10_29_63",
+          "box_norm": [
+            0.2867,
+            0.6319,
+            0.3031,
+            0.6764
+          ],
+          "label": "red_dot_10",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_11_25_62": {
+          "hotspot_id": "hs_11_25_62",
+          "box_norm": [
+            0.25,
+            0.6153,
+            0.2914,
+            0.7153
+          ],
+          "label": "red_dot_11",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_12_23_59": {
+          "hotspot_id": "hs_12_23_59",
+          "box_norm": [
+            0.2336,
+            0.5944,
+            0.2687,
+            0.6653
+          ],
+          "label": "red_dot_12",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_13_26_59": {
+          "hotspot_id": "hs_13_26_59",
+          "box_norm": [
+            0.2578,
+            0.5931,
+            0.2812,
+            0.6444
+          ],
+          "label": "red_dot_13",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_14_29_56": {
+          "hotspot_id": "hs_14_29_56",
+          "box_norm": [
+            0.2898,
+            0.5597,
+            0.3187,
+            0.6306
+          ],
+          "label": "red_dot_14",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_15_30_48": {
+          "hotspot_id": "hs_15_30_48",
+          "box_norm": [
+            0.3,
+            0.4847,
+            0.3195,
+            0.5417
+          ],
+          "label": "red_dot_15",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_16_20_45": {
+          "hotspot_id": "hs_16_20_45",
+          "box_norm": [
+            0.2,
+            0.4528,
+            0.2984,
+            0.5792
+          ],
+          "label": "red_dot_16",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_17_25_44": {
+          "hotspot_id": "hs_17_25_44",
+          "box_norm": [
+            0.2484,
+            0.4375,
+            0.2773,
+            0.5028
+          ],
+          "label": "red_dot_17",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_18_26_39": {
+          "hotspot_id": "hs_18_26_39",
+          "box_norm": [
+            0.2633,
+            0.3917,
+            0.2883,
+            0.4639
+          ],
+          "label": "red_dot_18",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_19_17_30": {
+          "hotspot_id": "hs_19_17_30",
+          "box_norm": [
+            0.1727,
+            0.3028,
+            0.1922,
+            0.3319
+          ],
+          "label": "red_dot_19",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_20_77_94": {
+          "hotspot_id": "hs_20_77_94",
+          "box_norm": [
+            0.7711,
+            0.9389,
+            0.8273,
+            1.0
+          ],
+          "label": "contour_20",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_21_41_93": {
+          "hotspot_id": "hs_21_41_93",
+          "box_norm": [
+            0.4117,
+            0.9333,
+            0.4609,
+            0.9736
+          ],
+          "label": "contour_21",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_22_42_88": {
+          "hotspot_id": "hs_22_42_88",
+          "box_norm": [
+            0.4211,
+            0.8833,
+            0.4555,
+            0.9264
+          ],
+          "label": "contour_22",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_23_78_85": {
+          "hotspot_id": "hs_23_78_85",
+          "box_norm": [
+            0.775,
+            0.8486,
+            0.8594,
+            0.9181
+          ],
+          "label": "contour_23",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_24_38_78": {
+          "hotspot_id": "hs_24_38_78",
+          "box_norm": [
+            0.382,
+            0.7847,
+            0.4422,
+            0.8403
+          ],
+          "label": "contour_24",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_25_00_40": {
+          "hotspot_id": "hs_25_00_40",
+          "box_norm": [
+            0.0,
+            0.4028,
+            0.0461,
+            0.4403
+          ],
+          "label": "contour_25",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_26_14_28": {
+          "hotspot_id": "hs_26_14_28",
+          "box_norm": [
+            0.1398,
+            0.2833,
+            0.1719,
+            0.3319
+          ],
+          "label": "contour_26",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_27_00_22": {
+          "hotspot_id": "hs_27_00_22",
+          "box_norm": [
+            0.0,
+            0.2181,
+            0.0539,
+            0.3417
+          ],
+          "label": "contour_27",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_28_12_13": {
+          "hotspot_id": "hs_28_12_13",
+          "box_norm": [
+            0.1203,
+            0.1347,
+            0.1594,
+            0.1736
+          ],
+          "label": "contour_28",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_29_96_13": {
+          "hotspot_id": "hs_29_96_13",
+          "box_norm": [
+            0.9563,
+            0.1278,
+            1.0,
+            0.1917
+          ],
+          "label": "contour_29",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
         }
       },
-      "visit_count": 2,
-      "last_seen_ts": 1797712092.2813084,
+      "visit_count": 4,
+      "last_seen_ts": 1797718177.5646183,
       "metadata": {
         "scroll_probed": true
       }
@@ -36369,6 +37427,2817 @@
       "metadata": {
         "scroll_probed": true
       }
+    },
+    "wilderness_placement": {
+      "screen_id": "wilderness_placement",
+      "screen_type": "wilderness",
+      "display_name": "Wilderness Placement",
+      "scope": "core_ui",
+      "dhash": "7c31f0b349f4e1b9",
+      "keywords": [],
+      "scrollable_directions": [],
+      "mode_type": "manual_or_guided",
+      "input_cost": {},
+      "output_rewards": [],
+      "hotspots": {
+        "hs_00_02_21": {
+          "hotspot_id": "hs_00_02_21",
+          "box_norm": [
+            0.016,
+            0.214,
+            0.077,
+            0.278
+          ],
+          "label": "Back",
+          "ocr_text": "",
+          "semantic_role": "back",
+          "risk_level": "safe",
+          "source": "vlm",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": true,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "matched safe keyword 'back'"
+          }
+        },
+        "hs_01_89_86": {
+          "hotspot_id": "hs_01_89_86",
+          "box_norm": [
+            0.89,
+            0.865,
+            0.99,
+            0.958
+          ],
+          "label": "Change Seats",
+          "ocr_text": "",
+          "semantic_role": "nav",
+          "risk_level": "safe",
+          "source": "vlm",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": true,
+          "target_screen_id": "wilderness_new_babel",
+          "metadata": {
+            "risk_reason": "analyzer classified hotspot as safe"
+          }
+        },
+        "hs_02_00_85": {
+          "hotspot_id": "hs_02_00_85",
+          "box_norm": [
+            0.005,
+            0.853,
+            0.073,
+            0.919
+          ],
+          "label": "Warehouse",
+          "ocr_text": "",
+          "semantic_role": "nav",
+          "risk_level": "caution",
+          "source": "vlm",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": true,
+          "target_screen_id": "wilderness_critters",
+          "metadata": {
+            "risk_reason": "matched caution keyword 'use'"
+          }
+        },
+        "hs_03_11_85": {
+          "hotspot_id": "hs_03_11_85",
+          "box_norm": [
+            0.106,
+            0.853,
+            0.175,
+            0.958
+          ],
+          "label": "Production",
+          "ocr_text": "",
+          "semantic_role": "nav",
+          "risk_level": "safe",
+          "source": "vlm",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "analyzer classified hotspot as safe"
+          }
+        },
+        "hs_04_69_51": {
+          "hotspot_id": "hs_04_69_51",
+          "box_norm": [
+            0.6945,
+            0.5097,
+            0.7547,
+            0.5694
+          ],
+          "label": "red_dot_4",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_05_85_95": {
+          "hotspot_id": "hs_05_85_95",
+          "box_norm": [
+            0.8516,
+            0.9528,
+            0.8789,
+            1.0
+          ],
+          "label": "contour_5",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_06_09_93": {
+          "hotspot_id": "hs_06_09_93",
+          "box_norm": [
+            0.0852,
+            0.9264,
+            0.168,
+            0.9583
+          ],
+          "label": "contour_6",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_07_01_93": {
+          "hotspot_id": "hs_07_01_93",
+          "box_norm": [
+            0.0055,
+            0.9264,
+            0.0734,
+            0.9458
+          ],
+          "label": "contour_7",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_08_11_85": {
+          "hotspot_id": "hs_08_11_85",
+          "box_norm": [
+            0.1062,
+            0.8528,
+            0.1469,
+            0.9181
+          ],
+          "label": "contour_8",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_09_02_85": {
+          "hotspot_id": "hs_09_02_85",
+          "box_norm": [
+            0.0187,
+            0.8528,
+            0.0602,
+            0.9194
+          ],
+          "label": "contour_9",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_10_93_85": {
+          "hotspot_id": "hs_10_93_85",
+          "box_norm": [
+            0.9258,
+            0.8472,
+            0.9695,
+            0.9236
+          ],
+          "label": "contour_10",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_11_88_83": {
+          "hotspot_id": "hs_11_88_83",
+          "box_norm": [
+            0.8758,
+            0.8333,
+            1.0,
+            1.0
+          ],
+          "label": "contour_11",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_12_24_81": {
+          "hotspot_id": "hs_12_24_81",
+          "box_norm": [
+            0.2414,
+            0.8056,
+            0.2812,
+            0.8806
+          ],
+          "label": "contour_12",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_13_30_80": {
+          "hotspot_id": "hs_13_30_80",
+          "box_norm": [
+            0.3039,
+            0.8042,
+            0.3461,
+            0.8694
+          ],
+          "label": "contour_13",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_14_61_80": {
+          "hotspot_id": "hs_14_61_80",
+          "box_norm": [
+            0.6094,
+            0.8028,
+            0.6352,
+            0.8667
+          ],
+          "label": "contour_14",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_15_37_80": {
+          "hotspot_id": "hs_15_37_80",
+          "box_norm": [
+            0.3695,
+            0.8028,
+            0.4062,
+            0.8694
+          ],
+          "label": "contour_15",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_16_46_80": {
+          "hotspot_id": "hs_16_46_80",
+          "box_norm": [
+            0.4602,
+            0.8014,
+            0.4797,
+            0.8694
+          ],
+          "label": "contour_16",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_17_43_80": {
+          "hotspot_id": "hs_17_43_80",
+          "box_norm": [
+            0.4297,
+            0.8014,
+            0.4523,
+            0.8681
+          ],
+          "label": "contour_17",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_18_77_80": {
+          "hotspot_id": "hs_18_77_80",
+          "box_norm": [
+            0.7742,
+            0.8,
+            0.7961,
+            0.8639
+          ],
+          "label": "contour_18",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_19_71_80": {
+          "hotspot_id": "hs_19_71_80",
+          "box_norm": [
+            0.7086,
+            0.8,
+            0.7453,
+            0.8667
+          ],
+          "label": "contour_19",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_20_65_80": {
+          "hotspot_id": "hs_20_65_80",
+          "box_norm": [
+            0.65,
+            0.8,
+            0.7,
+            0.8667
+          ],
+          "label": "contour_20",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_21_53_80": {
+          "hotspot_id": "hs_21_53_80",
+          "box_norm": [
+            0.5328,
+            0.8,
+            0.5766,
+            0.8667
+          ],
+          "label": "contour_21",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_22_00_78": {
+          "hotspot_id": "hs_22_00_78",
+          "box_norm": [
+            0.0,
+            0.775,
+            0.0234,
+            0.8444
+          ],
+          "label": "contour_22",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_23_92_76": {
+          "hotspot_id": "hs_23_92_76",
+          "box_norm": [
+            0.9242,
+            0.7639,
+            0.9547,
+            0.8042
+          ],
+          "label": "contour_23",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_24_09_69": {
+          "hotspot_id": "hs_24_09_69",
+          "box_norm": [
+            0.0883,
+            0.6944,
+            0.1375,
+            0.7194
+          ],
+          "label": "contour_24",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_25_04_51": {
+          "hotspot_id": "hs_25_04_51",
+          "box_norm": [
+            0.0414,
+            0.5111,
+            0.0664,
+            0.5736
+          ],
+          "label": "contour_25",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_26_03_21": {
+          "hotspot_id": "hs_26_03_21",
+          "box_norm": [
+            0.0305,
+            0.2139,
+            0.0766,
+            0.2778
+          ],
+          "label": "contour_26",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        }
+      },
+      "visit_count": 6,
+      "last_seen_ts": 1797718180.625445,
+      "metadata": {
+        "scroll_probed": true
+      }
+    },
+    "wilderness_new_babel": {
+      "screen_id": "wilderness_new_babel",
+      "screen_type": "wilderness",
+      "display_name": "Wilderness - New Babel",
+      "scope": "core_ui",
+      "dhash": "3cb8f0b349f40159",
+      "keywords": [],
+      "scrollable_directions": [],
+      "mode_type": "manual_or_guided",
+      "input_cost": {},
+      "output_rewards": [],
+      "hotspots": {
+        "hs_00_02_04": {
+          "hotspot_id": "hs_00_02_04",
+          "box_norm": [
+            0.016,
+            0.038,
+            0.043,
+            0.09
+          ],
+          "label": "Back",
+          "ocr_text": "",
+          "semantic_role": "back",
+          "risk_level": "safe",
+          "source": "vlm",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": true,
+          "target_screen_id": "wilderness_placement",
+          "metadata": {
+            "risk_reason": "matched safe keyword 'back'"
+          }
+        },
+        "hs_01_21_81": {
+          "hotspot_id": "hs_01_21_81",
+          "box_norm": [
+            0.21,
+            0.806,
+            0.28,
+            0.967
+          ],
+          "label": "Character 1",
+          "ocr_text": "",
+          "semantic_role": "nav",
+          "risk_level": "safe",
+          "source": "vlm",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "analyzer classified hotspot as safe"
+          }
+        },
+        "hs_02_73_91": {
+          "hotspot_id": "hs_02_73_91",
+          "box_norm": [
+            0.73,
+            0.908,
+            0.867,
+            0.944
+          ],
+          "label": "Quick Replace",
+          "ocr_text": "",
+          "semantic_role": "nav",
+          "risk_level": "safe",
+          "source": "vlm",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "analyzer classified hotspot as safe"
+          }
+        },
+        "hs_03_24_93": {
+          "hotspot_id": "hs_03_24_93",
+          "box_norm": [
+            0.2352,
+            0.9292,
+            0.268,
+            0.9764
+          ],
+          "label": "red_dot_3",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_04_22_86": {
+          "hotspot_id": "hs_04_22_86",
+          "box_norm": [
+            0.225,
+            0.8611,
+            0.2508,
+            0.9
+          ],
+          "label": "red_dot_4",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_05_08_75": {
+          "hotspot_id": "hs_05_08_75",
+          "box_norm": [
+            0.0828,
+            0.7486,
+            0.1039,
+            0.7847
+          ],
+          "label": "red_dot_5",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_06_06_75": {
+          "hotspot_id": "hs_06_06_75",
+          "box_norm": [
+            0.0625,
+            0.7472,
+            0.082,
+            0.7833
+          ],
+          "label": "red_dot_6",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_07_05_75": {
+          "hotspot_id": "hs_07_05_75",
+          "box_norm": [
+            0.0531,
+            0.7472,
+            0.0734,
+            0.7833
+          ],
+          "label": "red_dot_7",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_08_04_74": {
+          "hotspot_id": "hs_08_04_74",
+          "box_norm": [
+            0.0398,
+            0.7417,
+            0.0648,
+            0.7833
+          ],
+          "label": "red_dot_8",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_09_07_74": {
+          "hotspot_id": "hs_09_07_74",
+          "box_norm": [
+            0.0711,
+            0.7403,
+            0.0906,
+            0.7833
+          ],
+          "label": "red_dot_9",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_10_69_51": {
+          "hotspot_id": "hs_10_69_51",
+          "box_norm": [
+            0.6945,
+            0.5097,
+            0.7547,
+            0.5694
+          ],
+          "label": "red_dot_10",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_11_94_94": {
+          "hotspot_id": "hs_11_94_94",
+          "box_norm": [
+            0.9391,
+            0.9389,
+            0.9703,
+            0.9778
+          ],
+          "label": "contour_11",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_12_89_91": {
+          "hotspot_id": "hs_12_89_91",
+          "box_norm": [
+            0.8859,
+            0.9083,
+            0.9367,
+            1.0
+          ],
+          "label": "contour_12",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_13_73_91": {
+          "hotspot_id": "hs_13_73_91",
+          "box_norm": [
+            0.7305,
+            0.9083,
+            0.8672,
+            0.9444
+          ],
+          "label": "contour_13",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_14_15_88": {
+          "hotspot_id": "hs_14_15_88",
+          "box_norm": [
+            0.1508,
+            0.8819,
+            0.1859,
+            0.9639
+          ],
+          "label": "contour_14",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_15_93_84": {
+          "hotspot_id": "hs_15_93_84",
+          "box_norm": [
+            0.9273,
+            0.8417,
+            0.9617,
+            0.9056
+          ],
+          "label": "contour_15",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_16_19_82": {
+          "hotspot_id": "hs_16_19_82",
+          "box_norm": [
+            0.1914,
+            0.8181,
+            0.2172,
+            0.8653
+          ],
+          "label": "contour_16",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_17_10_82": {
+          "hotspot_id": "hs_17_10_82",
+          "box_norm": [
+            0.0969,
+            0.8181,
+            0.1703,
+            0.9597
+          ],
+          "label": "contour_17",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_18_21_81": {
+          "hotspot_id": "hs_18_21_81",
+          "box_norm": [
+            0.2109,
+            0.8056,
+            0.2797,
+            0.9667
+          ],
+          "label": "contour_18",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_19_30_80": {
+          "hotspot_id": "hs_19_30_80",
+          "box_norm": [
+            0.3039,
+            0.8042,
+            0.3461,
+            0.8694
+          ],
+          "label": "contour_19",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_20_61_80": {
+          "hotspot_id": "hs_20_61_80",
+          "box_norm": [
+            0.6094,
+            0.8028,
+            0.6352,
+            0.8639
+          ],
+          "label": "contour_20",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_21_37_80": {
+          "hotspot_id": "hs_21_37_80",
+          "box_norm": [
+            0.3656,
+            0.8028,
+            0.4062,
+            0.8694
+          ],
+          "label": "contour_21",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_22_46_80": {
+          "hotspot_id": "hs_22_46_80",
+          "box_norm": [
+            0.4602,
+            0.8014,
+            0.4797,
+            0.8694
+          ],
+          "label": "contour_22",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_23_43_80": {
+          "hotspot_id": "hs_23_43_80",
+          "box_norm": [
+            0.4281,
+            0.8014,
+            0.4492,
+            0.8681
+          ],
+          "label": "contour_23",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_24_77_80": {
+          "hotspot_id": "hs_24_77_80",
+          "box_norm": [
+            0.7742,
+            0.8,
+            0.7961,
+            0.8639
+          ],
+          "label": "contour_24",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_25_71_80": {
+          "hotspot_id": "hs_25_71_80",
+          "box_norm": [
+            0.7086,
+            0.8,
+            0.7453,
+            0.8667
+          ],
+          "label": "contour_25",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_26_66_80": {
+          "hotspot_id": "hs_26_66_80",
+          "box_norm": [
+            0.6602,
+            0.8,
+            0.7,
+            0.8667
+          ],
+          "label": "contour_26",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_27_54_80": {
+          "hotspot_id": "hs_27_54_80",
+          "box_norm": [
+            0.5406,
+            0.8,
+            0.5766,
+            0.8667
+          ],
+          "label": "contour_27",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_28_00_78": {
+          "hotspot_id": "hs_28_00_78",
+          "box_norm": [
+            0.0,
+            0.775,
+            0.0922,
+            0.9667
+          ],
+          "label": "contour_28",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_29_94_76": {
+          "hotspot_id": "hs_29_94_76",
+          "box_norm": [
+            0.9445,
+            0.7611,
+            0.982,
+            0.825
+          ],
+          "label": "contour_29",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_30_02_29": {
+          "hotspot_id": "hs_30_02_29",
+          "box_norm": [
+            0.0219,
+            0.2944,
+            0.0633,
+            0.3597
+          ],
+          "label": "contour_30",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_31_12_21": {
+          "hotspot_id": "hs_31_12_21",
+          "box_norm": [
+            0.1219,
+            0.2111,
+            0.1719,
+            0.2375
+          ],
+          "label": "contour_31",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_32_02_20": {
+          "hotspot_id": "hs_32_02_20",
+          "box_norm": [
+            0.0227,
+            0.1958,
+            0.0625,
+            0.2486
+          ],
+          "label": "contour_32",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        }
+      },
+      "visit_count": 2,
+      "last_seen_ts": 1797718188.6703894,
+      "metadata": {
+        "scroll_probed": true
+      }
+    },
+    "wilderness_critters": {
+      "screen_id": "wilderness_critters",
+      "screen_type": "wilderness",
+      "display_name": "Critters Management",
+      "scope": "core_ui",
+      "dhash": "0cc247071f1f2eee",
+      "keywords": [],
+      "scrollable_directions": [],
+      "mode_type": "manual_or_guided",
+      "input_cost": {},
+      "output_rewards": [],
+      "hotspots": {
+        "hs_00_74_85": {
+          "hotspot_id": "hs_00_74_85",
+          "box_norm": [
+            0.745,
+            0.854,
+            0.942,
+            1.0
+          ],
+          "label": "Rehome",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "safe",
+          "source": "vlm",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": true,
+          "target_screen_id": "rehome_screen",
+          "metadata": {
+            "risk_reason": "matched safe keyword 'home'"
+          }
+        },
+        "hs_01_33_25": {
+          "hotspot_id": "hs_01_33_25",
+          "box_norm": [
+            0.3258,
+            0.2542,
+            0.3523,
+            0.2986
+          ],
+          "label": "red_dot_1",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_02_05_19": {
+          "hotspot_id": "hs_02_05_19",
+          "box_norm": [
+            0.0547,
+            0.1889,
+            0.0781,
+            0.2361
+          ],
+          "label": "red_dot_2",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_03_32_18": {
+          "hotspot_id": "hs_03_32_18",
+          "box_norm": [
+            0.3156,
+            0.1819,
+            0.3406,
+            0.2181
+          ],
+          "label": "red_dot_3",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_04_01_17": {
+          "hotspot_id": "hs_04_01_17",
+          "box_norm": [
+            0.0117,
+            0.1667,
+            0.0648,
+            0.2611
+          ],
+          "label": "red_dot_4",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_05_66_08": {
+          "hotspot_id": "hs_05_66_08",
+          "box_norm": [
+            0.6648,
+            0.0764,
+            0.6836,
+            0.1125
+          ],
+          "label": "red_dot_5",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_06_70_08": {
+          "hotspot_id": "hs_06_70_08",
+          "box_norm": [
+            0.7047,
+            0.075,
+            0.7273,
+            0.1125
+          ],
+          "label": "red_dot_6",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_07_66_07": {
+          "hotspot_id": "hs_07_66_07",
+          "box_norm": [
+            0.6555,
+            0.0708,
+            0.6766,
+            0.1125
+          ],
+          "label": "red_dot_7",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_08_78_07": {
+          "hotspot_id": "hs_08_78_07",
+          "box_norm": [
+            0.7781,
+            0.0694,
+            0.8,
+            0.1111
+          ],
+          "label": "red_dot_8",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_09_95_92": {
+          "hotspot_id": "hs_09_95_92",
+          "box_norm": [
+            0.9484,
+            0.9167,
+            0.9914,
+            1.0
+          ],
+          "label": "contour_9",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_10_74_85": {
+          "hotspot_id": "hs_10_74_85",
+          "box_norm": [
+            0.7445,
+            0.8542,
+            0.9422,
+            1.0
+          ],
+          "label": "contour_10",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_11_02_18": {
+          "hotspot_id": "hs_11_02_18",
+          "box_norm": [
+            0.018,
+            0.1778,
+            0.1297,
+            0.25
+          ],
+          "label": "contour_11",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_12_38_14": {
+          "hotspot_id": "hs_12_38_14",
+          "box_norm": [
+            0.3773,
+            0.1389,
+            0.4672,
+            0.2889
+          ],
+          "label": "contour_12",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_13_28_14": {
+          "hotspot_id": "hs_13_28_14",
+          "box_norm": [
+            0.282,
+            0.1375,
+            0.3719,
+            0.2875
+          ],
+          "label": "contour_13",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_14_18_13": {
+          "hotspot_id": "hs_14_18_13",
+          "box_norm": [
+            0.1844,
+            0.1333,
+            0.2766,
+            0.2889
+          ],
+          "label": "contour_14",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_15_63_08": {
+          "hotspot_id": "hs_15_63_08",
+          "box_norm": [
+            0.6266,
+            0.0764,
+            0.7375,
+            0.1208
+          ],
+          "label": "contour_15",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_16_74_07": {
+          "hotspot_id": "hs_16_74_07",
+          "box_norm": [
+            0.7367,
+            0.0653,
+            0.8539,
+            0.1208
+          ],
+          "label": "contour_16",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_17_51_03": {
+          "hotspot_id": "hs_17_51_03",
+          "box_norm": [
+            0.5125,
+            0.0264,
+            0.6555,
+            0.0694
+          ],
+          "label": "contour_17",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_18_75_02": {
+          "hotspot_id": "hs_18_75_02",
+          "box_norm": [
+            0.7469,
+            0.0167,
+            0.7914,
+            0.0639
+          ],
+          "label": "contour_18",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_19_84_00": {
+          "hotspot_id": "hs_19_84_00",
+          "box_norm": [
+            0.8352,
+            0.0,
+            0.918,
+            0.0278
+          ],
+          "label": "contour_19",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_20_36_00": {
+          "hotspot_id": "hs_20_36_00",
+          "box_norm": [
+            0.357,
+            0.0,
+            0.5062,
+            0.0458
+          ],
+          "label": "contour_20",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_21_28_00": {
+          "hotspot_id": "hs_21_28_00",
+          "box_norm": [
+            0.2766,
+            0.0,
+            0.3484,
+            0.0181
+          ],
+          "label": "contour_21",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        },
+        "hs_22_00_00": {
+          "hotspot_id": "hs_22_00_00",
+          "box_norm": [
+            0.0,
+            0.0,
+            0.1703,
+            0.0889
+          ],
+          "label": "contour_22",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "caution",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "default unknown risk 'caution'"
+          }
+        }
+      },
+      "visit_count": 2,
+      "last_seen_ts": 1797718196.137568,
+      "metadata": {
+        "scroll_probed": true
+      }
+    },
+    "rehome_screen": {
+      "screen_id": "rehome_screen",
+      "screen_type": "shop",
+      "display_name": "Rehome",
+      "scope": "core_ui",
+      "dhash": "183206464e1e2ec6",
+      "keywords": [],
+      "scrollable_directions": [],
+      "mode_type": "forbidden",
+      "input_cost": {},
+      "output_rewards": [],
+      "hotspots": {
+        "hs_00_09_89": {
+          "hotspot_id": "hs_00_09_89",
+          "box_norm": [
+            0.086,
+            0.893,
+            0.257,
+            0.943
+          ],
+          "label": "4-star and below",
+          "ocr_text": "",
+          "semantic_role": "nav",
+          "risk_level": "forbidden",
+          "source": "vlm",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_01_27_89": {
+          "hotspot_id": "hs_01_27_89",
+          "box_norm": [
+            0.27,
+            0.892,
+            0.377,
+            0.942
+          ],
+          "label": "Quick Select",
+          "ocr_text": "",
+          "semantic_role": "nav",
+          "risk_level": "forbidden",
+          "source": "vlm",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_02_75_85": {
+          "hotspot_id": "hs_02_75_85",
+          "box_norm": [
+            0.748,
+            0.854,
+            0.941,
+            0.958
+          ],
+          "label": "Rehome",
+          "ocr_text": "",
+          "semantic_role": "shop",
+          "risk_level": "forbidden",
+          "source": "vlm",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_03_38_11": {
+          "hotspot_id": "hs_03_38_11",
+          "box_norm": [
+            0.379,
+            0.111,
+            0.49,
+            0.165
+          ],
+          "label": "Rarity",
+          "ocr_text": "",
+          "semantic_role": "nav",
+          "risk_level": "forbidden",
+          "source": "vlm",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_04_49_11": {
+          "hotspot_id": "hs_04_49_11",
+          "box_norm": [
+            0.494,
+            0.111,
+            0.606,
+            0.165
+          ],
+          "label": "All",
+          "ocr_text": "",
+          "semantic_role": "nav",
+          "risk_level": "forbidden",
+          "source": "vlm",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_05_46_12": {
+          "hotspot_id": "hs_05_46_12",
+          "box_norm": [
+            0.4578,
+            0.1208,
+            0.4797,
+            0.1583
+          ],
+          "label": "red_dot_5",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_06_42_12": {
+          "hotspot_id": "hs_06_42_12",
+          "box_norm": [
+            0.4172,
+            0.1208,
+            0.4367,
+            0.1569
+          ],
+          "label": "red_dot_6",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_07_44_12": {
+          "hotspot_id": "hs_07_44_12",
+          "box_norm": [
+            0.4359,
+            0.1181,
+            0.4586,
+            0.1569
+          ],
+          "label": "red_dot_7",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_08_53_12": {
+          "hotspot_id": "hs_08_53_12",
+          "box_norm": [
+            0.5297,
+            0.1153,
+            0.5531,
+            0.1569
+          ],
+          "label": "red_dot_8",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_09_41_12": {
+          "hotspot_id": "hs_09_41_12",
+          "box_norm": [
+            0.4078,
+            0.1153,
+            0.4281,
+            0.1569
+          ],
+          "label": "red_dot_9",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "red_dot",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_10_83_96": {
+          "hotspot_id": "hs_10_83_96",
+          "box_norm": [
+            0.8344,
+            0.9556,
+            0.9328,
+            1.0
+          ],
+          "label": "contour_10",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_11_94_92": {
+          "hotspot_id": "hs_11_94_92",
+          "box_norm": [
+            0.9375,
+            0.9167,
+            0.9914,
+            1.0
+          ],
+          "label": "contour_11",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_12_39_90": {
+          "hotspot_id": "hs_12_39_90",
+          "box_norm": [
+            0.3937,
+            0.9042,
+            0.4523,
+            0.9264
+          ],
+          "label": "contour_12",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_13_09_89": {
+          "hotspot_id": "hs_13_09_89",
+          "box_norm": [
+            0.0859,
+            0.8931,
+            0.257,
+            0.9431
+          ],
+          "label": "contour_13",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_14_27_89": {
+          "hotspot_id": "hs_14_27_89",
+          "box_norm": [
+            0.2703,
+            0.8917,
+            0.3766,
+            0.9417
+          ],
+          "label": "contour_14",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_15_75_85": {
+          "hotspot_id": "hs_15_75_85",
+          "box_norm": [
+            0.7477,
+            0.8542,
+            0.9406,
+            0.9583
+          ],
+          "label": "contour_15",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_16_79_76": {
+          "hotspot_id": "hs_16_79_76",
+          "box_norm": [
+            0.7875,
+            0.7597,
+            0.9031,
+            0.8486
+          ],
+          "label": "contour_16",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_17_83_73": {
+          "hotspot_id": "hs_17_83_73",
+          "box_norm": [
+            0.8328,
+            0.7306,
+            0.8984,
+            0.7556
+          ],
+          "label": "contour_17",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_18_74_73": {
+          "hotspot_id": "hs_18_74_73",
+          "box_norm": [
+            0.7438,
+            0.7306,
+            0.8078,
+            0.7556
+          ],
+          "label": "contour_18",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_19_43_47": {
+          "hotspot_id": "hs_19_43_47",
+          "box_norm": [
+            0.4281,
+            0.4736,
+            0.4602,
+            0.5319
+          ],
+          "label": "contour_19",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_20_34_47": {
+          "hotspot_id": "hs_20_34_47",
+          "box_norm": [
+            0.3359,
+            0.4736,
+            0.3617,
+            0.5319
+          ],
+          "label": "contour_20",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_21_23_47": {
+          "hotspot_id": "hs_21_23_47",
+          "box_norm": [
+            0.2313,
+            0.4736,
+            0.2594,
+            0.5319
+          ],
+          "label": "contour_21",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_22_80_43": {
+          "hotspot_id": "hs_22_80_43",
+          "box_norm": [
+            0.8,
+            0.4333,
+            0.8922,
+            0.5625
+          ],
+          "label": "contour_22",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_23_79_40": {
+          "hotspot_id": "hs_23_79_40",
+          "box_norm": [
+            0.7937,
+            0.4028,
+            0.8297,
+            0.4444
+          ],
+          "label": "contour_23",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_24_38_37": {
+          "hotspot_id": "hs_24_38_37",
+          "box_norm": [
+            0.3797,
+            0.3736,
+            0.4102,
+            0.6361
+          ],
+          "label": "contour_24",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_25_31_37": {
+          "hotspot_id": "hs_25_31_37",
+          "box_norm": [
+            0.3078,
+            0.3736,
+            0.3398,
+            0.4528
+          ],
+          "label": "contour_25",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_26_28_37": {
+          "hotspot_id": "hs_26_28_37",
+          "box_norm": [
+            0.2797,
+            0.3694,
+            0.3273,
+            0.6306
+          ],
+          "label": "contour_26",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_27_86_36": {
+          "hotspot_id": "hs_27_86_36",
+          "box_norm": [
+            0.8555,
+            0.3625,
+            0.8984,
+            0.3917
+          ],
+          "label": "contour_27",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_28_80_36": {
+          "hotspot_id": "hs_28_80_36",
+          "box_norm": [
+            0.7969,
+            0.3625,
+            0.85,
+            0.3986
+          ],
+          "label": "contour_28",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_29_75_14": {
+          "hotspot_id": "hs_29_75_14",
+          "box_norm": [
+            0.7547,
+            0.1431,
+            0.9336,
+            0.2278
+          ],
+          "label": "contour_29",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_30_50_11": {
+          "hotspot_id": "hs_30_50_11",
+          "box_norm": [
+            0.4961,
+            0.1097,
+            0.607,
+            0.1667
+          ],
+          "label": "contour_30",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_31_51_02": {
+          "hotspot_id": "hs_31_51_02",
+          "box_norm": [
+            0.5125,
+            0.0167,
+            0.7914,
+            0.0806
+          ],
+          "label": "contour_31",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_32_84_00": {
+          "hotspot_id": "hs_32_84_00",
+          "box_norm": [
+            0.8352,
+            0.0,
+            0.918,
+            0.0278
+          ],
+          "label": "contour_32",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_33_36_00": {
+          "hotspot_id": "hs_33_36_00",
+          "box_norm": [
+            0.357,
+            0.0,
+            0.5062,
+            0.0458
+          ],
+          "label": "contour_33",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_34_28_00": {
+          "hotspot_id": "hs_34_28_00",
+          "box_norm": [
+            0.2766,
+            0.0,
+            0.3484,
+            0.0181
+          ],
+          "label": "contour_34",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        },
+        "hs_35_00_00": {
+          "hotspot_id": "hs_35_00_00",
+          "box_norm": [
+            0.0,
+            0.0,
+            0.1703,
+            0.0889
+          ],
+          "label": "contour_35",
+          "ocr_text": "",
+          "semantic_role": "unknown",
+          "risk_level": "forbidden",
+          "source": "contour",
+          "scroll_offset": [
+            0.0,
+            0.0
+          ],
+          "explored": false,
+          "target_screen_id": "",
+          "metadata": {
+            "risk_reason": "screen_type 'shop' is forbidden"
+          }
+        }
+      },
+      "visit_count": 2,
+      "last_seen_ts": 1797718202.2739055,
+      "metadata": {}
     }
   },
   "edges": [
@@ -37952,6 +41821,132 @@
       "success_count": 1,
       "fail_count": 0,
       "last_seen_ts": 1797718028.1637316,
+      "metadata": {}
+    },
+    {
+      "source_id": "main_lobby",
+      "target_id": "puzzle_screen",
+      "action_type": "click",
+      "hotspot_id": "hs_04_72_54",
+      "scroll_offset": [
+        0.0,
+        0.0
+      ],
+      "success_count": 1,
+      "fail_count": 0,
+      "last_seen_ts": 1797718171.889259,
+      "metadata": {}
+    },
+    {
+      "source_id": "puzzle_screen",
+      "target_id": "puzzle_screen",
+      "action_type": "click",
+      "hotspot_id": "hs_00_36_30",
+      "scroll_offset": [
+        0.0,
+        0.0
+      ],
+      "success_count": 1,
+      "fail_count": 0,
+      "last_seen_ts": 1797718173.6674483,
+      "metadata": {}
+    },
+    {
+      "source_id": "puzzle_screen",
+      "target_id": "wilderness",
+      "action_type": "click",
+      "hotspot_id": "hs_17_44_38",
+      "scroll_offset": [
+        0.0,
+        0.48
+      ],
+      "success_count": 1,
+      "fail_count": 0,
+      "last_seen_ts": 1797718175.274285,
+      "metadata": {}
+    },
+    {
+      "source_id": "wilderness",
+      "target_id": "wilderness_placement",
+      "action_type": "click",
+      "hotspot_id": "hs_00_32_00",
+      "scroll_offset": [
+        0.0,
+        0.0
+      ],
+      "success_count": 1,
+      "fail_count": 0,
+      "last_seen_ts": 1797718180.6254892,
+      "metadata": {}
+    },
+    {
+      "source_id": "wilderness_placement",
+      "target_id": "wilderness_placement",
+      "action_type": "click",
+      "hotspot_id": "hs_00_02_21",
+      "scroll_offset": [
+        0.0,
+        0.0
+      ],
+      "success_count": 1,
+      "fail_count": 0,
+      "last_seen_ts": 1797718185.4119117,
+      "metadata": {}
+    },
+    {
+      "source_id": "wilderness_placement",
+      "target_id": "wilderness_new_babel",
+      "action_type": "click",
+      "hotspot_id": "hs_01_89_86",
+      "scroll_offset": [
+        0.0,
+        0.0
+      ],
+      "success_count": 1,
+      "fail_count": 0,
+      "last_seen_ts": 1797718188.670417,
+      "metadata": {}
+    },
+    {
+      "source_id": "wilderness_new_babel",
+      "target_id": "wilderness_placement",
+      "action_type": "click",
+      "hotspot_id": "hs_00_02_04",
+      "scroll_offset": [
+        0.0,
+        0.0
+      ],
+      "success_count": 1,
+      "fail_count": 0,
+      "last_seen_ts": 1797718193.2585132,
+      "metadata": {}
+    },
+    {
+      "source_id": "wilderness_placement",
+      "target_id": "wilderness_critters",
+      "action_type": "click",
+      "hotspot_id": "hs_02_00_85",
+      "scroll_offset": [
+        0.0,
+        0.0
+      ],
+      "success_count": 1,
+      "fail_count": 0,
+      "last_seen_ts": 1797718196.1375883,
+      "metadata": {}
+    },
+    {
+      "source_id": "wilderness_critters",
+      "target_id": "rehome_screen",
+      "action_type": "click",
+      "hotspot_id": "hs_00_74_85",
+      "scroll_offset": [
+        0.0,
+        0.0
+      ],
+      "success_count": 1,
+      "fail_count": 0,
+      "last_seen_ts": 1797718202.2739694,
       "metadata": {}
     }
   ]

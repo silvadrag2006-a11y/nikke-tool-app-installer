@@ -2702,6 +2702,42 @@
       }
     },
     {
+      "rule_id": "auto_wilderness_hs_00_32_00",
+      "name": "[core_ui] Click 'Critter Dwelling' on wilderness",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "wilderness",
+        "ocr_contains": {
+          "roi": "hs_00_32_00",
+          "keywords": [
+            "Critter Dwelling"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "wilderness",
+          "roi": "hs_00_32_00"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "wilderness_placement",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
       "rule_id": "auto_wilderness_hs_02_11_80",
       "name": "[core_ui] Click 'Dreamwell' on wilderness",
       "enabled": true,
@@ -2738,6 +2774,42 @@
       }
     },
     {
+      "rule_id": "auto_wilderness_hs_02_19_51",
+      "name": "[core_ui] Click 'Dreamwell' on wilderness",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "wilderness",
+        "ocr_contains": {
+          "roi": "hs_02_19_51",
+          "keywords": [
+            "Dreamwell"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "wilderness",
+          "roi": "hs_02_19_51"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
       "rule_id": "auto_wilderness_hs_03_00_80",
       "name": "[core_ui] Click 'Critter Center' on wilderness",
       "enabled": true,
@@ -2757,6 +2829,42 @@
           "type": "click_roi",
           "screen": "wilderness",
           "roi": "hs_03_00_80"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_wilderness_hs_03_00_92",
+      "name": "[core_ui] Click 'Critter Center' on wilderness",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "wilderness",
+        "ocr_contains": {
+          "roi": "hs_03_00_92",
+          "keywords": [
+            "Critter Center"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "wilderness",
+          "roi": "hs_03_00_92"
         },
         {
           "type": "wait_ms",
