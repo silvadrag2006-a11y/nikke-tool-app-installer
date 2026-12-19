@@ -10,8 +10,12 @@ import numpy as np
 
 from .hybrid_analyzer import HybridAnalyzer
 from .safety_guard import SafetyGuard
-from .screen_prober import ScreenProber
+from .screen_prober import ScreenProber, _iou
 from .ui_graph import Hotspot, ScreenNode, UIGraph
+
+SKIP_SCROLL_PROBE_TYPES = frozenset(
+    {"popup", "notice_popup", "title_screen", "cutscene", "cutscene_skip", "puzzle", "gacha", "shop"}
+)
 
 
 @dataclass
@@ -65,9 +69,20 @@ class ExplorerBot:
     def _next_safe_hotspot(self, node: ScreenNode) -> Hotspot | None:
         # Prioritize semantic VLM-labeled hotspots over generic OCR / red_dot / contour regions.
         priority_rank = {"vlm": 0, "manual": 0, "ocr": 1, "red_dot": 2, "contour": 3}
+        forbidden_boxes = [h.box_norm for h in node.hotspots.values() if h.risk_level == "forbidden"]
+        is_popup = node.screen_type.strip().lower() in ("popup", "notice_popup")
+
         candidates: list[Hotspot] = []
         for hs in node.hotspots.values():
             if hs.explored:
+                continue
+            # Never click unlabeled contour/red_dot hotspots on popups (prevents Confirm bypass).
+            if is_popup and hs.source in ("contour", "red_dot"):
+                continue
+            # Never click any hotspot overlapping a forbidden hotspot on the same screen.
+            if hs.source in ("contour", "red_dot", "ocr") and any(
+                _iou(hs.box_norm, fb) > 0.25 for fb in forbidden_boxes
+            ):
                 continue
             check = self.safety_guard.assess(
                 text=f"{hs.label} {hs.ocr_text}",
@@ -102,11 +117,12 @@ class ExplorerBot:
                 note=f"screen_type '{node.screen_type}' blocked by SafetyGuard",
             )
 
-        # Optional swipe/scroll probing on unprobed screens (only when not dry_run and swipe_fn set).
+        # Optional swipe/scroll probing on unprobed scrollable-capable screens.
         if (
             self.config.probe_scroll
             and not self.config.dry_run
             and self.swipe_fn is not None
+            and node.screen_type.strip().lower() not in SKIP_SCROLL_PROBE_TYPES
             and not node.metadata.get("scroll_probed", False)
         ):
             moved_dirs: list[str] = []

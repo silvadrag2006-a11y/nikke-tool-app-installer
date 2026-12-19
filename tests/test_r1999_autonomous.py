@@ -147,6 +147,42 @@ def test_box_sanitizer_and_lobby_mode_normalization():
     assert HybridAnalyzer._normalize_mode_type("puzzle", "semi_auto") == "manual_or_guided"
 
 
+def test_explorer_blocks_unlabeled_contour_on_popup_and_forbidden_overlap():
+    root = Path(__file__).resolve().parent.parent
+    guard = SafetyGuard.from_file(root / "games" / "reverse_1999" / "safety_policy.json")
+    graph = UIGraph()
+    bot = ExplorerBot(
+        graph=graph,
+        safety_guard=guard,
+        prober=ScreenProber(),
+        analyzer=HybridAnalyzer(graph=graph, safety_guard=guard),
+        capture_fn=lambda: _make_frame((10, 10, 10)),
+        config=ExplorerConfig(allow_caution=True),
+    )
+
+    popup = ScreenNode(
+        screen_id="notice_popup",
+        screen_type="notice_popup",
+        hotspots={
+            "vlm_confirm": Hotspot("vlm_confirm", [0.58, 0.54, 0.68, 0.62], label="Confirm", risk_level="forbidden", source="vlm"),
+            "contour_2": Hotspot("contour_2", [0.58, 0.54, 0.68, 0.62], label="contour_2", risk_level="safe", source="contour"),
+        },
+    )
+    assert bot._next_safe_hotspot(popup) is None
+
+    lobby = ScreenNode(
+        screen_id="main_lobby",
+        screen_type="lobby",
+        hotspots={
+            "vlm_summon": Hotspot("vlm_summon", [0.72, 0.70, 0.92, 0.80], label="Summon", risk_level="forbidden", source="vlm"),
+            "contour_dup": Hotspot("contour_dup", [0.73, 0.71, 0.91, 0.79], label="contour_dup", risk_level="safe", source="contour"),
+            "vlm_crew": Hotspot("vlm_crew", [0.84, 0.56, 0.93, 0.67], label="Crew", risk_level="safe", source="vlm"),
+        },
+    )
+    chosen = bot._next_safe_hotspot(lobby)
+    assert chosen is not None and chosen.hotspot_id == "vlm_crew"
+
+
 def test_screen_prober_scroll_and_explorer_records_edge():
     root = Path(__file__).resolve().parent.parent
     guard = SafetyGuard.from_file(root / "games" / "reverse_1999" / "safety_policy.json")

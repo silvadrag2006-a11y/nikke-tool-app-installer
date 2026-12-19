@@ -74,6 +74,42 @@
       }
     },
     {
+      "rule_id": "auto_cutscene_hs_00_88_03",
+      "name": "[core_ui] Click 'SKIP' on cutscene",
+      "enabled": true,
+      "priority": 90,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "cutscene",
+        "ocr_contains": {
+          "roi": "hs_00_88_03",
+          "keywords": [
+            "SKIP"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "cutscene",
+          "roi": "hs_00_88_03"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
       "rule_id": "auto_item_details_mf_polarization_hs_00_82_24",
       "name": "[core_ui] Click 'Close' on item_details_mf_polarization",
       "enabled": true,
@@ -1281,6 +1317,78 @@
           "type": "click_roi",
           "screen": "character_profile_or_archive",
           "roi": "hs_00_02_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_cutscene_skip_hs_00_89_44",
+      "name": "[core_ui] Click 'Skip' on cutscene_skip",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "cutscene_skip",
+        "ocr_contains": {
+          "roi": "hs_00_89_44",
+          "keywords": [
+            "Skip"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "cutscene_skip",
+          "roi": "hs_00_89_44"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_event_story_cutscene_hs_00_88_03",
+      "name": "[core_ui] Click 'SKIP' on event_story_cutscene",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "event_story_cutscene",
+        "ocr_contains": {
+          "roi": "hs_00_88_03",
+          "keywords": [
+            "SKIP"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "event_story_cutscene",
+          "roi": "hs_00_88_03"
         },
         {
           "type": "wait_ms",
