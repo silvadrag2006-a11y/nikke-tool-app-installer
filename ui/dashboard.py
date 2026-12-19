@@ -786,9 +786,44 @@ class DashboardApp:
         self._make_btn(b1, "⏹ Stop (F8)", COLORS["red"], "#FFFFFF", _stop).pack(side=tk.LEFT, padx=3)
         ttk.Button(b1, text="⚙ Gen Config", command=lambda: _run_cli(["--generate-config", "--include-events"], "GEN-CONFIG")).pack(side=tk.RIGHT)
 
+        def _run_key_learner() -> None:
+            proc = self._explore_proc_holder.get("proc")
+            if proc is not None and proc.poll() is None:
+                messagebox.showwarning("Busy", "Đang có tiến trình chạy. Bấm Stop hoặc F8 trước.")
+                return
+            script = ROOT_DIR / "tools" / "r1999_keysettings_learner.py"
+            cmd = [
+                sys.executable, "-u", str(script),
+                "--game-id", self.game_var.get().strip() or "reverse_1999",
+                "--model", model_var.get().strip() or "3.5-flash-lite",
+            ]
+            if self.embedder.is_embedded and self.embedder.embedded_hwnd:
+                cmd.extend(["--hwnd", str(self.embedder.embedded_hwnd)])
+            _append("=== LEARN KEY SETTINGS (scroll mọi tab) ===")
+
+            def _worker() -> None:
+                try:
+                    p = subprocess.Popen(
+                        cmd, cwd=str(ROOT_DIR), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                        text=True, encoding="utf-8", errors="replace",
+                    )
+                    self._explore_proc_holder["proc"] = p
+                    assert p.stdout is not None
+                    for line in p.stdout:
+                        _append(line.rstrip("\r\n"))
+                    rc = p.wait()
+                    _append(f"=== LEARN KEYS exited (code={rc}) ===")
+                except Exception as exc:
+                    _append(f"[ERROR] {exc}")
+                finally:
+                    self._explore_proc_holder["proc"] = None
+
+            threading.Thread(target=_worker, daemon=True).start()
+
         b2 = tk.Frame(ctrl, bg=COLORS["card"])
         b2.pack(fill=tk.X)
-        ttk.Button(b2, text="📊 Summary", command=lambda: _run_cli(["--summary"], "SUMMARY")).pack(side=tk.LEFT, padx=(0, 2))
+        ttk.Button(b2, text="⌨ Learn Keys", command=_run_key_learner).pack(side=tk.LEFT, padx=(0, 2))
+        ttk.Button(b2, text="📊 Summary", command=lambda: _run_cli(["--summary"], "SUMMARY")).pack(side=tk.LEFT, padx=2)
         ttk.Button(b2, text="📅 Plan", command=lambda: _run_cli(["--plan", "--stamina", "120", "--deficit", "dust"], "PLAN")).pack(side=tk.LEFT, padx=2)
         ttk.Button(b2, text="🧩 Team", command=lambda: _run_cli(["--recommend-team"], "TEAM")).pack(side=tk.LEFT, padx=2)
 
