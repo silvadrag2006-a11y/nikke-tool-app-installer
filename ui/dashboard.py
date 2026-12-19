@@ -902,6 +902,8 @@ class DashboardApp:
                 args.append("--allow-caution")
             if backtrack_var.get():
                 args.append("--backtrack-esc")
+            if self.embedder.is_embedded and self.embedder.embedded_hwnd:
+                args.extend(["--hwnd", str(self.embedder.embedded_hwnd)])
             _run_cli(args, "AUTO-EXPLORE")
 
         def _stop_proc() -> None:

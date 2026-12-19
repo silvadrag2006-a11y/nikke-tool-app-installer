@@ -143,6 +143,12 @@ def main() -> int:
         help="Seconds to wait after a real click/swipe before capturing the next frame",
     )
     parser.add_argument("--max-steps", type=int, default=1, help="Max explorer steps in --live mode")
+    parser.add_argument(
+        "--hwnd",
+        type=int,
+        default=0,
+        help="Optional explicit window HWND (used when game is embedded inside Dashboard)",
+    )
     args = parser.parse_args()
 
     game_dir = ROOT / "games" / args.game_id
@@ -215,37 +221,66 @@ def main() -> int:
     if args.live:
         import time
 
-        from core.capture.window_capture import WindowCapturer
+        from core.capture.window_capture import (
+            WindowCapturer,
+            get_window_geometry,
+            normalize_resolution,
+        )
         from core.input.controller import _send_input_click, _send_input_key, ensure_foreground
 
         meta = json.loads((game_dir / "game.json").read_text(encoding="utf-8-sig"))
         res = meta.get("target_resolution", {})
         tw = int(res.get("width", 1280))
         th = int(res.get("height", 720))
+        explicit_hwnd = int(args.hwnd or 0)
         capturer = WindowCapturer(
-            title_pattern=str(meta.get("window_title_pattern", r"^Reverse:\s*1999$")),
+            title_pattern=str(meta.get("window_title_pattern", r"^Reverse:\s+1999$")),
             target_width=tw,
             target_height=th,
         )
 
+        def _get_geom():
+            if explicit_hwnd:
+                return get_window_geometry(explicit_hwnd, title="embedded_game")
+            return capturer.refresh_window()
+
+        def _grab_live_frame():
+            if not explicit_hwnd:
+                return capturer.grab_frame()
+            import mss
+            import numpy as np
+
+            geom = _get_geom()
+            monitor = {
+                "left": int(geom.client_left),
+                "top": int(geom.client_top),
+                "width": max(1, int(geom.client_width)),
+                "height": max(1, int(geom.client_height)),
+            }
+            with mss.mss() as sct:
+                raw = np.array(sct.grab(monitor))[:, :, :3].copy()  # BGRA -> BGR
+            return normalize_resolution(raw, tw, th)
+
+        def _to_screen(nx: float, ny: float) -> tuple[int, int]:
+            geom = _get_geom()
+            cx = int(round(nx * geom.client_width))
+            cy = int(round(ny * geom.client_height))
+            return (geom.client_left + cx, geom.client_top + cy)
+
         def _live_click(nx: float, ny: float) -> None:
-            geom = capturer.refresh_window()
+            geom = _get_geom()
             ensure_foreground(geom.hwnd)
-            sx, sy = capturer.target_to_screen_coords(int(round(nx * tw)), int(round(ny * th)))
+            sx, sy = _to_screen(nx, ny)
             print(f"  -> REAL CLICK norm=({nx:.3f},{ny:.3f}) screen=({sx},{sy})")
             _send_input_click(sx, sy)
 
         def _live_swipe(start_norm: list[float], end_norm: list[float]) -> None:
             import ctypes
 
-            geom = capturer.refresh_window()
+            geom = _get_geom()
             ensure_foreground(geom.hwnd)
-            sx1, sy1 = capturer.target_to_screen_coords(
-                int(round(start_norm[0] * tw)), int(round(start_norm[1] * th))
-            )
-            sx2, sy2 = capturer.target_to_screen_coords(
-                int(round(end_norm[0] * tw)), int(round(end_norm[1] * th))
-            )
+            sx1, sy1 = _to_screen(start_norm[0], start_norm[1])
+            sx2, sy2 = _to_screen(end_norm[0], end_norm[1])
             user32 = ctypes.windll.user32
             print(f"  -> REAL SWIPE ({sx1},{sy1}) -> ({sx2},{sy2})")
             user32.SetCursorPos(sx1, sy1)
@@ -273,7 +308,7 @@ def main() -> int:
             safety_guard=guard,
             prober=prober,
             analyzer=analyzer,
-            capture_fn=capturer.grab_frame,
+            capture_fn=_grab_live_frame,
             click_fn=_live_click if args.execute else None,
             swipe_fn=_live_swipe if (args.execute and args.probe_scroll) else None,
             config=ExplorerConfig(
@@ -300,7 +335,7 @@ def main() -> int:
             return None
 
         def _try_escape(screen_id: str, streak: int) -> None:
-            geom = capturer.refresh_window()
+            geom = _get_geom()
             ensure_foreground(geom.hwnd)
             if streak == 3:
                 print("  -> ESCAPE L1 (streak=3): ESC backtrack")
@@ -345,7 +380,7 @@ def main() -> int:
                 break
 
             if rep.action in ("idle", "skip_forbidden") and args.execute and args.backtrack_esc:
-                geom = capturer.refresh_window()
+                geom = _get_geom()
                 ensure_foreground(geom.hwnd)
                 print("  -> BACKTRACK KEY: ESC")
                 _send_input_key("esc")
