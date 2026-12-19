@@ -1,0 +1,154 @@
+"""Incantation card decision engine for Reverse: 1999 turn-based combat."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from .team_advisor import AFFLATUS_ADVANTAGE
+
+
+@dataclass(frozen=True)
+class IncantationCard:
+    slot_index: int
+    character: str
+    skill_id: str
+    card_type: str  # ultimate | attack | buff | debuff | heal | shield
+    star_rank: int = 1  # 1..3 (3 for ultimate as well)
+    afflatus: str = ""
+    is_ultimate: bool = False
+
+
+@dataclass(frozen=True)
+class PlannedCardAction:
+    action_type: str  # play_card | merge_cards
+    slots: tuple[int, ...]
+    reason: str
+    priority: float
+
+
+class CardBattleAI:
+    """Heuristic Incantation card planner respecting AP budget, HP safety, and star merges."""
+
+    def __init__(self, low_hp_threshold: float = 0.55) -> None:
+        self.low_hp_threshold = low_hp_threshold
+
+    def _card_score(
+        self,
+        card: IncantationCard,
+        team_hp_ratio: float,
+        enemy_afflatus: str,
+    ) -> float:
+        base_weights = {
+            "ultimate": 120.0,
+            "attack": 50.0,
+            "debuff": 44.0,
+            "buff": 42.0,
+            "heal": 30.0,
+            "shield": 28.0,
+        }
+        score = base_weights.get(card.card_type.lower(), 25.0)
+        if card.is_ultimate:
+            score = max(score, 120.0)
+        score += card.star_rank * 12.0
+
+        if team_hp_ratio < self.low_hp_threshold and card.card_type.lower() in ("heal", "shield"):
+            score += 75.0 * (1.0 - team_hp_ratio)
+
+        enemy = enemy_afflatus.strip().lower()
+        if enemy and card.card_type.lower() in ("attack", "ultimate"):
+            if enemy in AFFLATUS_ADVANTAGE.get(card.afflatus.lower(), set()):
+                score += 18.0
+        return score
+
+    @staticmethod
+    def _find_best_merge_pair(hand: list[IncantationCard]) -> tuple[int, int] | None:
+        """Find two identical non-ultimate cards with star_rank < 3 to merge (rank up)."""
+        sorted_hand = sorted(hand, key=lambda c: c.slot_index)
+        for i in range(len(sorted_hand)):
+            a = sorted_hand[i]
+            if a.is_ultimate or a.star_rank >= 3:
+                continue
+            for j in range(i + 1, len(sorted_hand)):
+                b = sorted_hand[j]
+                if b.is_ultimate or b.star_rank >= 3:
+                    continue
+                if a.character == b.character and a.skill_id == b.skill_id and a.star_rank == b.star_rank:
+                    # Prefer adjacent pairs first (no wasted movement in real game, simplified here).
+                    return (a.slot_index, b.slot_index)
+        return None
+
+    def plan_turn(
+        self,
+        hand: list[IncantationCard],
+        action_points: int = 3,
+        team_hp_ratio: float = 1.0,
+        enemy_afflatus: str = "",
+        prefer_merge: bool = True,
+    ) -> list[PlannedCardAction]:
+        """Select up to `action_points` actions (play or merge) for the current turn."""
+        if not hand or action_points <= 0:
+            return []
+
+        remaining_ap = action_points
+        available = list(hand)
+        actions: list[PlannedCardAction] = []
+
+        # 1. Always fire ready Ultimates first if AP allows.
+        ultimates = sorted(
+            [c for c in available if c.is_ultimate or c.card_type.lower() == "ultimate"],
+            key=lambda c: self._card_score(c, team_hp_ratio, enemy_afflatus),
+            reverse=True,
+        )
+        for ult in ultimates:
+            if remaining_ap <= 0:
+                break
+            actions.append(
+                PlannedCardAction(
+                    action_type="play_card",
+                    slots=(ult.slot_index,),
+                    reason=f"Cast Ultimate ({ult.character})",
+                    priority=self._card_score(ult, team_hp_ratio, enemy_afflatus),
+                )
+            )
+            available.remove(ult)
+            remaining_ap -= 1
+
+        # 2. If team HP is healthy and we have >= 2 AP left, consider one rank-up merge.
+        if prefer_merge and remaining_ap >= 2 and team_hp_ratio >= self.low_hp_threshold:
+            pair = self._find_best_merge_pair(available)
+            if pair is not None:
+                a_slot, b_slot = pair
+                a_card = next(c for c in available if c.slot_index == a_slot)
+                b_card = next(c for c in available if c.slot_index == b_slot)
+                actions.append(
+                    PlannedCardAction(
+                        action_type="merge_cards",
+                        slots=(a_slot, b_slot),
+                        reason=f"Merge {a_card.character} {a_card.skill_id} (★{a_card.star_rank} -> ★{a_card.star_rank + 1})",
+                        priority=68.0,
+                    )
+                )
+                available.remove(a_card)
+                available.remove(b_card)
+                remaining_ap -= 1
+
+        # 3. Fill remaining AP with highest-scoring playable cards.
+        available.sort(
+            key=lambda c: self._card_score(c, team_hp_ratio, enemy_afflatus),
+            reverse=True,
+        )
+        for card in available:
+            if remaining_ap <= 0:
+                break
+            score = self._card_score(card, team_hp_ratio, enemy_afflatus)
+            actions.append(
+                PlannedCardAction(
+                    action_type="play_card",
+                    slots=(card.slot_index,),
+                    reason=f"Play {card.character} {card.card_type} ★{card.star_rank}",
+                    priority=round(score, 2),
+                )
+            )
+            remaining_ap -= 1
+
+        return actions

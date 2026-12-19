@@ -13,3 +13,8 @@ build/work/
 
 # Runtime Logs & Incident Captures
 logs/
+
+# Local Secrets & Environment
+.env
+.env.*
+!.env.example

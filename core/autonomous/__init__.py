@@ -1,0 +1,59 @@
+"""Autonomous self-discovering UI exploration, analysis, and config generation."""
+
+from .ui_graph import GraphEdge, Hotspot, ScreenNode, UIGraph, compute_dhash, hamming_distance
+from .safety_guard import RiskAssessment, SafetyGuard
+from .screen_prober import HotspotCandidate, ScreenProber, ScrollProbeResult
+from .hybrid_analyzer import AnalysisResult, HybridAnalyzer, VisionLLMProvider
+from .explorer_bot import ExplorerBot, ExplorerConfig, ExplorerStepReport
+from .config_generator import GeneratedConfigSummary, generate_configs_from_graph, merge_graphs
+from .vlm_providers import (
+    GeminiVisionProvider,
+    OllamaVisionProvider,
+    build_ui_analysis_prompt,
+    encode_frame_jpeg_base64,
+    load_dotenv_if_present,
+    parse_json_object,
+)
+from .economy_planner import ActivitySpec, DailyPlan, EconomyPlanner, PlanStep
+from .team_advisor import CharacterEntry, TeamAdvisor, TeamComp, TeamRecommendation
+from .card_battle_ai import CardBattleAI, IncantationCard, PlannedCardAction
+
+__all__ = [
+    "GraphEdge",
+    "Hotspot",
+    "ScreenNode",
+    "UIGraph",
+    "compute_dhash",
+    "hamming_distance",
+    "RiskAssessment",
+    "SafetyGuard",
+    "HotspotCandidate",
+    "ScreenProber",
+    "ScrollProbeResult",
+    "AnalysisResult",
+    "HybridAnalyzer",
+    "VisionLLMProvider",
+    "ExplorerBot",
+    "ExplorerConfig",
+    "ExplorerStepReport",
+    "GeneratedConfigSummary",
+    "generate_configs_from_graph",
+    "merge_graphs",
+    "GeminiVisionProvider",
+    "OllamaVisionProvider",
+    "build_ui_analysis_prompt",
+    "encode_frame_jpeg_base64",
+    "load_dotenv_if_present",
+    "parse_json_object",
+    "ActivitySpec",
+    "DailyPlan",
+    "EconomyPlanner",
+    "PlanStep",
+    "CharacterEntry",
+    "TeamAdvisor",
+    "TeamComp",
+    "TeamRecommendation",
+    "CardBattleAI",
+    "IncantationCard",
+    "PlannedCardAction",
+]

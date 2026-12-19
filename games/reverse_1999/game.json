@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "game_id": "reverse_1999",
+  "display_name": "Reverse: 1999 (PC Autonomous)",
+  "backend": "pc_wgc",
+  "window_title_pattern": "^Reverse:\\s*1999$",
+  "adb_serial": "",
+  "target_resolution": {
+    "width": 1280,
+    "height": 720
+  },
+  "description": "Hồ sơ tự động hóa tự học (UI Graph + Hybrid Analyzer + Economy Planner) cho Reverse: 1999 bản PC."
+}

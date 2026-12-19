@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "notes": "Template/sample roster. Replace with your owned Arcanists (or scan from Crew screen).",
+  "characters": [
+    {
+      "name": "Sonetto",
+      "afflatus": "mineral",
+      "insight": 2,
+      "level": 50,
+      "portray": 5,
+      "roles": ["support", "buff", "disarm"]
+    },
+    {
+      "name": "Apple",
+      "afflatus": "star",
+      "insight": 2,
+      "level": 40,
+      "portray": 2,
+      "roles": ["healer", "sustain", "sub_dps"]
+    },
+    {
+      "name": "Regulus",
+      "afflatus": "star",
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": ["dps", "crit", "evasion"]
+    },
+    {
+      "name": "Dikke",
+      "afflatus": "beast",
+      "insight": 2,
+      "level": 50,
+      "portray": 1,
+      "roles": ["healer", "sub_dps", "burn"]
+    },
+    {
+      "name": "Bkornblume",
+      "afflatus": "plant",
+      "insight": 3,
+      "level": 30,
+      "portray": 2,
+      "roles": ["support", "debuff", "dps"]
+    },
+    {
+      "name": "Melania",
+      "afflatus": "beast",
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": ["dps", "moxie_control", "ultimate_cycle"]
+    }
+  ]
+}

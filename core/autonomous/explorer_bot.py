@@ -1,0 +1,199 @@
+"""Safe dummy explorer bot that maps UI screens, scroll regions, and transitions."""
+
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass, field
+from typing import Callable
+
+import numpy as np
+
+from .hybrid_analyzer import HybridAnalyzer
+from .safety_guard import SafetyGuard
+from .screen_prober import ScreenProber
+from .ui_graph import Hotspot, ScreenNode, UIGraph
+
+
+@dataclass
+class ExplorerConfig:
+    max_steps: int = 12
+    dry_run: bool = True
+    allow_caution: bool = False
+    probe_scroll: bool = True
+    scroll_directions: tuple[str, ...] = ("right", "down")
+    settle_sec: float = 0.4
+
+
+@dataclass
+class ExplorerStepReport:
+    step_index: int
+    source_screen_id: str
+    action: str  # analyze_only | dry_run_click | click | swipe_probe | skip_forbidden | idle
+    hotspot_id: str = ""
+    target_screen_id: str = ""
+    used_vlm: bool = False
+    scroll_moved: bool = False
+    note: str = ""
+    extra: dict = field(default_factory=dict)
+
+
+class ExplorerBot:
+    """Autonomous explorer tying Capture + Prober + SafetyGuard + HybridAnalyzer + UIGraph."""
+
+    def __init__(
+        self,
+        graph: UIGraph,
+        safety_guard: SafetyGuard,
+        prober: ScreenProber,
+        analyzer: HybridAnalyzer,
+        capture_fn: Callable[[], np.ndarray],
+        click_fn: Callable[[float, float], None] | None = None,
+        swipe_fn: Callable[[list[float], list[float]], None] | None = None,
+        ocr_fn: Callable[[np.ndarray], list[dict]] | None = None,
+        config: ExplorerConfig | None = None,
+    ) -> None:
+        self.graph = graph
+        self.safety_guard = safety_guard
+        self.prober = prober
+        self.analyzer = analyzer
+        self.capture_fn = capture_fn
+        self.click_fn = click_fn
+        self.swipe_fn = swipe_fn
+        self.ocr_fn = ocr_fn
+        self.config = config or ExplorerConfig()
+
+    def _next_safe_hotspot(self, node: ScreenNode) -> Hotspot | None:
+        for hs in node.hotspots.values():
+            if hs.explored:
+                continue
+            check = self.safety_guard.assess(
+                text=f"{hs.label} {hs.ocr_text}",
+                semantic_role=hs.semantic_role,
+                screen_type=node.screen_type,
+                box_norm=hs.box_norm,
+                analyzer_risk=hs.risk_level,
+                allow_caution=self.config.allow_caution,
+            )
+            if check.allowed_for_explore:
+                return hs
+        return None
+
+    def step(self, step_index: int = 0) -> ExplorerStepReport:
+        """Execute a single observe -> analyze -> (probe/act) -> record cycle."""
+        frame = self.capture_fn()
+        ocr_items = self.ocr_fn(frame) if self.ocr_fn is not None else []
+        ocr_lines = [str(it.get("text", "")).strip() for it in ocr_items if it.get("text")]
+        candidates = self.prober.detect_hotspots(frame, ocr_items=ocr_items)
+        analysis = self.analyzer.analyze(frame, candidates, ocr_lines=ocr_lines)
+        node = analysis.node
+
+        if self.safety_guard.is_screen_forbidden(node.screen_type):
+            return ExplorerStepReport(
+                step_index=step_index,
+                source_screen_id=node.screen_id,
+                action="skip_forbidden",
+                used_vlm=analysis.used_vlm,
+                note=f"screen_type '{node.screen_type}' blocked by SafetyGuard",
+            )
+
+        # Optional swipe/scroll probing on unprobed screens (only when not dry_run and swipe_fn set).
+        if (
+            self.config.probe_scroll
+            and not self.config.dry_run
+            and self.swipe_fn is not None
+            and not node.metadata.get("scroll_probed", False)
+        ):
+            moved_dirs: list[str] = []
+            for direction in self.config.scroll_directions:
+                probe_res = self.prober.probe_scroll(
+                    direction=direction,
+                    before_frame=frame,
+                    capture_fn=self.capture_fn,
+                    swipe_fn=self.swipe_fn,
+                    settle_sec=self.config.settle_sec,
+                )
+                if probe_res.moved and probe_res.after_frame is not None:
+                    moved_dirs.append(direction)
+                    after_ocr = self.ocr_fn(probe_res.after_frame) if self.ocr_fn else []
+                    extra_cands = self.prober.detect_hotspots(
+                        probe_res.after_frame,
+                        ocr_items=after_ocr,
+                        scroll_offset=probe_res.scroll_delta,
+                    )
+                    self.analyzer.analyze(
+                        probe_res.after_frame,
+                        extra_cands,
+                        ocr_lines=[str(it.get("text", "")).strip() for it in after_ocr if it.get("text")],
+                    )
+                    if direction not in node.scrollable_directions:
+                        node.scrollable_directions.append(direction)
+            node.metadata["scroll_probed"] = True
+            if moved_dirs:
+                return ExplorerStepReport(
+                    step_index=step_index,
+                    source_screen_id=node.screen_id,
+                    action="swipe_probe",
+                    used_vlm=analysis.used_vlm,
+                    scroll_moved=True,
+                    note=f"discovered scrollable directions: {', '.join(moved_dirs)}",
+                )
+
+        hotspot = self._next_safe_hotspot(node)
+        if hotspot is None:
+            return ExplorerStepReport(
+                step_index=step_index,
+                source_screen_id=node.screen_id,
+                action="idle",
+                used_vlm=analysis.used_vlm,
+                note="no unexplored safe hotspots remaining on this screen",
+            )
+
+        if self.config.dry_run or self.click_fn is None:
+            return ExplorerStepReport(
+                step_index=step_index,
+                source_screen_id=node.screen_id,
+                action="dry_run_click",
+                hotspot_id=hotspot.hotspot_id,
+                used_vlm=analysis.used_vlm,
+                note=f"would click '{hotspot.label}' at {hotspot.center_norm()}",
+            )
+
+        cx, cy = hotspot.center_norm()
+        self.click_fn(cx, cy)
+        if self.config.settle_sec > 0:
+            time.sleep(self.config.settle_sec)
+
+        next_frame = self.capture_fn()
+        next_ocr = self.ocr_fn(next_frame) if self.ocr_fn is not None else []
+        next_cands = self.prober.detect_hotspots(next_frame, ocr_items=next_ocr)
+        next_analysis = self.analyzer.analyze(
+            next_frame,
+            next_cands,
+            ocr_lines=[str(it.get("text", "")).strip() for it in next_ocr if it.get("text")],
+        )
+        self.graph.record_edge(
+            source_id=node.screen_id,
+            target_id=next_analysis.node.screen_id,
+            action_type="click",
+            hotspot_id=hotspot.hotspot_id,
+            scroll_offset=hotspot.scroll_offset,
+            success=True,
+        )
+        return ExplorerStepReport(
+            step_index=step_index,
+            source_screen_id=node.screen_id,
+            action="click",
+            hotspot_id=hotspot.hotspot_id,
+            target_screen_id=next_analysis.node.screen_id,
+            used_vlm=analysis.used_vlm or next_analysis.used_vlm,
+            note=f"clicked '{hotspot.label}' -> '{next_analysis.node.screen_id}'",
+        )
+
+    def run(self) -> list[ExplorerStepReport]:
+        reports: list[ExplorerStepReport] = []
+        for idx in range(self.config.max_steps):
+            rep = self.step(step_index=idx)
+            reports.append(rep)
+            if rep.action in ("dry_run_click", "idle", "skip_forbidden"):
+                break
+        return reports

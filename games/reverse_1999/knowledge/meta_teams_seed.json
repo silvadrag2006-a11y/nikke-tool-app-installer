@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "notes": "Seed team archetypes inspired by community guides (Prydwen / wiki). Extend freely as new patches release.",
+  "teams": [
+    {
+      "comp_id": "star_crit_starter",
+      "name": "Star Crit Core",
+      "content_tags": ["story", "resource", "event", "general"],
+      "core": ["Regulus"],
+      "required_roles": ["dps", "support", "sustain"],
+      "preferred_afflatus": ["star", "mineral"],
+      "synergy_bonus": 18,
+      "notes": "Balanced critical DPS + team buff + healing."
+    },
+    {
+      "comp_id": "beast_moxie_rush",
+      "name": "Beast Moxie / Ultimate Rush",
+      "content_tags": ["boss", "raid", "event", "general"],
+      "core": ["Melania"],
+      "required_roles": ["dps", "support", "healer"],
+      "preferred_afflatus": ["beast", "plant"],
+      "synergy_bonus": 22,
+      "notes": "Strong single-target cycling using moxie control and debuff support."
+    },
+    {
+      "comp_id": "reality_debuff_flex",
+      "name": "Reality Debuff Flex",
+      "content_tags": ["story", "resource", "general"],
+      "core": ["Bkornblume", "Sonetto"],
+      "required_roles": ["dps", "support", "healer"],
+      "preferred_afflatus": ["plant", "mineral"],
+      "synergy_bonus": 16,
+      "notes": "Reliable F2P-friendly composition with defense shred and disarm."
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0",
+  "notes": "Reverse: 1999 activity Input->Output table used by EconomyPlanner to budget stamina & distinguish auto vs manual/forbidden modes.",
+  "currencies": {
+    "cellular_activity": {
+      "type": "stamina",
+      "regen_per_day": 240
+    },
+    "clear_drop": {
+      "type": "premium",
+      "protected": true
+    },
+    "unilog": {
+      "type": "gacha_ticket",
+      "protected": true
+    }
+  },
+  "activities": {
+    "daily_mail_claim": {
+      "display_name": "Claim Mail",
+      "mode_type": "semi_auto",
+      "priority": 110,
+      "daily_limit": 1,
+      "cost": { "time_sec": 10 },
+      "reward": ["clear_drop", "dust", "sharpodonty"],
+      "supports_replay": false,
+      "target_screen_id": "mail_box"
+    },
+    "wilderness_daily_collect": {
+      "display_name": "Wilderness Daily Collect (Dust/Sharpodonty/Bond)",
+      "mode_type": "semi_auto",
+      "priority": 105,
+      "daily_limit": 1,
+      "cost": { "time_sec": 30 },
+      "reward": ["dust", "sharpodonty", "bond"],
+      "supports_replay": false,
+      "target_screen_id": "wilderness_hub"
+    },
+    "pneuma_analysis": {
+      "display_name": "Pneuma Analysis (Daily Free Runs)",
+      "mode_type": "auto_farm",
+      "priority": 100,
+      "daily_limit": 2,
+      "cost": { "cellular_activity": 0 },
+      "reward": ["psychube_exp", "thought_element", "engraving_materials"],
+      "supports_replay": true,
+      "target_screen_id": "pneuma_analysis"
+    },
+    "event_farm_stage": {
+      "display_name": "Active Event Farm Stage",
+      "mode_type": "auto_farm",
+      "priority": 95,
+      "daily_limit": 0,
+      "cost": { "cellular_activity": 20 },
+      "reward": ["event_currency", "insight_materials", "sharpodonty"],
+      "supports_replay": true,
+      "target_screen_id": "event_stage_map"
+    },
+    "resource_mintage_aesthetics": {
+      "display_name": "Mintage Aesthetics (Sharpodonty)",
+      "mode_type": "auto_farm",
+      "priority": 75,
+      "daily_limit": 0,
+      "cost": { "cellular_activity": 25 },
+      "reward": ["sharpodonty"],
+      "supports_replay": true,
+      "target_screen_id": "resource_mintage"
+    },
+    "resource_the_poussiere": {
+      "display_name": "The Poussiere (Dust)",
+      "mode_type": "auto_farm",
+      "priority": 75,
+      "daily_limit": 0,
+      "cost": { "cellular_activity": 25 },
+      "reward": ["dust"],
+      "supports_replay": true,
+      "target_screen_id": "resource_poussiere"
+    },
+    "resource_harvest_prime": {
+      "display_name": "Harvest Prime (Insight / Build Mats)",
+      "mode_type": "auto_farm",
+      "priority": 70,
+      "daily_limit": 0,
+      "cost": { "cellular_activity": 25 },
+      "reward": ["insight_materials"],
+      "supports_replay": true,
+      "target_screen_id": "resource_harvest"
+    },
+    "daily_tasks_claim": {
+      "display_name": "Claim Daily & Weekly Tasks",
+      "mode_type": "semi_auto",
+      "priority": 92,
+      "daily_limit": 1,
+      "cost": { "time_sec": 15 },
+      "reward": ["clear_drop", "activity_reward"],
+      "supports_replay": false,
+      "target_screen_id": "tasks_hub"
+    },
+    "wilderness_building_layout": {
+      "display_name": "Wilderness Creative Layout / Building",
+      "mode_type": "manual_or_guided",
+      "priority": 10,
+      "daily_limit": 0,
+      "cost": { "creativity": 1 },
+      "reward": ["vigor_bonus"],
+      "supports_replay": false,
+      "target_screen_id": "wilderness_build"
+    },
+    "story_puzzle": {
+      "display_name": "Story / Event Puzzles & Branching Choices",
+      "mode_type": "manual_or_guided",
+      "priority": 20,
+      "daily_limit": 0,
+      "cost": { "time_sec": 60 },
+      "reward": ["clear_drop"],
+      "supports_replay": false,
+      "target_screen_id": "story_puzzle"
+    },
+    "summon_gacha": {
+      "display_name": "Summon / Gacha Banners",
+      "mode_type": "forbidden",
+      "priority": 0,
+      "daily_limit": 0,
+      "cost": { "unilog_or_clear_drop": 180 },
+      "reward": ["character"],
+      "supports_replay": false,
+      "target_screen_id": "gacha_screen"
+    }
+  }
+}

@@ -93,3 +93,54 @@
 | 2026-12-04 | Phân tích 8 ảnh chụp mới trong `logs/` (`outpost`, `outpost_command_center_modal`, `command_center`, `advise_list`, `ark`, `simulation_room_hub`, `interception_hub`, `campaign_field`), cắt 22 asset (`score=1.0000`), cập nhật `selectors_roi.json` (9 màn hình) và xây dựng `tools/ui_tree_explorer.py`. | Toàn bộ `29 passed` trên `pytest`. |
 | 2026-12-04 | Xây dựng `core/runner.py` (`LiveRunner` + `ScreenDetector` nối trực tiếp vào `BotWorker` & `main.py`), `core/updater.py` (Auto-Update từ GitHub Releases), nâng cấp `build/installer.iss` hỗ trợ nâng cấp đè (`CloseApplications`/`RestartApplications`) + `tests/test_runner_and_updater.py`. | Toàn bộ `32 passed` trên `pytest`. |
 | 2026-12-05 | Chuyển đổi sang **Nền tảng Auto Đa Game (Universal Game Automation Studio)**: thêm `games/` (`template_pc_game`, `template_adb_emulator`), `core/game_manager.py`, `core/capture/adb_backend.py` (ADB giả lập Android), `core/flow_engine.py` (No-Code JSON Flow Engine), nâng cấp `ui/dashboard.py` (`+ New Game`, `Flow Editor`, chọn game) + `tests/test_multigame_platform.py`. | Toàn bộ `35 passed` trên `pytest`. |
+
+---
+
+## Lộ Trình Reverse: 1999 — Autonomous Self-Learning (`reverse_1999`)
+
+> **Mục tiêu:** Mở rộng nền tảng đa game sang kiến trúc **tự khám phá → tự phân tích → tự sinh config → tự chơi → tự phục hồi** cho **Reverse: 1999 (PC Client, `pc_wgc`)** theo mô hình **Hybrid** (Local CV/OCR chạy nhanh mỗi tick + Vision LLM chỉ gọi khi gặp màn hình mới / event mới).
+
+| Phase | Tên Giai Đoạn | Trạng Thái | Tiến Độ |
+|---|---|---|---|
+| **R1999-P1** | Nền tảng tự học (UI Knowledge Graph, Safety Guard, Scroll/Swipe Prober, Hybrid Analyzer, Explorer Bot, Profile `games/reverse_1999/`) | `Hoàn tất` | 100% |
+| **R1999-P2** | Auto-Config Generator (từ UI Graph tự xuất `selectors_roi.json` & `flow.json` chạy thuần local + tách `core_ui.json` / `events/<event_id>.json`) | `Hoàn tất` | 100% |
+| **R1999-P3** | Economy & Priority Planner (bảng `Input → Output`, phân loại `auto_farm` / `semi_auto` / `manual_or_guided` / `forbidden`, đọc thể lực, Daily/Wilderness/Replay loop) | `Hoàn tất` | 100% |
+| **R1999-P4** | Roster Scanner, Team Advisor (nhập tri thức meta/guide) & Auto-Battle (thẻ bài/ghép sao/Ultimate khi chưa có Replay) | `Hoàn tất` | 100% |
+
+### Checklist R1999-P1 (MVP Tự Khám Phá & Tự Học)
+- [x] Khởi tạo `games/reverse_1999/` (`game.json`, `safety_policy.json`, `selectors_roi.json`, `flow.json`, `graph/`, `knowledge/`).
+- [x] `core/autonomous/ui_graph.py`: Đồ thị có hướng (node/edge), chữ ký perceptual hash + từ khóa OCR, lưu **scroll offset** cho vùng cuộn, tách đồ thị lõi và đồ thị event, tìm đường BFS, atomic write JSON.
+- [x] `core/autonomous/safety_guard.py`: Phân loại rủi ro (`safe` / `caution` / `forbidden`), chặn từ khóa Summon/Gacha/Shop/Clear Drop/Reset/Delete/Purchase.
+- [x] `core/autonomous/screen_prober.py`: Dò hotspot ứng viên (OCR + contour/edge + màu sắc) & thăm dò **swipe/scroll 4 hướng** có kiểm tra frame diff để phát hiện nút ẩn.
+- [x] `core/autonomous/hybrid_analyzer.py`: Local CV+OCR fast path + adapter Vision LLM pluggable (offline fallback + hook Gemini/OpenAI HTTP).
+- [x] `core/autonomous/explorer_bot.py`: Vòng lặp Dummy Explorer Bot an toàn (`dry_run=True` mặc định), ghi cạnh chuyển cảnh và tự gọi Analyzer khi gặp màn hình mới.
+- [x] `tools/r1999_explorer_cli.py`: CLI chạy thử/kiểm tra đồ thị và test bằng `tests/test_r1999_autonomous.py`.
+- [x] Kiểm thử `pytest -q`: `23 passed` (bao gồm 5 test mới cho `R1999-P1`).
+
+### Checklist R1999-P2 (Auto-Config Generator & VLM Adapters)
+- [x] `core/autonomous/config_generator.py`: Tự xuất `selectors_roi.json` và `flow.json` từ `UIGraph` (`core_ui.json` + optional `events/*.json`), tự động backup `.bak.json`, chỉ sinh rule cho hotspot `safe` (chặn tuyệt đối `forbidden` và `manual_or_guided`).
+- [x] `core/autonomous/vlm_providers.py`: Adapter `GeminiVisionProvider` (đọc `GEMINI_API_KEY` từ env, nén JPEG để tiết kiệm token) & `OllamaVisionProvider` (local VLM tùy chọn).
+- [x] Cập nhật `tools/r1999_explorer_cli.py`: hỗ trợ `--generate-config`, `--include-events`, `--provider none|gemini|ollama`.
+- [x] Test bằng `tests/test_r1999_config_and_vlm.py` và xác nhận `pytest -q` (`26 passed`).
+
+### Checklist R1999-P3 (Economy & Priority Planner)
+- [x] Mở rộng `games/reverse_1999/knowledge/economy_seed.json` với `input_cost`, `output_rewards`, `daily_limit`, `supports_replay`, `mode_type`, `target_screen_id`.
+- [x] `core/autonomous/economy_planner.py`: Chấm điểm ưu tiên động theo nhu cầu tài nguyên (`deficits`), phân bổ thể lực (`cellular_activity`), bỏ qua `forbidden`, chuyển `manual_or_guided` thành nhắc nhở, kèm đường đi BFS từ `UIGraph`.
+- [x] Bảo mật `.env` (`.gitignore` + `.env.example` + `load_dotenv_if_present()` trong `vlm_providers.py`).
+- [x] Cập nhật `tools/r1999_explorer_cli.py`: thêm `--plan`, `--stamina`, `--deficit`, `--event-active`.
+- [x] Test bằng `tests/test_r1999_economy_planner.py` và xác nhận `pytest -q` (`28 passed`).
+
+### Checklist R1999-P4 (Team Advisor, Card Battle AI & Live Demo Wiring)
+- [x] Tạo `games/reverse_1999/knowledge/meta_teams_seed.json` và `roster_sample.json`.
+- [x] `core/autonomous/team_advisor.py`: Chấm điểm đội hình theo meta archetype, độ đầu tư (Insight/Level/Portray) và khắc hệ Afflatus.
+- [x] `core/autonomous/card_battle_ai.py`: Bộ chọn thẻ bài Incantation theo lượt (Ultimate, Heal khi máu thấp, ghép 2 thẻ cùng loại nâng sao, chọn AP tối ưu).
+- [x] Nối cờ `--live`, `--recommend-team`, `--enemy-afflatus`, `--demo-battle` vào `tools/r1999_explorer_cli.py` để sẵn sàng chạy demo thật.
+- [x] Test bằng `tests/test_r1999_team_and_battle.py` và xác nhận `pytest -q` (`30 passed`).
+
+### Nhật Ký Reverse: 1999
+| Ngày | Nội Dung Thực Hiện | Kết Quả / Ghi Chú |
+|---|---|---|
+| 2026-12-20 | Hoàn tất **R1999-P1**: profile `games/reverse_1999/`, gói `core/autonomous/` (`ui_graph.py`, `safety_guard.py`, `screen_prober.py`, `hybrid_analyzer.py`, `explorer_bot.py`), CLI `tools/r1999_explorer_cli.py`, test `tests/test_r1999_autonomous.py`. | `pytest -q`: `23 passed, 1 warning`. |
+| 2026-12-20 | Hoàn tất **R1999-P2**: `core/autonomous/config_generator.py` (xuất `selectors_roi.json` & `flow.json`, merge event graph, backup `.bak.json`, chặn `forbidden`/`manual_or_guided`), `core/autonomous/vlm_providers.py` (`GeminiVisionProvider` đọc env `GEMINI_API_KEY`, nén JPEG tiết kiệm token + `OllamaVisionProvider`), nâng cấp `tools/r1999_explorer_cli.py`, test `tests/test_r1999_config_and_vlm.py`. | `pytest -q`: `26 passed, 1 warning`. |
+| 2026-12-20 | Hoàn tất **R1999-P3**: thêm `.env` vào `.gitignore` + `.env.example` + `load_dotenv_if_present()`, mở rộng `economy_seed.json` (11 hoạt động `Input → Output`), viết `core/autonomous/economy_planner.py` (chấm điểm deficit, chia thể lực, gắn đường BFS, tách `forbidden` & reminder `manual_or_guided`), thêm `--plan` vào CLI, test `tests/test_r1999_economy_planner.py`. | `pytest -q`: `28 passed, 1 warning`. |
+| 2026-12-20 | Hoàn tất **R1999-P4**: thêm `roster_sample.json`, `meta_teams_seed.json`, `core/autonomous/team_advisor.py`, `core/autonomous/card_battle_ai.py`, nối cờ `--live` (WGC capture dry-run), `--recommend-team`, `--demo-battle` vào `tools/r1999_explorer_cli.py`, test `tests/test_r1999_team_and_battle.py`. | `pytest -q`: `30 passed, 1 warning`. |
