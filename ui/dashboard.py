@@ -355,6 +355,7 @@ class DashboardApp:
         bottom.pack(fill=tk.X, padx=10, pady=(4, 10))
         ttk.Button(bottom, text="➕ New Game", command=self._open_new_game_modal).pack(side=tk.LEFT, padx=3)
         ttk.Button(bottom, text="📜 Flow Editor", command=self._open_flow_editor).pack(side=tk.LEFT, padx=3)
+        ttk.Button(bottom, text="🤖 Auto-Explore", command=self._open_auto_explore_modal).pack(side=tk.LEFT, padx=3)
         ttk.Button(bottom, text="🎯 ROI Calibrator", command=lambda: self._launch_tool("tools/roi_calibrator.py")).pack(side=tk.LEFT, padx=3)
         ttk.Button(bottom, text="✂️ Asset Cropper", command=lambda: self._launch_tool("tools/asset_cropper.py")).pack(side=tk.LEFT, padx=3)
         ttk.Button(bottom, text="❓ Guide", command=self._open_guide_modal).pack(side=tk.LEFT, padx=3)
@@ -561,6 +562,168 @@ class DashboardApp:
                 messagebox.showerror("Invalid JSON", str(exc))
 
         ttk.Button(win, text="Save flow.json", command=_save).pack(pady=(0, 10))
+
+    def _open_auto_explore_modal(self) -> None:
+        """Open a dedicated dark UI control panel to run autonomous exploration & planning."""
+        win = tk.Toplevel(self.root)
+        win.title("Autonomous Explorer & Planner — Reverse: 1999")
+        win.geometry("820x600")
+        win.configure(bg=COLORS["bg"])
+
+        proc_holder: dict[str, subprocess.Popen[str] | None] = {"proc": None}
+
+        # Controls frame
+        ctrl = tk.Frame(win, bg=COLORS["card"], padx=12, pady=10, highlightbackground=COLORS["border"], highlightthickness=1)
+        ctrl.pack(fill=tk.X, padx=10, pady=(10, 6))
+
+        tk.Label(ctrl, text="Game ID:", bg=COLORS["card"], fg=COLORS["fg"]).grid(row=0, column=0, sticky="w", padx=4, pady=3)
+        game_var = tk.StringVar(value=self.game_var.get() or "reverse_1999")
+        ttk.Entry(ctrl, textvariable=game_var, width=18).grid(row=0, column=1, sticky="w", padx=4, pady=3)
+
+        tk.Label(ctrl, text="Provider:", bg=COLORS["card"], fg=COLORS["fg"]).grid(row=0, column=2, sticky="w", padx=4, pady=3)
+        provider_var = tk.StringVar(value="gemini")
+        ttk.Combobox(ctrl, textvariable=provider_var, values=["gemini", "ollama", "none"], width=10, state="readonly").grid(row=0, column=3, sticky="w", padx=4, pady=3)
+
+        tk.Label(ctrl, text="Model:", bg=COLORS["card"], fg=COLORS["fg"]).grid(row=0, column=4, sticky="w", padx=4, pady=3)
+        model_var = tk.StringVar(value="3.5-flash-lite")
+        ttk.Combobox(
+            ctrl,
+            textvariable=model_var,
+            values=["3.5-flash-lite", "3.6-flash", "3.8-flash", "hydrogen", "neon", "argon", "carbon"],
+            width=15,
+        ).grid(row=0, column=5, sticky="w", padx=4, pady=3)
+
+        # Row 1: numeric limits
+        tk.Label(ctrl, text="Max Steps:", bg=COLORS["card"], fg=COLORS["fg"]).grid(row=1, column=0, sticky="w", padx=4, pady=3)
+        max_steps_var = tk.StringVar(value="60")
+        ttk.Entry(ctrl, textvariable=max_steps_var, width=8).grid(row=1, column=1, sticky="w", padx=4, pady=3)
+
+        tk.Label(ctrl, text="Max No-New:", bg=COLORS["card"], fg=COLORS["fg"]).grid(row=1, column=2, sticky="w", padx=4, pady=3)
+        max_no_new_var = tk.StringVar(value="10")
+        ttk.Entry(ctrl, textvariable=max_no_new_var, width=8).grid(row=1, column=3, sticky="w", padx=4, pady=3)
+
+        tk.Label(ctrl, text="Stamina / Deficit:", bg=COLORS["card"], fg=COLORS["fg"]).grid(row=1, column=4, sticky="w", padx=4, pady=3)
+        stamina_frame = tk.Frame(ctrl, bg=COLORS["card"])
+        stamina_frame.grid(row=1, column=5, sticky="w", padx=4, pady=3)
+        stamina_var = tk.StringVar(value="120")
+        deficit_var = tk.StringVar(value="dust")
+        ttk.Entry(stamina_frame, textvariable=stamina_var, width=5).pack(side=tk.LEFT, padx=(0, 4))
+        ttk.Entry(stamina_frame, textvariable=deficit_var, width=10).pack(side=tk.LEFT)
+
+        # Row 2: safety & probe toggles
+        toggles = tk.Frame(win, bg=COLORS["bg"])
+        toggles.pack(fill=tk.X, padx=12, pady=4)
+        execute_var = tk.BooleanVar(value=True)
+        probe_scroll_var = tk.BooleanVar(value=True)
+        allow_caution_var = tk.BooleanVar(value=True)
+        backtrack_var = tk.BooleanVar(value=True)
+        for text, var in (
+            ("Click thật (--execute)", execute_var),
+            ("Vuốt thăm dò (--probe-scroll)", probe_scroll_var),
+            ("Vào nhánh caution (--allow-caution)", allow_caution_var),
+            ("Tự thoát kẹt ESC (--backtrack-esc)", backtrack_var),
+        ):
+            tk.Checkbutton(
+                toggles,
+                text=text,
+                variable=var,
+                bg=COLORS["bg"],
+                fg=COLORS["fg"],
+                selectcolor=COLORS["panel"],
+                activebackground=COLORS["bg"],
+                activeforeground=COLORS["fg"],
+            ).pack(side=tk.LEFT, padx=8)
+
+        # Live console output
+        out = tk.Text(win, bg="#050810", fg="#E2E8F0", font=("Consolas", 9), wrap=tk.WORD)
+        out.pack(fill=tk.BOTH, expand=True, padx=10, pady=6)
+
+        def _append(line: str) -> None:
+            def _do() -> None:
+                out.insert(tk.END, line + "\n")
+                out.see(tk.END)
+            if win.winfo_exists():
+                win.after(0, _do)
+
+        def _run_cli(extra_args: list[str], label: str) -> None:
+            if proc_holder["proc"] is not None and proc_holder["proc"].poll() is None:
+                messagebox.showwarning("Busy", "Đang có tiến trình chạy. Hãy bấm Stop trước.")
+                return
+            cli_path = ROOT_DIR / "tools" / "r1999_explorer_cli.py"
+            cmd = [sys.executable, "-u", str(cli_path), "--game-id", game_var.get().strip() or "reverse_1999", *extra_args]
+            _append(f"=== {label}: {' '.join(cmd)} ===")
+
+            def _worker() -> None:
+                try:
+                    proc = subprocess.Popen(
+                        cmd,
+                        cwd=str(ROOT_DIR),
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.STDOUT,
+                        text=True,
+                        encoding="utf-8",
+                        errors="replace",
+                    )
+                    proc_holder["proc"] = proc
+                    assert proc.stdout is not None
+                    for line in proc.stdout:
+                        _append(line.rstrip("\r\n"))
+                    rc = proc.wait()
+                    _append(f"=== {label} exited (code={rc}) ===")
+                except Exception as exc:
+                    _append(f"[ERROR] {exc}")
+                finally:
+                    proc_holder["proc"] = None
+
+            threading.Thread(target=_worker, daemon=True).start()
+
+        def _start_explore() -> None:
+            args = [
+                "--live",
+                "--provider",
+                provider_var.get(),
+                "--model",
+                model_var.get().strip(),
+                "--max-steps",
+                max_steps_var.get().strip() or "60",
+                "--max-no-new",
+                max_no_new_var.get().strip() or "10",
+                "--save",
+            ]
+            if execute_var.get():
+                args.append("--execute")
+            if probe_scroll_var.get():
+                args.append("--probe-scroll")
+            if allow_caution_var.get():
+                args.append("--allow-caution")
+            if backtrack_var.get():
+                args.append("--backtrack-esc")
+            _run_cli(args, "AUTO-EXPLORE")
+
+        def _stop_proc() -> None:
+            proc = proc_holder["proc"]
+            if proc is not None and proc.poll() is None:
+                proc.terminate()
+                _append("=== STOPPED BY USER ===")
+
+        btns = tk.Frame(win, bg=COLORS["card"], padx=10, pady=8, highlightbackground=COLORS["border"], highlightthickness=1)
+        btns.pack(fill=tk.X, padx=10, pady=(0, 10))
+        self._make_btn(btns, "▶ Start Explore", COLORS["green"], "#052E16", _start_explore).pack(side=tk.LEFT, padx=3)
+        self._make_btn(btns, "⏹ Stop", COLORS["red"], "#FFFFFF", _stop_proc).pack(side=tk.LEFT, padx=3)
+        ttk.Button(btns, text="⚙ Generate Config", command=lambda: _run_cli(["--generate-config", "--include-events"], "GEN-CONFIG")).pack(side=tk.LEFT, padx=3)
+        ttk.Button(btns, text="📊 Graph Summary", command=lambda: _run_cli(["--summary"], "SUMMARY")).pack(side=tk.LEFT, padx=3)
+        ttk.Button(
+            btns,
+            text="📅 Economy Plan",
+            command=lambda: _run_cli(["--plan", "--stamina", stamina_var.get().strip() or "120", "--deficit", deficit_var.get().strip()], "PLAN"),
+        ).pack(side=tk.LEFT, padx=3)
+        ttk.Button(btns, text="🧩 Recommend Team", command=lambda: _run_cli(["--recommend-team"], "TEAM")).pack(side=tk.LEFT, padx=3)
+
+        def _on_close() -> None:
+            _stop_proc()
+            win.destroy()
+
+        win.protocol("WM_DELETE_WINDOW", _on_close)
 
     def _open_guide_modal(self) -> None:
         win = tk.Toplevel(self.root)
