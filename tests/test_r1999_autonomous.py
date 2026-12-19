@@ -80,6 +80,14 @@ def test_safety_guard_blocks_forbidden_keywords_and_screens():
     assert guard.assess(text="Back", screen_type="lobby").allowed_for_explore
     assert not guard.assess(text="Confirm", screen_type="lobby", allow_caution=False).allowed_for_explore
     assert guard.assess(text="Confirm", screen_type="lobby", allow_caution=True).allowed_for_explore
+    # Clear Drop stamina jar on activity_refill MUST be forbidden (even without text!)
+    assert guard.assess(
+        text="", screen_type="activity_refill", box_norm=[0.18, 0.40, 0.30, 0.55]
+    ).level == "forbidden"
+    # Same region on other screens (e.g. story carousel) is NOT falsely blocked.
+    assert guard.assess(
+        text="Story", screen_type="event_map", box_norm=[0.18, 0.40, 0.30, 0.55]
+    ).level == "safe"
 
 
 def test_ui_graph_roundtrip_and_bfs_shortest_path(tmp_path: Path):

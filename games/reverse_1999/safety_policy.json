@@ -23,6 +23,9 @@
     "shop",
     "garment",
     "confirm purchase",
+    "daily purchase limits",
+    "activity refill",
+    "60 clear drop",
     "mua",
     "nạp",
     "xóa",
@@ -79,6 +82,12 @@
       "name": "avoid_empty_top_edge_system_buttons",
       "box_norm": [0.94, 0.0, 1.0, 0.04],
       "reason": "Protect window close button"
+    },
+    {
+      "name": "activity_refill_clear_drop_jar",
+      "box_norm": [0.145, 0.305, 0.338, 0.648],
+      "screen_only": "activity_refill",
+      "reason": "CRITICAL: Daily Purchase Limits 8/8 spends 60 Clear Drops (+100 Activity)."
     }
   ]
 }

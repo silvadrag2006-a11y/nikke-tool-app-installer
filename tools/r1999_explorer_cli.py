@@ -267,7 +267,16 @@ def main() -> int:
             cy = int(round(ny * geom.client_height))
             return (geom.client_left + cx, geom.client_top + cy)
 
+        def _f8_pressed() -> bool:
+            if sys.platform != "win32":
+                return False
+            import ctypes
+
+            return bool(ctypes.windll.user32.GetAsyncKeyState(0x77) & 0x8000)
+
         def _live_click(nx: float, ny: float) -> None:
+            if _f8_pressed():
+                raise KeyboardInterrupt("F8 EMERGENCY STOP")
             geom = _get_geom()
             ensure_foreground(geom.hwnd)
             sx, sy = _to_screen(nx, ny)
@@ -277,6 +286,8 @@ def main() -> int:
         def _live_swipe(start_norm: list[float], end_norm: list[float]) -> None:
             import ctypes
 
+            if _f8_pressed():
+                raise KeyboardInterrupt("F8 EMERGENCY STOP")
             geom = _get_geom()
             ensure_foreground(geom.hwnd)
             sx1, sy1 = _to_screen(start_norm[0], start_norm[1])
@@ -288,10 +299,13 @@ def main() -> int:
             user32.mouse_event(0x0002, 0, 0, 0, 0)  # MOUSEEVENTF_LEFTDOWN
             steps = 12
             for i in range(1, steps + 1):
+                if _f8_pressed():
+                    user32.mouse_event(0x0004, 0, 0, 0, 0)
+                    raise KeyboardInterrupt("F8 EMERGENCY STOP")
                 ix = int(sx1 + (sx2 - sx1) * (i / steps))
                 iy = int(sy1 + (sy2 - sy1) * (i / steps))
                 user32.SetCursorPos(ix, iy)
-                time.sleep(0.02)
+                time.sleep(0.015)
             user32.mouse_event(0x0004, 0, 0, 0, 0)  # MOUSEEVENTF_LEFTUP
 
         guard = SafetyGuard.from_file(game_dir / "safety_policy.json")
@@ -362,51 +376,60 @@ def main() -> int:
 
         no_new_streak = 0
         escape_count = 0
-        for idx in range(args.max_steps):
-            prev_nodes = len(graph.nodes)
-            prev_cross_edges = sum(1 for e in graph.edges if e.source_id != e.target_id)
-            prev_scrolls = sum(len(n.scrollable_directions) for n in graph.nodes.values())
+        print("TIP: Press F8 at any time to STOP immediately (without closing the game).")
+        try:
+            for idx in range(args.max_steps):
+                if _f8_pressed():
+                    print("EMERGENCY STOP: F8 pressed! Exiting explorer safely.")
+                    break
+                prev_nodes = len(graph.nodes)
+                prev_cross_edges = sum(1 for e in graph.edges if e.source_id != e.target_id)
+                prev_scrolls = sum(len(n.scrollable_directions) for n in graph.nodes.values())
 
-            rep = bot.step(step_index=idx)
-            print(
-                f"[step {rep.step_index}] screen={rep.source_screen_id} "
-                f"action={rep.action} target={rep.target_screen_id or '-'} "
-                f"used_vlm={rep.used_vlm} streak={no_new_streak} note={rep.note}"
-            )
+                rep = bot.step(step_index=idx)
+                print(
+                    f"[step {rep.step_index}] screen={rep.source_screen_id} "
+                    f"action={rep.action} target={rep.target_screen_id or '-'} "
+                    f"used_vlm={rep.used_vlm} streak={no_new_streak} note={rep.note}"
+                )
+                if args.save:
+                    graph.save(gpath)
+
+                if rep.action == "dry_run_click":
+                    break
+
+                if rep.action in ("idle", "skip_forbidden") and args.execute and args.backtrack_esc:
+                    geom = _get_geom()
+                    ensure_foreground(geom.hwnd)
+                    print("  -> BACKTRACK KEY: ESC")
+                    _send_input_key("esc")
+                    time.sleep(args.settle_sec)
+
+                cur_nodes = len(graph.nodes)
+                cur_cross_edges = sum(1 for e in graph.edges if e.source_id != e.target_id)
+                cur_scrolls = sum(len(n.scrollable_directions) for n in graph.nodes.values())
+                discovered_new = (
+                    cur_nodes > prev_nodes
+                    or cur_cross_edges > prev_cross_edges
+                    or cur_scrolls > prev_scrolls
+                )
+                if discovered_new:
+                    no_new_streak = 0
+                else:
+                    no_new_streak += 1
+                    if args.execute and no_new_streak in (3, 6, 8):
+                        escape_count += 1
+                        _try_escape(rep.source_screen_id, no_new_streak)
+                    if args.max_no_new > 0 and no_new_streak > args.max_no_new:
+                        print(
+                            f"Stopping: no new discoveries for {no_new_streak} consecutive steps "
+                            f"(>{args.max_no_new}) after {escape_count} escape attempts."
+                        )
+                        break
+        except KeyboardInterrupt as exc:
+            print(f"EMERGENCY STOP: {exc}. Saving graph and exiting safely.")
             if args.save:
                 graph.save(gpath)
-
-            if rep.action == "dry_run_click":
-                break
-
-            if rep.action in ("idle", "skip_forbidden") and args.execute and args.backtrack_esc:
-                geom = _get_geom()
-                ensure_foreground(geom.hwnd)
-                print("  -> BACKTRACK KEY: ESC")
-                _send_input_key("esc")
-                time.sleep(args.settle_sec)
-
-            cur_nodes = len(graph.nodes)
-            cur_cross_edges = sum(1 for e in graph.edges if e.source_id != e.target_id)
-            cur_scrolls = sum(len(n.scrollable_directions) for n in graph.nodes.values())
-            discovered_new = (
-                cur_nodes > prev_nodes
-                or cur_cross_edges > prev_cross_edges
-                or cur_scrolls > prev_scrolls
-            )
-            if discovered_new:
-                no_new_streak = 0
-            else:
-                no_new_streak += 1
-                if args.execute and no_new_streak in (3, 6, 8):
-                    escape_count += 1
-                    _try_escape(rep.source_screen_id, no_new_streak)
-                if args.max_no_new > 0 and no_new_streak > args.max_no_new:
-                    print(
-                        f"Stopping: no new discoveries for {no_new_streak} consecutive steps "
-                        f"(>{args.max_no_new}) after {escape_count} escape attempts."
-                    )
-                    break
         print("Graph summary:", json.dumps(graph.summary(), ensure_ascii=False))
         if args.save:
             print(f"Saved graph to {gpath}")

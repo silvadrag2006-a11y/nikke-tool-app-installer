@@ -1,0 +1,102 @@
+{
+  "schema_version": "1.0",
+  "source": "User-annotated real Reverse: 1999 PC screenshots (2026-12-20)",
+  "notes": "Ground-truth starting point, forbidden Clear Drop refill zone, parent-child story carousel, and 9 core gameplay mode tabs.",
+  "starting_screen": "main_lobby",
+  "screens": {
+    "main_lobby": {
+      "description": "Home screen (Suitcase Lobby). Use ONLY these whitelisted hubs as primary exploration roots.",
+      "focus_hotspots": {
+        "cellular_activity_bar": {
+          "box_norm": [0.895, 0.258, 0.985, 0.340],
+          "label": "Cellular Activity (1175/235)",
+          "opens": "activity_refill",
+          "risk_level": "caution",
+          "notes": "Reads current stamina; opening it enters Picrasma Candy screen (has Clear Drop trap!)."
+        },
+        "enter_show": {
+          "box_norm": [0.722, 0.432, 0.938, 0.562],
+          "label": "Enter Show",
+          "hotkey": "Enter",
+          "opens": "enter_show_modes_hub",
+          "risk_level": "safe",
+          "notes": "PRIMARY exploration root containing all 9 gameplay modes."
+        },
+        "crew": {
+          "box_norm": [0.842, 0.566, 0.938, 0.684],
+          "label": "Crew",
+          "hotkey": "C",
+          "opens": "crew_roster",
+          "risk_level": "safe",
+          "notes": "Arcanist Roster for Team Advisor scanning."
+        },
+        "wilderness": {
+          "box_norm": [0.722, 0.566, 0.836, 0.684],
+          "label": "Wilderness",
+          "hotkey": "W",
+          "opens": "wilderness_main",
+          "risk_level": "caution",
+          "notes": "Daily collect is semi-auto; building layout is manual_or_guided."
+        }
+      },
+      "forbidden_hotspots": {
+        "summon": {
+          "box_norm": [0.722, 0.695, 0.938, 0.805],
+          "hotkey": "S",
+          "reason": "Gacha / spends Unilogs & Clear Drops"
+        },
+        "bank": {
+          "box_norm": [0.025, 0.565, 0.105, 0.655],
+          "reason": "Shop / real-money & Clear Drop spending"
+        }
+      },
+      "ignore_for_gameplay_explore": [
+        "top_collection_icons",
+        "mystery_box_carnival_promo",
+        "hide_ui_lctrl"
+      ]
+    },
+    "activity_refill": {
+      "description": "Picrasma Candy / Cellular Activity screen.",
+      "forbidden_zones": [
+        {
+          "name": "clear_drop_stamina_refill",
+          "box_norm": [0.145, 0.305, 0.338, 0.648],
+          "label": "Daily Purchase Limits 8/8 (+100 Activity for 60 Clear Drop)",
+          "reason": "CRITICAL: Spends Clear Drop (premium summon currency)."
+        }
+      ],
+      "safe_read_zones": [
+        {
+          "name": "current_activity_counter",
+          "box_norm": [0.410, 0.720, 0.600, 0.825],
+          "purpose": "ocr_stamina"
+        }
+      ],
+      "notes": "Expiring candies (+60/+5/+120 Activity) sit on the right side; never touch the left Clear Drop jar."
+    },
+    "enter_show_modes_hub": {
+      "description": "Main gameplay hub accessed via 'Enter Show' (hotkey: Enter).",
+      "carousel_zone": {
+        "box_norm": [0.000, 0.240, 1.000, 0.780],
+        "swipe_directions": ["left", "right"],
+        "ui_pattern": "parent_folder_to_child_chapters",
+        "notes": "Parent folders (e.g. 'The Roots of the Tale', 'The Road Not Taken') contain child story/farm chapter cards (e.g. 'A Long Long Way', 'The Campaign's Tale', 'On Another's Sorrow')."
+      },
+      "mode_tab_bar": {
+        "box_norm": [0.025, 0.855, 0.975, 0.992],
+        "tabs": [
+          { "id": "story", "label": "Story", "x_norm": 0.075, "priority": "progression", "mode_type": "semi_auto" },
+          { "id": "reflections", "label": "Reflections", "x_norm": 0.180, "priority": "secondary", "mode_type": "manual_or_guided" },
+          { "id": "anecdote", "label": "Anecdote", "x_norm": 0.285, "priority": "secondary", "mode_type": "manual_or_guided" },
+          { "id": "resource", "label": "Resource", "x_norm": 0.390, "priority": "high", "mode_type": "auto_farm" },
+          { "id": "insight", "label": "Insight", "x_norm": 0.495, "priority": "high", "mode_type": "auto_farm" },
+          { "id": "artificial_somnambulism", "label": "Artificial Somnambulism", "x_norm": 0.600, "priority": "endgame", "mode_type": "semi_auto" },
+          { "id": "window_to_other_worlds", "label": "The Window to Other Worlds", "x_norm": 0.705, "priority": "endgame", "mode_type": "manual_or_guided" },
+          { "id": "reveries_in_the_rain", "label": "Reveries in the Rain", "x_norm": 0.810, "priority": "endgame", "mode_type": "manual_or_guided" },
+          { "id": "wanderings", "label": "Wanderings", "x_norm": 0.915, "priority": "secondary", "mode_type": "manual_or_guided" }
+        ]
+      }
+    }
+  }
+}

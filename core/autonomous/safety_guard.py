@@ -78,7 +78,11 @@ class SafetyGuard:
         if box_norm and len(box_norm) == 4:
             cx = (box_norm[0] + box_norm[2]) / 2.0
             cy = (box_norm[1] + box_norm[3]) / 2.0
+            cur_screen = screen_type.strip().lower()
             for zone in self.forbidden_roi_zones:
+                only = str(zone.get("screen_only", "")).strip().lower()
+                if only and only != cur_screen:
+                    continue
                 if self._point_in_box(cx, cy, zone.get("box_norm", [])):
                     return RiskAssessment(
                         level="forbidden",

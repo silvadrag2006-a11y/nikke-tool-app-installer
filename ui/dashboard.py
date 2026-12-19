@@ -186,12 +186,14 @@ class DashboardApp:
         self.log_buffer: list[tuple[str, str, str]] = []
         self.mini_photo: ImageTk.PhotoImage | None = None
         self.embedder = WindowEmbedder()
+        self._explore_proc_holder: dict[str, subprocess.Popen[str] | None] = {"proc": None}
 
         self._apply_styles()
         self._build_layout()
         self._refresh_games()
         self._refresh_incidents()
         self._check_target_badge()
+        self.root.bind_all("<F8>", lambda _e: self._emergency_stop_all())
         self.root.protocol("WM_DELETE_WINDOW", self._on_app_close)
         self.root.after(180, self._poll_telemetry)
 
@@ -322,14 +324,19 @@ class DashboardApp:
         )
         self.lbl_state_info.pack(anchor=tk.W)
 
-        # 3. Main Body: Tabbed Notebook so nothing clips inside narrow sidebar
+        # 3. Main Body: Tabbed Notebook (Auto-Explore inline inside sidebar — zero popup covering the game!)
         style = ttk.Style()
         style.configure("Dark.TNotebook", background=COLORS["bg"], borderwidth=0)
         style.configure("Dark.TNotebook.Tab", padding=(8, 4))
         self.notebook = ttk.Notebook(sidebar, style="Dark.TNotebook")
         self.notebook.pack(fill=tk.BOTH, expand=True, pady=(0, 4))
 
-        # Tab 1: Flow Rules + Live Logs (default view, zero horizontal overflow)
+        # Tab 1: Inline Auto-Explore (Reverse: 1999 focused!)
+        tab_explore = tk.Frame(self.notebook, bg=COLORS["bg"])
+        self.notebook.add(tab_explore, text="🤖 Auto-Explore")
+        self._build_inline_explore_tab(tab_explore)
+
+        # Tab 2: Flow Rules + Live Logs
         tab_main = tk.Frame(self.notebook, bg=COLORS["bg"])
         self.notebook.add(tab_main, text="📜 Rules & Logs")
 
@@ -368,12 +375,26 @@ class DashboardApp:
         self.log_text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         l_scroll.pack(side=tk.RIGHT, fill=tk.Y)
 
-        # Tab 2: Preview & Incidents (out of the way during 1v1!)
+        # Tab 3: Generic Tools, Preview & Incidents (keeps main Reverse: 1999 UI uncluttered)
         tab_extra = tk.Frame(self.notebook, bg=COLORS["bg"])
-        self.notebook.add(tab_extra, text="👁 Preview & Incidents")
+        self.notebook.add(tab_extra, text="⚙ Tools")
+
+        tools_card = tk.Frame(tab_extra, bg=COLORS["card"], padx=8, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
+        tools_card.pack(fill=tk.X, pady=(4, 4))
+        tk.Label(tools_card, text="LEGACY / GENERIC TOOLS", bg=COLORS["card"], fg=COLORS["muted"], font=("Segoe UI", 8, "bold")).pack(anchor=tk.W, pady=(0, 4))
+        t_row1 = tk.Frame(tools_card, bg=COLORS["card"])
+        t_row1.pack(fill=tk.X, pady=(0, 3))
+        ttk.Button(t_row1, text="➕ New Game", command=self._open_new_game_modal).pack(side=tk.LEFT, padx=(0, 3))
+        ttk.Button(t_row1, text="📜 Flow Editor", command=self._open_flow_editor).pack(side=tk.LEFT, padx=3)
+        ttk.Button(t_row1, text="❓ Guide", command=self._open_guide_modal).pack(side=tk.LEFT, padx=3)
+        t_row2 = tk.Frame(tools_card, bg=COLORS["card"])
+        t_row2.pack(fill=tk.X)
+        ttk.Button(t_row2, text="🎯 ROI Calibrator", command=lambda: self._launch_tool("tools/roi_calibrator.py")).pack(side=tk.LEFT, padx=(0, 3))
+        ttk.Button(t_row2, text="✂️ Asset Cropper", command=lambda: self._launch_tool("tools/asset_cropper.py")).pack(side=tk.LEFT, padx=3)
+        ttk.Button(t_row2, text=f"🔄 v{APP_VERSION}", command=self._check_updates).pack(side=tk.RIGHT)
 
         preview_card = tk.Frame(tab_extra, bg=COLORS["card"], padx=8, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
-        preview_card.pack(fill=tk.X, pady=(4, 4))
+        preview_card.pack(fill=tk.X, pady=(0, 4))
         p_hdr = tk.Frame(preview_card, bg=COLORS["card"])
         p_hdr.pack(fill=tk.X)
         tk.Label(p_hdr, text="LIVE MINI-VIEW (16:9)", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT)
@@ -387,31 +408,16 @@ class DashboardApp:
         i_hdr.pack(fill=tk.X)
         tk.Label(i_hdr, text="RECENT INCIDENTS", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT)
         ttk.Button(i_hdr, text="Open Folder", command=self._open_selected_incident).pack(side=tk.RIGHT)
-        self.incident_list = tk.Listbox(inc_card, height=8, bg="#050810", fg="#FBBF24", font=("Consolas", 8), borderwidth=0)
+        self.incident_list = tk.Listbox(inc_card, height=6, bg="#050810", fg="#FBBF24", font=("Consolas", 8), borderwidth=0)
         self.incident_list.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
 
-        # 4. Bottom Quick Tools Bar (2 compact rows inside sidebar)
-        bottom = tk.Frame(sidebar, bg=COLORS["card"], padx=8, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
+        # 4. Minimal Footer Bar (safety status + hotkey hint)
+        bottom = tk.Frame(sidebar, bg=COLORS["card"], padx=8, pady=5, highlightbackground=COLORS["border"], highlightthickness=1)
         bottom.pack(fill=tk.X)
-
-        b_row1 = tk.Frame(bottom, bg=COLORS["card"])
-        b_row1.pack(fill=tk.X, pady=(0, 3))
-        self._make_btn(b_row1, "🤖 Auto-Explore", COLORS["accent"], "#082F49", self._open_auto_explore_modal).pack(side=tk.LEFT, padx=(0, 4))
-        ttk.Button(b_row1, text="➕ New Game", command=self._open_new_game_modal).pack(side=tk.LEFT, padx=2)
-        ttk.Button(b_row1, text="📜 Flow Editor", command=self._open_flow_editor).pack(side=tk.LEFT, padx=2)
-
+        tk.Label(bottom, text="STOP KHẨN CẤP: bấm F8 (không tắt game)", bg=COLORS["card"], fg=COLORS["amber"], font=("Segoe UI", 8, "bold")).pack(side=tk.LEFT)
         dry_on = bool(self.settings["safety"].get("dry_run", True))
-        dry_lbl = "DRY-RUN: ON" if dry_on else "LIVE"
-        if not dry_on and not is_running_as_admin():
-            dry_lbl += " | ADMIN!"
-        tk.Label(b_row1, text=dry_lbl, bg=COLORS["card"], fg=COLORS["green"] if dry_on else COLORS["red"], font=("Segoe UI", 8, "bold")).pack(side=tk.RIGHT)
-
-        b_row2 = tk.Frame(bottom, bg=COLORS["card"])
-        b_row2.pack(fill=tk.X)
-        ttk.Button(b_row2, text="🎯 ROI Calibrator", command=lambda: self._launch_tool("tools/roi_calibrator.py")).pack(side=tk.LEFT, padx=(0, 3))
-        ttk.Button(b_row2, text="✂️ Asset Cropper", command=lambda: self._launch_tool("tools/asset_cropper.py")).pack(side=tk.LEFT, padx=3)
-        ttk.Button(b_row2, text="❓ Guide", command=self._open_guide_modal).pack(side=tk.LEFT, padx=3)
-        ttk.Button(b_row2, text=f"🔄 v{APP_VERSION}", command=self._check_updates).pack(side=tk.RIGHT)
+        dry_lbl = "DRY-RUN" if dry_on else "LIVE"
+        tk.Label(bottom, text=dry_lbl, bg=COLORS["card"], fg=COLORS["green"] if dry_on else COLORS["red"], font=("Segoe UI", 8, "bold")).pack(side=tk.RIGHT)
 
     @staticmethod
     def _make_btn(parent: tk.Widget, text: str, bg: str, fg: str, cmd: Any) -> tk.Button:
@@ -659,8 +665,138 @@ class DashboardApp:
             self.viewport_placeholder.place(relx=0.5, rely=0.5, anchor=tk.CENTER)
             self._append_log("INFO", "Đã tách cửa sổ game trở về trạng thái độc lập.")
 
+    def _emergency_stop_all(self) -> None:
+        self.cmd_queue.put("EMERGENCY_STOP")
+        proc = self._explore_proc_holder.get("proc")
+        if proc is not None and proc.poll() is None:
+            proc.terminate()
+            self._append_log("ERROR", "F8 EMERGENCY STOP: đã dừng Auto-Explore (không tắt game).")
+
+    def _build_inline_explore_tab(self, parent: tk.Frame) -> None:
+        """Compact Reverse: 1999 Auto-Explore controls + live log directly inside right sidebar."""
+        ctrl = tk.Frame(parent, bg=COLORS["card"], padx=8, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
+        ctrl.pack(fill=tk.X, pady=(4, 4))
+
+        row1 = tk.Frame(ctrl, bg=COLORS["card"])
+        row1.pack(fill=tk.X, pady=(0, 3))
+        tk.Label(row1, text="Provider:", bg=COLORS["card"], fg=COLORS["fg"]).pack(side=tk.LEFT)
+        provider_var = tk.StringVar(value="gemini")
+        ttk.Combobox(row1, textvariable=provider_var, values=["gemini", "ollama", "none"], width=8, state="readonly").pack(side=tk.LEFT, padx=(3, 8))
+        tk.Label(row1, text="Model:", bg=COLORS["card"], fg=COLORS["fg"]).pack(side=tk.LEFT)
+        model_var = tk.StringVar(value="3.5-flash-lite")
+        ttk.Combobox(
+            row1,
+            textvariable=model_var,
+            values=["3.5-flash-lite", "3.6-flash", "3.8-flash", "hydrogen", "neon", "argon", "carbon"],
+            width=14,
+        ).pack(side=tk.LEFT, padx=3)
+
+        row2 = tk.Frame(ctrl, bg=COLORS["card"])
+        row2.pack(fill=tk.X, pady=(0, 3))
+        tk.Label(row2, text="MaxSteps:", bg=COLORS["card"], fg=COLORS["fg"]).pack(side=tk.LEFT)
+        max_steps_var = tk.StringVar(value="60")
+        ttk.Entry(row2, textvariable=max_steps_var, width=5).pack(side=tk.LEFT, padx=(2, 6))
+        tk.Label(row2, text="NoNew:", bg=COLORS["card"], fg=COLORS["fg"]).pack(side=tk.LEFT)
+        max_no_new_var = tk.StringVar(value="10")
+        ttk.Entry(row2, textvariable=max_no_new_var, width=4).pack(side=tk.LEFT, padx=(2, 6))
+        tk.Label(row2, text="Settle:", bg=COLORS["card"], fg=COLORS["fg"]).pack(side=tk.LEFT)
+        settle_var = tk.StringVar(value="1.0")
+        ttk.Entry(row2, textvariable=settle_var, width=4).pack(side=tk.LEFT, padx=2)
+
+        row3 = tk.Frame(ctrl, bg=COLORS["card"])
+        row3.pack(fill=tk.X, pady=(0, 3))
+        execute_var = tk.BooleanVar(value=True)
+        probe_scroll_var = tk.BooleanVar(value=True)
+        allow_caution_var = tk.BooleanVar(value=True)
+        backtrack_var = tk.BooleanVar(value=True)
+        for text, var in (("Click thật", execute_var), ("Swipe", probe_scroll_var), ("Caution", allow_caution_var), ("ESC thoát", backtrack_var)):
+            tk.Checkbutton(
+                row3, text=text, variable=var, bg=COLORS["card"], fg=COLORS["fg"],
+                selectcolor=COLORS["panel"], activebackground=COLORS["card"], activeforeground=COLORS["fg"],
+            ).pack(side=tk.LEFT, padx=4)
+
+        out = tk.Text(parent, bg="#050810", fg="#E2E8F0", font=("Consolas", 8), wrap=tk.WORD, borderwidth=0)
+        out.pack(fill=tk.BOTH, expand=True, pady=(0, 4))
+
+        def _append(line: str) -> None:
+            def _do() -> None:
+                out.insert(tk.END, line + "\n")
+                out.see(tk.END)
+            if self.root.winfo_exists():
+                self.root.after(0, _do)
+
+        def _run_cli(extra_args: list[str], label: str) -> None:
+            proc = self._explore_proc_holder.get("proc")
+            if proc is not None and proc.poll() is None:
+                messagebox.showwarning("Busy", "Đang có tiến trình chạy. Bấm Stop hoặc F8 trước.")
+                return
+            cli_path = ROOT_DIR / "tools" / "r1999_explorer_cli.py"
+            gid = self.game_var.get().strip() or "reverse_1999"
+            cmd = [sys.executable, "-u", str(cli_path), "--game-id", gid, *extra_args]
+            _append(f"=== {label} ===")
+
+            def _worker() -> None:
+                try:
+                    p = subprocess.Popen(
+                        cmd, cwd=str(ROOT_DIR), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                        text=True, encoding="utf-8", errors="replace",
+                    )
+                    self._explore_proc_holder["proc"] = p
+                    assert p.stdout is not None
+                    for line in p.stdout:
+                        _append(line.rstrip("\r\n"))
+                    rc = p.wait()
+                    _append(f"=== {label} exited (code={rc}) ===")
+                except Exception as exc:
+                    _append(f"[ERROR] {exc}")
+                finally:
+                    self._explore_proc_holder["proc"] = None
+
+            threading.Thread(target=_worker, daemon=True).start()
+
+        def _start() -> None:
+            args = [
+                "--live", "--provider", provider_var.get(), "--model", model_var.get().strip(),
+                "--max-steps", max_steps_var.get().strip() or "60",
+                "--max-no-new", max_no_new_var.get().strip() or "10",
+                "--settle-sec", settle_var.get().strip() or "1.0",
+                "--save",
+            ]
+            if execute_var.get():
+                args.append("--execute")
+            if probe_scroll_var.get():
+                args.append("--probe-scroll")
+            if allow_caution_var.get():
+                args.append("--allow-caution")
+            if backtrack_var.get():
+                args.append("--backtrack-esc")
+            if self.embedder.is_embedded and self.embedder.embedded_hwnd:
+                args.extend(["--hwnd", str(self.embedder.embedded_hwnd)])
+            _run_cli(args, "AUTO-EXPLORE")
+
+        def _stop() -> None:
+            p = self._explore_proc_holder.get("proc")
+            if p is not None and p.poll() is None:
+                p.terminate()
+                _append("=== STOPPED BY USER ===")
+
+        b1 = tk.Frame(ctrl, bg=COLORS["card"])
+        b1.pack(fill=tk.X, pady=(2, 2))
+        self._make_btn(b1, "▶ Start Explore", COLORS["green"], "#052E16", _start).pack(side=tk.LEFT, padx=(0, 3))
+        self._make_btn(b1, "⏹ Stop (F8)", COLORS["red"], "#FFFFFF", _stop).pack(side=tk.LEFT, padx=3)
+        ttk.Button(b1, text="⚙ Gen Config", command=lambda: _run_cli(["--generate-config", "--include-events"], "GEN-CONFIG")).pack(side=tk.RIGHT)
+
+        b2 = tk.Frame(ctrl, bg=COLORS["card"])
+        b2.pack(fill=tk.X)
+        ttk.Button(b2, text="📊 Summary", command=lambda: _run_cli(["--summary"], "SUMMARY")).pack(side=tk.LEFT, padx=(0, 2))
+        ttk.Button(b2, text="📅 Plan", command=lambda: _run_cli(["--plan", "--stamina", "120", "--deficit", "dust"], "PLAN")).pack(side=tk.LEFT, padx=2)
+        ttk.Button(b2, text="🧩 Team", command=lambda: _run_cli(["--recommend-team"], "TEAM")).pack(side=tk.LEFT, padx=2)
+
     def _on_app_close(self) -> None:
-        """Always detach embedded game window cleanly before closing Dashboard."""
+        """Always stop explorer & detach embedded game window cleanly before closing Dashboard."""
+        proc = self._explore_proc_holder.get("proc")
+        if proc is not None and proc.poll() is None:
+            proc.terminate()
         self._detach_game_window()
         self.root.destroy()
 
