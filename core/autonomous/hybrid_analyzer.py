@@ -61,13 +61,15 @@ class HybridAnalyzer:
         safety_guard: SafetyGuard,
         vlm_provider: VisionLLMProvider | None = None,
         graph_scope: str = "core_ui",
-        max_hash_distance: int = 8,
+        max_hash_distance: int = 5,
+        max_hotspots_per_node: int = 45,
     ) -> None:
         self.graph = graph
         self.safety_guard = safety_guard
         self.vlm_provider = vlm_provider
         self.graph_scope = graph_scope
         self.max_hash_distance = max_hash_distance
+        self.max_hotspots_per_node = max_hotspots_per_node
 
     @staticmethod
     def _make_screen_id(dhash: str, screen_type: str, ocr_lines: list[str]) -> str:
@@ -203,28 +205,32 @@ class HybridAnalyzer:
             )
             if matched is not None:
                 matched.visit_count += 1
-                # Merge any newly exposed hotspots (e.g. from scroll probing).
+                # Prevent hotspot bloat on animated screens: on fast-path hits, only merge
+                # OCR-labeled or genuinely scrolled candidates (never raw red_dot/contour noise).
                 start_idx = len(matched.hotspots)
-                for offset_i, cand in enumerate(candidates):
-                    already_known = any(
-                        abs(h.box_norm[0] - cand.box_norm[0]) < 0.05
-                        and abs(h.box_norm[1] - cand.box_norm[1]) < 0.05
-                        and h.scroll_offset == cand.scroll_offset
-                        for h in matched.hotspots.values()
-                    )
-                    if not already_known:
-                        hs = self._build_hotspot(
-                            idx=start_idx + offset_i,
-                            box_norm=cand.box_norm,
-                            label=cand.ocr_text,
-                            ocr_text=cand.ocr_text,
-                            semantic_role="unknown",
-                            analyzer_risk="",
-                            source=cand.source,
-                            screen_type=matched.screen_type,
-                            scroll_offset=cand.scroll_offset,
+                if start_idx < self.max_hotspots_per_node:
+                    for offset_i, cand in enumerate(candidates):
+                        if cand.source in ("red_dot", "contour") and cand.scroll_offset == [0.0, 0.0]:
+                            continue
+                        already_known = any(
+                            abs(h.box_norm[0] - cand.box_norm[0]) < 0.05
+                            and abs(h.box_norm[1] - cand.box_norm[1]) < 0.05
+                            and h.scroll_offset == cand.scroll_offset
+                            for h in matched.hotspots.values()
                         )
-                        matched.hotspots[hs.hotspot_id] = hs
+                        if not already_known and len(matched.hotspots) < self.max_hotspots_per_node:
+                            hs = self._build_hotspot(
+                                idx=start_idx + offset_i,
+                                box_norm=cand.box_norm,
+                                label=cand.ocr_text,
+                                ocr_text=cand.ocr_text,
+                                semantic_role="unknown",
+                                analyzer_risk="",
+                                source=cand.source,
+                                screen_type=matched.screen_type,
+                                scroll_offset=cand.scroll_offset,
+                            )
+                            matched.hotspots[hs.hotspot_id] = hs
                 return AnalysisResult(
                     node=matched,
                     matched_existing=True,
@@ -255,16 +261,24 @@ class HybridAnalyzer:
         display_name = str(vlm_data.get("display_name") or screen_id)
 
         hotspots: dict[str, Hotspot] = {}
+        seen_vlm_labels: set[str] = set()
         raw_vlm_hs = vlm_data.get("hotspots") or []
         for idx, item in enumerate(raw_vlm_hs):
             box = self._sanitize_box_norm(item.get("box_norm"))
             if box is None:
                 notes.append(f"dropped_invalid_vlm_box:{item.get('label', idx)}")
                 continue
+            label_clean = str(item.get("label", "")).strip()
+            label_key = label_clean.lower()
+            if label_key and label_key in seen_vlm_labels:
+                notes.append(f"dropped_dup_vlm_label:{label_clean}")
+                continue
+            if label_key:
+                seen_vlm_labels.add(label_key)
             hs = self._build_hotspot(
                 idx=idx,
                 box_norm=box,
-                label=str(item.get("label", "")),
+                label=label_clean,
                 ocr_text="",
                 semantic_role=str(item.get("semantic_role", "unknown")),
                 analyzer_risk=str(item.get("risk_level", "")),
@@ -274,9 +288,11 @@ class HybridAnalyzer:
             )
             hotspots[hs.hotspot_id] = hs
 
-        # Also include local probed candidates that the VLM did not emit.
+        # Also include local probed candidates that the VLM did not emit (bounded).
         base_idx = len(hotspots)
         for offset_i, cand in enumerate(candidates):
+            if len(hotspots) >= self.max_hotspots_per_node:
+                break
             hs = self._build_hotspot(
                 idx=base_idx + offset_i,
                 box_norm=cand.box_norm,

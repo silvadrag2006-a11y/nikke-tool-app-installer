@@ -214,6 +214,29 @@ def test_explorer_enforces_strict_main_lobby_root_whitelist():
     assert chosen is not None and chosen.hotspot_id == "vlm_enter"
 
 
+def test_hybrid_analyzer_prevents_hotspot_bloat_on_fast_path():
+    from core.autonomous import HotspotCandidate
+
+    root = Path(__file__).resolve().parent.parent
+    guard = SafetyGuard.from_file(root / "games" / "reverse_1999" / "safety_policy.json")
+    graph = UIGraph()
+    analyzer = HybridAnalyzer(graph=graph, safety_guard=guard, max_hotspots_per_node=10)
+    frame = _make_frame((60, 40, 80))
+
+    res1 = analyzer.analyze(frame, candidates=[], ocr_lines=["Tasks"])
+    assert res1.used_vlm is False
+    before = len(res1.node.hotspots)
+
+    # Revisiting same frame with animated red_dot/contour noise must NOT bloat node.hotspots.
+    noise = [
+        HotspotCandidate(box_norm=[0.1 + i * 0.05, 0.2, 0.14 + i * 0.05, 0.26], source="red_dot")
+        for i in range(5)
+    ]
+    res2 = analyzer.analyze(frame, candidates=noise, ocr_lines=["Tasks"])
+    assert res2.matched_existing is True
+    assert len(res2.node.hotspots) == before
+
+
 def test_screen_prober_scroll_and_explorer_records_edge():
     root = Path(__file__).resolve().parent.parent
     guard = SafetyGuard.from_file(root / "games" / "reverse_1999" / "safety_policy.json")
