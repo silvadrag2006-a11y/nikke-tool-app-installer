@@ -24,7 +24,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from core.capture.adb_backend import AdbBackend
-from core.capture.window_capture import WindowCapturer, normalize_resolution
+from core.capture.window_capture import WindowCapturer, find_window, normalize_resolution
 from core.config_loader import ConfigManager
 from core.flow_engine import BackendAdapter, FlowEngine
 from core.game_manager import GameManager
@@ -274,6 +274,8 @@ class DashboardApp:
         self._make_btn(top_row2, "▶ Start", COLORS["green"], "#052E16", self._start_worker).pack(side=tk.LEFT, padx=(0, 4))
         self._make_btn(top_row2, "⏸ Pause/Resume", COLORS["amber"], "#451A03", self._toggle_pause).pack(side=tk.LEFT, padx=4)
         self._make_btn(top_row2, "⏹ Stop After Step", COLORS["panel"], COLORS["fg"], lambda: self.cmd_queue.put("STOP_AFTER_STEP")).pack(side=tk.LEFT, padx=4)
+        self._make_btn(top_row2, "🖥 Snap 1v1", COLORS["accent"], "#082F49", self._snap_1v1_layout).pack(side=tk.LEFT, padx=(10, 4))
+        self._make_btn(top_row2, "↩ Restore", COLORS["panel"], COLORS["fg"], self._restore_windows_layout).pack(side=tk.LEFT, padx=4)
         self._make_btn(top_row2, "⛔ EMERGENCY STOP (F8)", COLORS["red"], "#FFFFFF", lambda: self.cmd_queue.put("EMERGENCY_STOP")).pack(side=tk.RIGHT)
 
         # 2. Main Split Body
@@ -563,11 +565,105 @@ class DashboardApp:
 
         ttk.Button(win, text="Save flow.json", command=_save).pack(pady=(0, 10))
 
+    def _append_log(self, level: str, message: str) -> None:
+        ts = datetime.now().strftime("%H:%M:%S")
+        self.telemetry_queue.put(TelemetryEvent("LOG", {"time": ts, "level": level, "message": message}))
+
+    def _get_work_area(self) -> tuple[int, int, int, int]:
+        """Return (left, top, width, height) of the primary monitor excluding taskbar."""
+        if sys.platform != "win32":
+            return (0, 0, self.root.winfo_screenwidth(), self.root.winfo_screenheight())
+        import ctypes
+        from ctypes import wintypes
+
+        rect = wintypes.RECT()
+        ok = ctypes.windll.user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(rect), 0)
+        if not ok:
+            return (0, 0, self.root.winfo_screenwidth(), self.root.winfo_screenheight())
+        return (rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top)
+
+    def _snap_1v1_layout(self) -> None:
+        """Dock real game window into left 62% (16:9) & Dashboard into remaining right 38%."""
+        if sys.platform != "win32":
+            messagebox.showinfo("1v1 Layout", "Tính năng snap cửa sổ chỉ hỗ trợ Windows.")
+            return
+        import ctypes
+        from ctypes import wintypes
+
+        user32 = ctypes.windll.user32
+        wx, wy, ww, wh = self._get_work_area()
+        game_w = int(round(ww * 0.62))
+        game_h = min(wh, int(round(game_w * 9 / 16)) + 36)  # keep ~16:9 client + titlebar
+        dash_x = wx + game_w
+        dash_w = max(380, ww - game_w)
+
+        if not hasattr(self, "_saved_layout"):
+            self._saved_layout: dict[str, Any] = {}
+
+        # Save dashboard geometry before docking
+        if "dash" not in self._saved_layout:
+            self._saved_layout["dash"] = self.root.geometry()
+
+        # Position Dashboard to fill the exact remaining right pane
+        self.root.geometry(f"{dash_w}x{wh}+{dash_x}+{wy}")
+        self.root.update_idletasks()
+
+        # Save & position real target game window on the left side (never using risky SetParent)
+        try:
+            gm = GameManager(DATA_ROOT)
+            game = gm.load_game(self.game_var.get())
+            found = find_window(game.window_title_pattern) if game.window_title_pattern else None
+        except Exception:
+            found = None
+
+        if found is None:
+            self._append_log("WARN", "Snap 1v1: chưa tìm thấy cửa sổ game, Dashboard đã căn sang phải.")
+            return
+
+        hwnd, title = found
+        if "game" not in self._saved_layout:
+            rect = wintypes.RECT()
+            user32.GetWindowRect(hwnd, ctypes.byref(rect))
+            self._saved_layout["game"] = (
+                hwnd,
+                rect.left,
+                rect.top,
+                rect.right - rect.left,
+                rect.bottom - rect.top,
+            )
+        if user32.IsIconic(hwnd):
+            user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+        # SWP_NOZORDER=0x0004, SWP_SHOWWINDOW=0x0040
+        user32.SetWindowPos(hwnd, 0, wx, wy, game_w, game_h, 0x0004 | 0x0040)
+        self._last_docked_zone = (wx, wy + game_h, game_w, max(0, wh - game_h))
+        self._append_log("INFO", f"Snap 1v1 OK: '{title}' bên trái ({game_w}x{game_h}), Dashboard bên phải ({dash_w}x{wh}).")
+
+    def _restore_windows_layout(self) -> None:
+        """Restore Dashboard and game window back to their positions before Snap 1v1."""
+        saved = getattr(self, "_saved_layout", {})
+        if not saved:
+            return
+        if "dash" in saved:
+            self.root.geometry(saved["dash"])
+        if sys.platform == "win32" and "game" in saved:
+            import ctypes
+
+            hwnd, x, y, w, h = saved["game"]
+            ctypes.windll.user32.SetWindowPos(hwnd, 0, x, y, w, h, 0x0004 | 0x0040)
+        self._saved_layout = {}
+        self._last_docked_zone = None
+        self._append_log("INFO", "Đã khôi phục bố cục cửa sổ ban đầu.")
+
     def _open_auto_explore_modal(self) -> None:
         """Open a dedicated dark UI control panel to run autonomous exploration & planning."""
         win = tk.Toplevel(self.root)
         win.title("Autonomous Explorer & Planner — Reverse: 1999")
-        win.geometry("820x600")
+        docked = getattr(self, "_last_docked_zone", None)
+        if docked and docked[3] >= 220:
+            dx, dy, dw, dh = docked
+            win.geometry(f"{dw}x{dh}+{dx}+{dy}")
+        else:
+            win.geometry("820x600")
         win.configure(bg=COLORS["bg"])
 
         proc_holder: dict[str, subprocess.Popen[str] | None] = {"proc": None}
