@@ -17,6 +17,7 @@ from core.autonomous import (
     encode_frame_jpeg_base64,
     generate_configs_from_graph,
     parse_json_object,
+    resolve_gemini_model,
 )
 
 
@@ -141,3 +142,14 @@ def test_gemini_provider_requires_api_key(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr("core.autonomous.vlm_providers.load_dotenv_if_present", lambda env_path=None: [])
     with pytest.raises(ValueError, match="GEMINI_API_KEY"):
         GeminiVisionProvider()
+
+
+def test_resolve_gemini_model_presets():
+    assert resolve_gemini_model("hydrogen") == "gemini-4-hydrogen"
+    assert resolve_gemini_model("neon") == "gemini-4-neon"
+    assert resolve_gemini_model("argon") == "gemini-4-argon"
+    assert resolve_gemini_model("carbon") == "gemini-4-carbon"
+    assert resolve_gemini_model("3.8-flash") == "gemini-3.8-flash"
+    assert resolve_gemini_model("3.6-flash") == "gemini-3.6-flash"
+    assert resolve_gemini_model("") == "gemini-3.5-flash-lite"
+    assert resolve_gemini_model("custom-model-id") == "custom-model-id"

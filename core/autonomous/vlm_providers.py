@@ -16,6 +16,25 @@ import numpy as np
 
 from .screen_prober import HotspotCandidate
 
+GEMINI_MODEL_PRESETS: dict[str, str] = {
+    "3.5-flash-lite": "gemini-3.5-flash-lite",
+    "flash-lite": "gemini-3.5-flash-lite",
+    "3.6-flash": "gemini-3.6-flash",
+    "3.8-flash": "gemini-3.8-flash",
+    "hydrogen": "gemini-4-hydrogen",
+    "neon": "gemini-4-neon",
+    "argon": "gemini-4-argon",
+    "carbon": "gemini-4-carbon",
+}
+
+
+def resolve_gemini_model(model: str) -> str:
+    """Resolve a short preset alias (e.g. 'hydrogen') or return the model code verbatim."""
+    raw = (model or "").strip()
+    if not raw:
+        return "gemini-3.5-flash-lite"
+    return GEMINI_MODEL_PRESETS.get(raw.lower(), raw)
+
 
 def load_dotenv_if_present(env_path: Path | None = None) -> list[str]:
     """Load simple KEY=VALUE lines from .env into os.environ without overriding existing vars."""
@@ -123,7 +142,7 @@ class GeminiVisionProvider:
                 "Missing GEMINI_API_KEY environment variable. "
                 "Set it in your shell or pass api_key explicitly (never commit keys to git)."
             )
-        self.model = model
+        self.model = resolve_gemini_model(model)
         self.max_width = max_width
         self.jpeg_quality = jpeg_quality
         self.timeout_sec = timeout_sec

@@ -7,12 +7,14 @@ from .hybrid_analyzer import AnalysisResult, HybridAnalyzer, VisionLLMProvider
 from .explorer_bot import ExplorerBot, ExplorerConfig, ExplorerStepReport
 from .config_generator import GeneratedConfigSummary, generate_configs_from_graph, merge_graphs
 from .vlm_providers import (
+    GEMINI_MODEL_PRESETS,
     GeminiVisionProvider,
     OllamaVisionProvider,
     build_ui_analysis_prompt,
     encode_frame_jpeg_base64,
     load_dotenv_if_present,
     parse_json_object,
+    resolve_gemini_model,
 )
 from .economy_planner import ActivitySpec, DailyPlan, EconomyPlanner, PlanStep
 from .team_advisor import CharacterEntry, TeamAdvisor, TeamComp, TeamRecommendation
@@ -39,12 +41,14 @@ __all__ = [
     "GeneratedConfigSummary",
     "generate_configs_from_graph",
     "merge_graphs",
+    "GEMINI_MODEL_PRESETS",
     "GeminiVisionProvider",
     "OllamaVisionProvider",
     "build_ui_analysis_prompt",
     "encode_frame_jpeg_base64",
     "load_dotenv_if_present",
     "parse_json_object",
+    "resolve_gemini_model",
     "ActivitySpec",
     "DailyPlan",
     "EconomyPlanner",

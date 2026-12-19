@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from core.autonomous import (  # noqa: E402
+    GEMINI_MODEL_PRESETS,
     CardBattleAI,
     EconomyPlanner,
     ExplorerBot,
@@ -54,7 +55,16 @@ def main() -> int:
     parser.add_argument("--scope", default="core_ui", help="Graph scope (core_ui or event:<id>)")
     parser.add_argument("--image", help="Analyze a local screenshot PNG instead of live capture")
     parser.add_argument("--provider", choices=("none", "gemini", "ollama"), default="none")
-    parser.add_argument("--model", default="", help="Optional model override for VLM provider")
+    parser.add_argument(
+        "--model",
+        default="",
+        help="Optional model ID or preset alias (hydrogen, neon, argon, carbon, 3.8-flash, 3.6-flash, 3.5-flash-lite)",
+    )
+    parser.add_argument(
+        "--list-models",
+        action="store_true",
+        help="List built-in Gemini model preset aliases and exit",
+    )
     parser.add_argument("--summary", action="store_true", help="Print UI graph summary and exit")
     parser.add_argument("--save", action="store_true", help="Persist updated graph back to disk")
     parser.add_argument(
@@ -110,6 +120,10 @@ def main() -> int:
 
     gpath = _graph_path(game_dir, args.scope)
     graph = UIGraph.load(gpath, default_scope=args.scope)
+
+    if args.list_models:
+        print(json.dumps(GEMINI_MODEL_PRESETS, ensure_ascii=False, indent=2))
+        return 0
 
     if args.summary:
         print(json.dumps(graph.summary(), ensure_ascii=False, indent=2))
