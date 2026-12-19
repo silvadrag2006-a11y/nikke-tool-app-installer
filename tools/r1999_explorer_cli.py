@@ -284,7 +284,49 @@ def main() -> int:
                 settle_sec=args.settle_sec,
             ),
         )
+        def _find_escape_hotspot(screen_id: str):
+            node = graph.nodes.get(screen_id)
+            if node is None:
+                return None
+            for hs in node.hotspots.values():
+                if hs.risk_level == "forbidden":
+                    continue
+                role = hs.semantic_role.lower()
+                label = hs.label.lower()
+                if role in ("back", "close", "dismiss", "home") or any(
+                    kw in label for kw in ("back", "close", "home", "exit", "return")
+                ):
+                    return hs
+            return None
+
+        def _try_escape(screen_id: str, streak: int) -> None:
+            geom = capturer.refresh_window()
+            ensure_foreground(geom.hwnd)
+            if streak == 3:
+                print("  -> ESCAPE L1 (streak=3): ESC backtrack")
+                _send_input_key("esc")
+                time.sleep(args.settle_sec)
+            elif streak == 6:
+                esc_hs = _find_escape_hotspot(screen_id)
+                if esc_hs is not None:
+                    cx, cy = esc_hs.center_norm()
+                    print(f"  -> ESCAPE L2 (streak=6): click '{esc_hs.label}' ({cx:.3f},{cy:.3f})")
+                    _live_click(cx, cy)
+                else:
+                    print("  -> ESCAPE L2 (streak=6): click top-left Back area (0.045,0.065)")
+                    _live_click(0.045, 0.065)
+                time.sleep(args.settle_sec)
+            elif streak == 8:
+                print("  -> ESCAPE L3 (streak=8): reset pan + double ESC to parent screen")
+                _live_swipe([0.24, 0.50], [0.78, 0.50])
+                time.sleep(0.4)
+                _send_input_key("esc")
+                time.sleep(0.5)
+                _send_input_key("esc")
+                time.sleep(args.settle_sec)
+
         no_new_streak = 0
+        escape_count = 0
         for idx in range(args.max_steps):
             prev_nodes = len(graph.nodes)
             prev_cross_edges = sum(1 for e in graph.edges if e.source_id != e.target_id)
@@ -294,7 +336,7 @@ def main() -> int:
             print(
                 f"[step {rep.step_index}] screen={rep.source_screen_id} "
                 f"action={rep.action} target={rep.target_screen_id or '-'} "
-                f"used_vlm={rep.used_vlm} note={rep.note}"
+                f"used_vlm={rep.used_vlm} streak={no_new_streak} note={rep.note}"
             )
             if args.save:
                 graph.save(gpath)
@@ -308,12 +350,6 @@ def main() -> int:
                 print("  -> BACKTRACK KEY: ESC")
                 _send_input_key("esc")
                 time.sleep(args.settle_sec)
-            elif rep.action in ("idle", "skip_forbidden"):
-                no_new_streak += 1
-                if args.max_no_new > 0 and no_new_streak > args.max_no_new:
-                    print(f"Stopping: no new discoveries for {no_new_streak} consecutive steps (>{args.max_no_new}).")
-                    break
-                continue
 
             cur_nodes = len(graph.nodes)
             cur_cross_edges = sum(1 for e in graph.edges if e.source_id != e.target_id)
@@ -327,10 +363,13 @@ def main() -> int:
                 no_new_streak = 0
             else:
                 no_new_streak += 1
+                if args.execute and no_new_streak in (3, 6, 8):
+                    escape_count += 1
+                    _try_escape(rep.source_screen_id, no_new_streak)
                 if args.max_no_new > 0 and no_new_streak > args.max_no_new:
                     print(
                         f"Stopping: no new discoveries for {no_new_streak} consecutive steps "
-                        f"(>{args.max_no_new})."
+                        f"(>{args.max_no_new}) after {escape_count} escape attempts."
                     )
                     break
         print("Graph summary:", json.dumps(graph.summary(), ensure_ascii=False))
