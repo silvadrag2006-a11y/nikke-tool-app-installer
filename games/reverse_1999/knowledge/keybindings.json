@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "source": "User-annotated Reverse: 1999 PC Settings -> Key Settings (2026-12-20)",
+  "navigation_path": [
+    "main_lobby -> menu_drawer [0.036, 0.715, 0.090, 0.800]",
+    "menu_drawer -> settings [0.214, 0.765, 0.305, 0.870]",
+    "settings -> key_settings [0.015, 0.195, 0.160, 0.300]"
+  ],
+  "key_prompt_enabled": true,
+  "tabs_to_scan": {
+    "horizontal_swipe_zone": [0.210, 0.145, 0.750, 0.245],
+    "vertical_scroll_zone": [0.210, 0.280, 0.760, 0.900],
+    "known_tabs": ["home_page", "the_three_doors", "battle", "wilderness"]
+  },
+  "bindings": {
+    "home_page": {
+      "roar_jukebox": { "key": "F1", "risk_level": "safe", "verified": true },
+      "event_center": { "key": "F2", "risk_level": "safe", "verified": true },
+      "profile_page": { "key": "`", "risk_level": "safe", "verified": true },
+      "mail": { "key": "E", "risk_level": "safe", "verified": true },
+      "tasks": { "key": "Q", "risk_level": "safe", "verified": true },
+      "warehouse": { "key": "B", "risk_level": "caution", "verified": true },
+      "enter_show": { "key": "Enter", "risk_level": "safe", "verified": true, "source": "key_prompt_lobby" },
+      "wilderness": { "key": "W", "risk_level": "caution", "verified": true, "source": "key_prompt_lobby" },
+      "crew": { "key": "C", "risk_level": "safe", "verified": true, "source": "key_prompt_lobby" },
+      "summon": { "key": "S", "risk_level": "forbidden", "verified": true, "source": "key_prompt_lobby" },
+      "hide_ui": { "key": "LCtrl", "risk_level": "caution", "verified": true, "source": "key_prompt_lobby" }
+    },
+    "the_three_doors": {},
+    "battle": {},
+    "wilderness": {}
+  },
+  "never_press_keys": ["S"]
+}

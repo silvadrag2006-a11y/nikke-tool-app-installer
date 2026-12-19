@@ -37,6 +37,13 @@
           "opens": "wilderness_main",
           "risk_level": "caution",
           "notes": "Daily collect is semi-auto; building layout is manual_or_guided."
+        },
+        "menu_drawer": {
+          "box_norm": [0.036, 0.715, 0.090, 0.800],
+          "label": "Menu Drawer",
+          "opens": "profile_drawer",
+          "risk_level": "safe",
+          "notes": "Opens Settings, Notice, Sign-in, Friends, Achievements, Atlas."
         }
       },
       "forbidden_hotspots": {
@@ -97,6 +104,37 @@
           { "id": "wanderings", "label": "Wanderings", "x_norm": 0.915, "priority": "secondary", "mode_type": "manual_or_guided" }
         ]
       }
+    },
+    "profile_drawer": {
+      "description": "Side drawer opened from main_lobby menu_drawer icon.",
+      "focus_hotspots": {
+        "settings": {
+          "box_norm": [0.214, 0.765, 0.305, 0.870],
+          "label": "Settings",
+          "opens": "settings_key_settings",
+          "risk_level": "safe"
+        }
+      },
+      "forbidden_hotspots": {
+        "recommended_packs": {
+          "box_norm": [0.045, 0.310, 0.385, 0.575],
+          "reason": "Paid bundle / shop promo banner"
+        }
+      }
+    },
+    "settings_key_settings": {
+      "description": "Settings -> Key Settings screen used to learn all keyboard shortcuts for hotkey-first automation.",
+      "tab_button_box_norm": [0.015, 0.195, 0.160, 0.300],
+      "top_tabs_swipe_zone": [0.210, 0.145, 0.750, 0.245],
+      "bindings_scroll_zone": [0.210, 0.280, 0.760, 0.900],
+      "known_tabs": ["Home page", "The Three Doors", "Battle", "Wilderness"],
+      "forbidden_hotspots": {
+        "reset_keybindings": {
+          "box_norm": [0.855, 0.815, 0.940, 0.935],
+          "reason": "Never reset user keybindings."
+        }
+      },
+      "notes": "See games/reverse_1999/knowledge/keybindings.json for confirmed hotkey mappings."
     }
   }
 }
