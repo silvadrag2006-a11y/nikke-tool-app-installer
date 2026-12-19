@@ -822,15 +822,53 @@ class DashboardApp:
 
             threading.Thread(target=_worker, daemon=True).start()
 
+        def _run_crew_scanner() -> None:
+            proc = self._explore_proc_holder.get("proc")
+            if proc is not None and proc.poll() is None:
+                messagebox.showwarning("Busy", "Đang có tiến trình chạy. Bấm Stop hoặc F8 trước.")
+                return
+            script = ROOT_DIR / "tools" / "r1999_crew_scanner.py"
+            mode = "gemini" if provider_var.get() == "gemini" else "ocr"
+            cmd = [
+                sys.executable, "-u", str(script),
+                "--game-id", self.game_var.get().strip() or "reverse_1999",
+                "--mode", mode,
+                "--model", model_var.get().strip() or "3.5-flash-lite",
+            ]
+            if self.embedder.is_embedded and self.embedder.embedded_hwnd:
+                cmd.extend(["--hwnd", str(self.embedder.embedded_hwnd)])
+            _append(f"=== SCAN CREW ROSTER (mode={mode}, zero waste) ===")
+
+            def _worker() -> None:
+                try:
+                    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+                    p = subprocess.Popen(
+                        cmd, cwd=str(ROOT_DIR), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                        text=True, encoding="utf-8", errors="replace", env=env,
+                    )
+                    self._explore_proc_holder["proc"] = p
+                    assert p.stdout is not None
+                    for line in p.stdout:
+                        _append(line.rstrip("\r\n"))
+                    rc = p.wait()
+                    _append(f"=== SCAN CREW exited (code={rc}) ===")
+                except Exception as exc:
+                    _append(f"[ERROR] {exc}")
+                finally:
+                    self._explore_proc_holder["proc"] = None
+
+            threading.Thread(target=_worker, daemon=True).start()
+
         b2 = tk.Frame(ctrl, bg=COLORS["card"])
         b2.pack(fill=tk.X, pady=(2, 2))
         ttk.Button(b2, text="⌨ Learn Keys", command=_run_key_learner).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 2))
-        ttk.Button(b2, text="🧭 Coverage", command=lambda: _run_cli(["--coverage"], "COVERAGE")).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=2)
-        ttk.Button(b2, text="📊 Summary", command=lambda: _run_cli(["--summary"], "SUMMARY")).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(2, 0))
+        ttk.Button(b2, text="👥 Scan Crew", command=_run_crew_scanner).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=2)
+        ttk.Button(b2, text="🧭 Coverage", command=lambda: _run_cli(["--coverage"], "COVERAGE")).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(2, 0))
 
         b3 = tk.Frame(ctrl, bg=COLORS["card"])
         b3.pack(fill=tk.X)
-        ttk.Button(b3, text="📅 Plan", command=lambda: _run_cli(["--plan", "--stamina", "120", "--deficit", "dust"], "PLAN")).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 2))
+        ttk.Button(b3, text="📊 Summary", command=lambda: _run_cli(["--summary"], "SUMMARY")).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 2))
+        ttk.Button(b3, text="📅 Plan", command=lambda: _run_cli(["--plan", "--stamina", "120", "--deficit", "dust"], "PLAN")).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=2)
         ttk.Button(b3, text="🧩 Team", command=lambda: _run_cli(["--recommend-team"], "TEAM")).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(2, 0))
 
     def _on_app_close(self) -> None:

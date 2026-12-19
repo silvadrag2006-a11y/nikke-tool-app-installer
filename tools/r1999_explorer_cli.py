@@ -223,8 +223,10 @@ def main() -> int:
         return 0
 
     if args.recommend_team:
+        real_roster = game_dir / "knowledge" / "roster.json"
+        roster_file = real_roster if real_roster.exists() else (game_dir / "knowledge" / "roster_sample.json")
         advisor = TeamAdvisor.from_files(
-            game_dir / "knowledge" / "roster_sample.json",
+            roster_file,
             game_dir / "knowledge" / "meta_teams_seed.json",
         )
         recs = advisor.recommend(content_tag=args.content_tag, enemy_afflatus=args.enemy_afflatus)
