@@ -107,6 +107,14 @@ class SafetyGuard:
                 allowed_for_explore=False,
             )
 
+        # Never auto-confirm generic popups (e.g. "Exit game?" / "Return to title?").
+        if screen_type.strip().lower() in ("popup", "notice_popup") and "confirm" in haystack:
+            return RiskAssessment(
+                level="forbidden",
+                reason="never auto-click 'confirm' on popup/notice_popup",
+                allowed_for_explore=False,
+            )
+
         for kw in self.caution_keywords:
             if kw in haystack:
                 allowed = allow_caution or not self.block_caution_during_explore
