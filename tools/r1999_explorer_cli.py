@@ -17,6 +17,7 @@ if str(ROOT) not in sys.path:
 from core.autonomous import (  # noqa: E402
     GEMINI_MODEL_PRESETS,
     CardBattleAI,
+    CoverageTracker,
     EconomyPlanner,
     ExplorerBot,
     ExplorerConfig,
@@ -31,6 +32,7 @@ from core.autonomous import (  # noqa: E402
     SessionGuardConfig,
     TeamAdvisor,
     UIGraph,
+    find_nearest_frontier,
     generate_configs_from_graph,
 )
 
@@ -69,6 +71,11 @@ def main() -> int:
         help="List built-in Gemini model preset aliases and exit",
     )
     parser.add_argument("--summary", action="store_true", help="Print UI graph summary and exit")
+    parser.add_argument(
+        "--coverage",
+        action="store_true",
+        help="Show Reverse: 1999 exploration coverage against annotated_zones.json & frontier screens",
+    )
     parser.add_argument("--save", action="store_true", help="Persist updated graph back to disk")
     parser.add_argument(
         "--generate-config",
@@ -171,6 +178,16 @@ def main() -> int:
 
     if args.summary:
         print(json.dumps(graph.summary(), ensure_ascii=False, indent=2))
+        return 0
+
+    if args.coverage:
+        from core.autonomous.explorer_bot import load_whitelist_boxes
+
+        tracker = CoverageTracker.from_annotated_zones(game_dir / "knowledge" / "annotated_zones.json")
+        guard = SafetyGuard.from_file(game_dir / "safety_policy.json")
+        wl = load_whitelist_boxes(game_dir / "knowledge" / "annotated_zones.json")
+        rep = tracker.evaluate(graph, safety_guard=guard, allow_caution=True, root_whitelist=wl)
+        print(json.dumps(tracker.to_dict(rep), ensure_ascii=False, indent=2))
         return 0
 
     if args.generate_config:
@@ -544,12 +561,38 @@ def main() -> int:
                             break
                     prev_snap = cur_snap
 
-                if rep.action in ("idle", "skip_forbidden") and args.execute and args.backtrack_esc:
-                    geom = _get_geom()
-                    ensure_foreground(geom.hwnd)
-                    print("  -> BACKTRACK KEY: ESC")
-                    _send_input_key("esc")
-                    time.sleep(args.settle_sec)
+                if rep.action in ("idle", "skip_forbidden") and args.execute:
+                    nxt_screen, bfs_path = find_nearest_frontier(
+                        graph,
+                        rep.source_screen_id,
+                        guard,
+                        allow_caution=args.allow_caution,
+                        root_whitelist=root_whitelist,
+                    )
+                    if nxt_screen and bfs_path:
+                        first_edge = bfs_path[0]
+                        src_n = graph.nodes.get(rep.source_screen_id)
+                        edge_hs = src_n.hotspots.get(first_edge.hotspot_id) if src_n else None
+                        if edge_hs is not None and edge_hs.risk_level != "forbidden":
+                            cx, cy = edge_hs.center_norm()
+                            print(
+                                f"  -> FRONTIER BFS: heading toward '{nxt_screen}' via "
+                                f"'{edge_hs.label}' ({cx:.3f},{cy:.3f})"
+                            )
+                            _live_click(cx, cy)
+                            time.sleep(args.settle_sec)
+                        elif args.backtrack_esc:
+                            geom = _get_geom()
+                            ensure_foreground(geom.hwnd)
+                            print("  -> BACKTRACK KEY: ESC")
+                            _send_input_key("esc")
+                            time.sleep(args.settle_sec)
+                    elif args.backtrack_esc:
+                        geom = _get_geom()
+                        ensure_foreground(geom.hwnd)
+                        print("  -> BACKTRACK KEY: ESC")
+                        _send_input_key("esc")
+                        time.sleep(args.settle_sec)
 
                 cur_nodes = len(graph.nodes)
                 cur_cross_edges = sum(1 for e in graph.edges if e.source_id != e.target_id)
@@ -577,6 +620,9 @@ def main() -> int:
             if args.save:
                 graph.save(gpath)
         print(f"Session log: {session_log}")
+        tracker = CoverageTracker.from_annotated_zones(game_dir / "knowledge" / "annotated_zones.json")
+        cov_rep = tracker.evaluate(graph, safety_guard=guard, allow_caution=args.allow_caution, root_whitelist=root_whitelist)
+        print("Coverage:", json.dumps(tracker.to_dict(cov_rep), ensure_ascii=False))
         print("Graph summary:", json.dumps(graph.summary(), ensure_ascii=False))
         if args.save:
             print(f"Saved graph to {gpath}")

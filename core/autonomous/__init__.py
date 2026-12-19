@@ -21,6 +21,7 @@ from .team_advisor import CharacterEntry, TeamAdvisor, TeamComp, TeamRecommendat
 from .card_battle_ai import CardBattleAI, IncantationCard, PlannedCardAction
 from .session_guard import SafeHotkeyRegistry, SessionGuard, SessionGuardConfig
 from .action_policy_nn import ActionPolicyNN, extract_hotspot_features
+from .frontier_tracker import CoverageReport, CoverageTracker, find_nearest_frontier
 
 __all__ = [
     "GraphEdge",
@@ -67,4 +68,7 @@ __all__ = [
     "SessionGuardConfig",
     "ActionPolicyNN",
     "extract_hotspot_features",
+    "CoverageReport",
+    "CoverageTracker",
+    "find_nearest_frontier",
 ]

@@ -823,6 +823,7 @@ class DashboardApp:
         b2 = tk.Frame(ctrl, bg=COLORS["card"])
         b2.pack(fill=tk.X)
         ttk.Button(b2, text="⌨ Learn Keys", command=_run_key_learner).pack(side=tk.LEFT, padx=(0, 2))
+        ttk.Button(b2, text="🧭 Coverage", command=lambda: _run_cli(["--coverage"], "COVERAGE")).pack(side=tk.LEFT, padx=2)
         ttk.Button(b2, text="📊 Summary", command=lambda: _run_cli(["--summary"], "SUMMARY")).pack(side=tk.LEFT, padx=2)
         ttk.Button(b2, text="📅 Plan", command=lambda: _run_cli(["--plan", "--stamina", "120", "--deficit", "dust"], "PLAN")).pack(side=tk.LEFT, padx=2)
         ttk.Button(b2, text="🧩 Team", command=lambda: _run_cli(["--recommend-team"], "TEAM")).pack(side=tk.LEFT, padx=2)
