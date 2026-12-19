@@ -24,8 +24,11 @@ from core.autonomous import (  # noqa: E402
     HybridAnalyzer,
     IncantationCard,
     OllamaVisionProvider,
+    SafeHotkeyRegistry,
     SafetyGuard,
     ScreenProber,
+    SessionGuard,
+    SessionGuardConfig,
     TeamAdvisor,
     UIGraph,
     generate_configs_from_graph,
@@ -149,6 +152,8 @@ def main() -> int:
         default=0,
         help="Optional explicit window HWND (used when game is embedded inside Dashboard)",
     )
+    parser.add_argument("--max-runtime-sec", type=float, default=600.0, help="Hard runtime cap per session (0=off)")
+    parser.add_argument("--max-vlm-calls", type=int, default=40, help="Hard VLM API call cap per session (0=off)")
     args = parser.parse_args()
 
     game_dir = ROOT / "games" / args.game_id
@@ -376,27 +381,89 @@ def main() -> int:
 
         no_new_streak = 0
         escape_count = 0
-        print("TIP: Press F8 at any time to STOP immediately (without closing the game).")
+        from datetime import datetime
+
+        from core.autonomous.screen_prober import compute_frame_diff
+
+        session_log = ROOT / "logs" / "explore_sessions" / f"{datetime.now().strftime('%Y%m%d_%H%M%S')}.jsonl"
+        sguard = SessionGuard(
+            config=SessionGuardConfig(
+                max_runtime_sec=args.max_runtime_sec,
+                max_vlm_calls=args.max_vlm_calls,
+            ),
+            log_path=session_log,
+        )
+        hotkeys = SafeHotkeyRegistry.from_file(game_dir / "knowledge" / "keybindings.json")
+        print(
+            f"TIP: Press F8 anytime to STOP. Guard: max_runtime={args.max_runtime_sec:.0f}s, "
+            f"max_vlm={args.max_vlm_calls}, hotkeys_blocked={sorted(hotkeys.never_press)}"
+        )
+        prev_snap = None
         try:
             for idx in range(args.max_steps):
                 if _f8_pressed():
                     print("EMERGENCY STOP: F8 pressed! Exiting explorer safely.")
                     break
+                limit_hit = sguard.check_limits()
+                if limit_hit:
+                    print(f"STOP (SessionGuard): {limit_hit}")
+                    sguard.log_event({"step": idx, "event": "limit_stop", "reason": limit_hit})
+                    break
+
+                if args.execute:
+                    geom_chk = _get_geom()
+                    healthy, h_reason = sguard.is_window_healthy(geom_chk.hwnd)
+                    if not healthy:
+                        print(f"STOP (WindowGuard): {h_reason}")
+                        sguard.log_event({"step": idx, "event": "window_unhealthy", "reason": h_reason})
+                        break
+
                 prev_nodes = len(graph.nodes)
                 prev_cross_edges = sum(1 for e in graph.edges if e.source_id != e.target_id)
                 prev_scrolls = sum(len(n.scrollable_directions) for n in graph.nodes.values())
 
                 rep = bot.step(step_index=idx)
+                sguard.record_vlm_call(rep.used_vlm)
+                loop_hit = sguard.record_action(rep.source_screen_id, rep.hotspot_id)
+                if loop_hit:
+                    print(
+                        f"  -> PING-PONG GUARD: blacklisted ({rep.source_screen_id}, {rep.hotspot_id}) for this session"
+                    )
+                sguard.log_event(
+                    {
+                        "step": rep.step_index,
+                        "screen": rep.source_screen_id,
+                        "action": rep.action,
+                        "hotspot_id": rep.hotspot_id,
+                        "target": rep.target_screen_id,
+                        "used_vlm": rep.used_vlm,
+                        "vlm_total": sguard.vlm_calls,
+                        "note": rep.note,
+                    }
+                )
                 print(
                     f"[step {rep.step_index}] screen={rep.source_screen_id} "
                     f"action={rep.action} target={rep.target_screen_id or '-'} "
-                    f"used_vlm={rep.used_vlm} streak={no_new_streak} note={rep.note}"
+                    f"used_vlm={rep.used_vlm} (vlm={sguard.vlm_calls}/{args.max_vlm_calls}) "
+                    f"streak={no_new_streak} note={rep.note}"
                 )
                 if args.save:
                     graph.save(gpath)
 
                 if rep.action == "dry_run_click":
                     break
+
+                if args.execute:
+                    cur_snap = _grab_live_frame()
+                    if prev_snap is not None:
+                        diff_r = compute_frame_diff(prev_snap, cur_snap)
+                        if sguard.record_frame_diff(diff_r):
+                            print(
+                                f"STOP (FreezeGuard): static frame detected ({sguard.static_streak}x, diff={diff_r:.5f})"
+                            )
+                            sguard.log_event({"step": idx, "event": "freeze_stop", "diff": diff_r})
+                            break
+                    prev_snap = cur_snap
 
                 if rep.action in ("idle", "skip_forbidden") and args.execute and args.backtrack_esc:
                     geom = _get_geom()
@@ -430,6 +497,7 @@ def main() -> int:
             print(f"EMERGENCY STOP: {exc}. Saving graph and exiting safely.")
             if args.save:
                 graph.save(gpath)
+        print(f"Session log: {session_log}")
         print("Graph summary:", json.dumps(graph.summary(), ensure_ascii=False))
         if args.save:
             print(f"Saved graph to {gpath}")

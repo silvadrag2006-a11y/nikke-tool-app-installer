@@ -19,6 +19,7 @@ from .vlm_providers import (
 from .economy_planner import ActivitySpec, DailyPlan, EconomyPlanner, PlanStep
 from .team_advisor import CharacterEntry, TeamAdvisor, TeamComp, TeamRecommendation
 from .card_battle_ai import CardBattleAI, IncantationCard, PlannedCardAction
+from .session_guard import SafeHotkeyRegistry, SessionGuard, SessionGuardConfig
 
 __all__ = [
     "GraphEdge",
@@ -60,4 +61,7 @@ __all__ = [
     "CardBattleAI",
     "IncantationCard",
     "PlannedCardAction",
+    "SafeHotkeyRegistry",
+    "SessionGuard",
+    "SessionGuardConfig",
 ]
