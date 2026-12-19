@@ -2558,6 +2558,510 @@
       }
     },
     {
+      "rule_id": "auto_insight_stage_select_hs_00_05_92",
+      "name": "[core_ui] Click 'Story' on insight_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "insight_stage_select",
+        "ocr_contains": {
+          "roi": "hs_00_05_92",
+          "keywords": [
+            "Story"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "insight_stage_select",
+          "roi": "hs_00_05_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_insight_stage_select_hs_01_14_92",
+      "name": "[core_ui] Click 'Reflections' on insight_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "insight_stage_select",
+        "ocr_contains": {
+          "roi": "hs_01_14_92",
+          "keywords": [
+            "Reflections"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "insight_stage_select",
+          "roi": "hs_01_14_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_insight_stage_select_hs_02_25_92",
+      "name": "[core_ui] Click 'Anecdote' on insight_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "insight_stage_select",
+        "ocr_contains": {
+          "roi": "hs_02_25_92",
+          "keywords": [
+            "Anecdote"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "insight_stage_select",
+          "roi": "hs_02_25_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_insight_stage_select_hs_03_36_92",
+      "name": "[core_ui] Click 'Resource' on insight_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "insight_stage_select",
+        "ocr_contains": {
+          "roi": "hs_03_36_92",
+          "keywords": [
+            "Resource"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "insight_stage_select",
+          "roi": "hs_03_36_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_insight_stage_select_hs_05_55_92",
+      "name": "[core_ui] Click 'Artificial Somnambulism' on insight_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "insight_stage_select",
+        "ocr_contains": {
+          "roi": "hs_05_55_92",
+          "keywords": [
+            "Artificial Somnambulism"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "insight_stage_select",
+          "roi": "hs_05_55_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_insight_stage_select_hs_05_55_95",
+      "name": "[core_ui] Click 'Somnambulism' on insight_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "insight_stage_select",
+        "ocr_contains": {
+          "roi": "hs_05_55_95",
+          "keywords": [
+            "Somnambulism"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "insight_stage_select",
+          "roi": "hs_05_55_95"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_insight_stage_select_hs_06_66_92",
+      "name": "[core_ui] Click 'The Window to Other Worlds' on insight_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "insight_stage_select",
+        "ocr_contains": {
+          "roi": "hs_06_66_92",
+          "keywords": [
+            "The Window to Other Worlds"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "insight_stage_select",
+          "roi": "hs_06_66_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_insight_stage_select_hs_06_66_95",
+      "name": "[core_ui] Click 'The Window to Other Worlds' on insight_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "insight_stage_select",
+        "ocr_contains": {
+          "roi": "hs_06_66_95",
+          "keywords": [
+            "The Window to Other Worlds"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "insight_stage_select",
+          "roi": "hs_06_66_95"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_insight_stage_select_hs_07_77_92",
+      "name": "[core_ui] Click 'Reveries in the Rain' on insight_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "insight_stage_select",
+        "ocr_contains": {
+          "roi": "hs_07_77_92",
+          "keywords": [
+            "Reveries in the Rain"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "insight_stage_select",
+          "roi": "hs_07_77_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_insight_stage_select_hs_08_87_92",
+      "name": "[core_ui] Click 'Wanderings' on insight_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "insight_stage_select",
+        "ocr_contains": {
+          "roi": "hs_08_87_92",
+          "keywords": [
+            "Wanderings"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "insight_stage_select",
+          "roi": "hs_08_87_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "pre_storm_protocol",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_insight_stage_select_hs_12_36_92",
+      "name": "[core_ui] Click 'Resource' on insight_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "insight_stage_select",
+        "ocr_contains": {
+          "roi": "hs_12_36_92",
+          "keywords": [
+            "Resource"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "insight_stage_select",
+          "roi": "hs_12_36_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_insight_stage_select_hs_13_35_92",
+      "name": "[core_ui] Click 'Resource' on insight_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "insight_stage_select",
+        "ocr_contains": {
+          "roi": "hs_13_35_92",
+          "keywords": [
+            "Resource"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "insight_stage_select",
+          "roi": "hs_13_35_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.54,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_insight_stage_select_hs_15_05_92",
+      "name": "[core_ui] Click 'Story' on insight_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "insight_stage_select",
+        "ocr_contains": {
+          "roi": "hs_15_05_92",
+          "keywords": [
+            "Story"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "insight_stage_select",
+          "roi": "hs_15_05_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_insight_stage_select_hs_36_25_33",
+      "name": "[core_ui] Click '• WITHOUT A SINGLE WORD SPOKEN./' on insight_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "insight_stage_select",
+        "ocr_contains": {
+          "roi": "hs_36_25_33",
+          "keywords": [
+            "• WITHOUT A SINGLE WORD SPOKEN./"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "insight_stage_select",
+          "roi": "hs_36_25_33"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
       "rule_id": "auto_main_lobby_hs_00_04_28",
       "name": "[core_ui] Click 'Mail' on main_lobby",
       "enabled": true,
@@ -2757,6 +3261,1554 @@
           "type": "click_roi",
           "screen": "main_lobby",
           "roi": "hs_19_86_63"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_pre_storm_protocol_hs_01_05_92",
+      "name": "[core_ui] Click 'Story' on pre_storm_protocol",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "pre_storm_protocol",
+        "ocr_contains": {
+          "roi": "hs_01_05_92",
+          "keywords": [
+            "Story"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "pre_storm_protocol",
+          "roi": "hs_01_05_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "roots_of_the_tale_stage_select",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_pre_storm_protocol_hs_02_14_92",
+      "name": "[core_ui] Click 'Reflections' on pre_storm_protocol",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "pre_storm_protocol",
+        "ocr_contains": {
+          "roi": "hs_02_14_92",
+          "keywords": [
+            "Reflections"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "pre_storm_protocol",
+          "roi": "hs_02_14_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_pre_storm_protocol_hs_03_25_92",
+      "name": "[core_ui] Click 'Anecdote' on pre_storm_protocol",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "pre_storm_protocol",
+        "ocr_contains": {
+          "roi": "hs_03_25_92",
+          "keywords": [
+            "Anecdote"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "pre_storm_protocol",
+          "roi": "hs_03_25_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_pre_storm_protocol_hs_04_35_92",
+      "name": "[core_ui] Click 'Resource' on pre_storm_protocol",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "pre_storm_protocol",
+        "ocr_contains": {
+          "roi": "hs_04_35_92",
+          "keywords": [
+            "Resource"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "pre_storm_protocol",
+          "roi": "hs_04_35_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_pre_storm_protocol_hs_06_55_95",
+      "name": "[core_ui] Click 'Somnambulism' on pre_storm_protocol",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "pre_storm_protocol",
+        "ocr_contains": {
+          "roi": "hs_06_55_95",
+          "keywords": [
+            "Somnambulism"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "pre_storm_protocol",
+          "roi": "hs_06_55_95"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_pre_storm_protocol_hs_07_66_92",
+      "name": "[core_ui] Click 'The Window to Other Worlds' on pre_storm_protocol",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "pre_storm_protocol",
+        "ocr_contains": {
+          "roi": "hs_07_66_92",
+          "keywords": [
+            "The Window to Other Worlds"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "pre_storm_protocol",
+          "roi": "hs_07_66_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_pre_storm_protocol_hs_08_78_96",
+      "name": "[core_ui] Click 'Reveries in the Rain' on pre_storm_protocol",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "pre_storm_protocol",
+        "ocr_contains": {
+          "roi": "hs_08_78_96",
+          "keywords": [
+            "Reveries in the Rain"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "pre_storm_protocol",
+          "roi": "hs_08_78_96"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_pre_storm_protocol_hs_09_87_92",
+      "name": "[core_ui] Click 'Wanderings' on pre_storm_protocol",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "pre_storm_protocol",
+        "ocr_contains": {
+          "roi": "hs_09_87_92",
+          "keywords": [
+            "Wanderings"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "pre_storm_protocol",
+          "roi": "hs_09_87_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_pre_storm_protocol_hs_16_05_92",
+      "name": "[core_ui] Click 'Story' on pre_storm_protocol",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "pre_storm_protocol",
+        "ocr_contains": {
+          "roi": "hs_16_05_92",
+          "keywords": [
+            "Story"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "pre_storm_protocol",
+          "roi": "hs_16_05_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_pre_storm_protocol_hs_17_35_92",
+      "name": "[core_ui] Click 'Resource' on pre_storm_protocol",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "pre_storm_protocol",
+        "ocr_contains": {
+          "roi": "hs_17_35_92",
+          "keywords": [
+            "Resource"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "pre_storm_protocol",
+          "roi": "hs_17_35_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_resource_stage_select_hs_00_05_92",
+      "name": "[core_ui] Click 'Story' on resource_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "resource_stage_select",
+        "ocr_contains": {
+          "roi": "hs_00_05_92",
+          "keywords": [
+            "Story"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "resource_stage_select",
+          "roi": "hs_00_05_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_resource_stage_select_hs_01_14_92",
+      "name": "[core_ui] Click 'Reflections' on resource_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "resource_stage_select",
+        "ocr_contains": {
+          "roi": "hs_01_14_92",
+          "keywords": [
+            "Reflections"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "resource_stage_select",
+          "roi": "hs_01_14_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_resource_stage_select_hs_02_25_92",
+      "name": "[core_ui] Click 'Anecdote' on resource_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "resource_stage_select",
+        "ocr_contains": {
+          "roi": "hs_02_25_92",
+          "keywords": [
+            "Anecdote"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "resource_stage_select",
+          "roi": "hs_02_25_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_resource_stage_select_hs_03_36_92",
+      "name": "[core_ui] Click 'Resource' on resource_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "resource_stage_select",
+        "ocr_contains": {
+          "roi": "hs_03_36_92",
+          "keywords": [
+            "Resource"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "resource_stage_select",
+          "roi": "hs_03_36_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_resource_stage_select_hs_05_57_92",
+      "name": "[core_ui] Click 'Artificial Somnambulism' on resource_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "resource_stage_select",
+        "ocr_contains": {
+          "roi": "hs_05_57_92",
+          "keywords": [
+            "Artificial Somnambulism"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "resource_stage_select",
+          "roi": "hs_05_57_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_resource_stage_select_hs_06_66_92",
+      "name": "[core_ui] Click 'The Window to Other Worlds' on resource_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "resource_stage_select",
+        "ocr_contains": {
+          "roi": "hs_06_66_92",
+          "keywords": [
+            "The Window to Other Worlds"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "resource_stage_select",
+          "roi": "hs_06_66_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_resource_stage_select_hs_07_77_92",
+      "name": "[core_ui] Click 'Reveries in the Rain' on resource_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "resource_stage_select",
+        "ocr_contains": {
+          "roi": "hs_07_77_92",
+          "keywords": [
+            "Reveries in the Rain"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "resource_stage_select",
+          "roi": "hs_07_77_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_resource_stage_select_hs_08_87_92",
+      "name": "[core_ui] Click 'Wanderings' on resource_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "resource_stage_select",
+        "ocr_contains": {
+          "roi": "hs_08_87_92",
+          "keywords": [
+            "Wanderings"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "resource_stage_select",
+          "roi": "hs_08_87_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_resource_stage_select_hs_09_28_37",
+      "name": "[core_ui] Click 'Shape' on resource_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "resource_stage_select",
+        "ocr_contains": {
+          "roi": "hs_09_28_37",
+          "keywords": [
+            "Shape"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "resource_stage_select",
+          "roi": "hs_09_28_37"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_resource_stage_select_hs_10_70_36",
+      "name": "[core_ui] Click 'Wilds' on resource_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "resource_stage_select",
+        "ocr_contains": {
+          "roi": "hs_10_70_36",
+          "keywords": [
+            "Wilds"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "resource_stage_select",
+          "roi": "hs_10_70_36"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_resource_stage_select_hs_13_35_92",
+      "name": "[core_ui] Click 'Resource' on resource_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "resource_stage_select",
+        "ocr_contains": {
+          "roi": "hs_13_35_92",
+          "keywords": [
+            "Resource"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "resource_stage_select",
+          "roi": "hs_13_35_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_resource_stage_select_hs_15_36_92",
+      "name": "[core_ui] Click 'Resource' on resource_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "resource_stage_select",
+        "ocr_contains": {
+          "roi": "hs_15_36_92",
+          "keywords": [
+            "Resource"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "resource_stage_select",
+          "roi": "hs_15_36_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.54,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_resource_stage_select_hs_19_05_92",
+      "name": "[core_ui] Click 'Story' on resource_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "resource_stage_select",
+        "ocr_contains": {
+          "roi": "hs_19_05_92",
+          "keywords": [
+            "Story"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "resource_stage_select",
+          "roi": "hs_19_05_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.54,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_roots_of_the_tale_stage_select_hs_00_05_92",
+      "name": "[core_ui] Click 'Story' on roots_of_the_tale_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "roots_of_the_tale_stage_select",
+        "ocr_contains": {
+          "roi": "hs_00_05_92",
+          "keywords": [
+            "Story"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "roots_of_the_tale_stage_select",
+          "roi": "hs_00_05_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_roots_of_the_tale_stage_select_hs_01_14_92",
+      "name": "[core_ui] Click 'Reflections' on roots_of_the_tale_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "roots_of_the_tale_stage_select",
+        "ocr_contains": {
+          "roi": "hs_01_14_92",
+          "keywords": [
+            "Reflections"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "roots_of_the_tale_stage_select",
+          "roi": "hs_01_14_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_roots_of_the_tale_stage_select_hs_02_25_92",
+      "name": "[core_ui] Click 'Anecdote' on roots_of_the_tale_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "roots_of_the_tale_stage_select",
+        "ocr_contains": {
+          "roi": "hs_02_25_92",
+          "keywords": [
+            "Anecdote"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "roots_of_the_tale_stage_select",
+          "roi": "hs_02_25_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_roots_of_the_tale_stage_select_hs_03_36_92",
+      "name": "[core_ui] Click 'Resource' on roots_of_the_tale_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "roots_of_the_tale_stage_select",
+        "ocr_contains": {
+          "roi": "hs_03_36_92",
+          "keywords": [
+            "Resource"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "roots_of_the_tale_stage_select",
+          "roi": "hs_03_36_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_roots_of_the_tale_stage_select_hs_05_55_95",
+      "name": "[core_ui] Click 'Artificial Somnambulism' on roots_of_the_tale_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "roots_of_the_tale_stage_select",
+        "ocr_contains": {
+          "roi": "hs_05_55_95",
+          "keywords": [
+            "Artificial Somnambulism"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "roots_of_the_tale_stage_select",
+          "roi": "hs_05_55_95"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_roots_of_the_tale_stage_select_hs_06_66_95",
+      "name": "[core_ui] Click 'The Window to Other Worlds' on roots_of_the_tale_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "roots_of_the_tale_stage_select",
+        "ocr_contains": {
+          "roi": "hs_06_66_95",
+          "keywords": [
+            "The Window to Other Worlds"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "roots_of_the_tale_stage_select",
+          "roi": "hs_06_66_95"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_roots_of_the_tale_stage_select_hs_07_77_92",
+      "name": "[core_ui] Click 'Reveries in the Rain' on roots_of_the_tale_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "roots_of_the_tale_stage_select",
+        "ocr_contains": {
+          "roi": "hs_07_77_92",
+          "keywords": [
+            "Reveries in the Rain"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "roots_of_the_tale_stage_select",
+          "roi": "hs_07_77_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_roots_of_the_tale_stage_select_hs_08_87_92",
+      "name": "[core_ui] Click 'Wanderings' on roots_of_the_tale_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "roots_of_the_tale_stage_select",
+        "ocr_contains": {
+          "roi": "hs_08_87_92",
+          "keywords": [
+            "Wanderings"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "roots_of_the_tale_stage_select",
+          "roi": "hs_08_87_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "pre_storm_protocol",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_roots_of_the_tale_stage_select_hs_16_35_92",
+      "name": "[core_ui] Click 'Resource' on roots_of_the_tale_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "roots_of_the_tale_stage_select",
+        "ocr_contains": {
+          "roi": "hs_16_35_92",
+          "keywords": [
+            "Resource"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "roots_of_the_tale_stage_select",
+          "roi": "hs_16_35_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_roots_of_the_tale_stage_select_hs_24_05_92",
+      "name": "[core_ui] Click 'Story' on roots_of_the_tale_stage_select",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "roots_of_the_tale_stage_select",
+        "ocr_contains": {
+          "roi": "hs_24_05_92",
+          "keywords": [
+            "Story"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "roots_of_the_tale_stage_select",
+          "roi": "hs_24_05_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_insight_hs_00_05_92",
+      "name": "[core_ui] Click 'Story' on stage_select_insight",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_insight",
+        "ocr_contains": {
+          "roi": "hs_00_05_92",
+          "keywords": [
+            "Story"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_insight",
+          "roi": "hs_00_05_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_insight_hs_01_14_92",
+      "name": "[core_ui] Click 'Reflections' on stage_select_insight",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_insight",
+        "ocr_contains": {
+          "roi": "hs_01_14_92",
+          "keywords": [
+            "Reflections"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_insight",
+          "roi": "hs_01_14_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_insight_hs_02_25_92",
+      "name": "[core_ui] Click 'Anecdote' on stage_select_insight",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_insight",
+        "ocr_contains": {
+          "roi": "hs_02_25_92",
+          "keywords": [
+            "Anecdote"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_insight",
+          "roi": "hs_02_25_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_insight_hs_03_36_92",
+      "name": "[core_ui] Click 'Resource' on stage_select_insight",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_insight",
+        "ocr_contains": {
+          "roi": "hs_03_36_92",
+          "keywords": [
+            "Resource"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_insight",
+          "roi": "hs_03_36_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_insight_hs_05_57_92",
+      "name": "[core_ui] Click 'Artificial Somnambulism' on stage_select_insight",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_insight",
+        "ocr_contains": {
+          "roi": "hs_05_57_92",
+          "keywords": [
+            "Artificial Somnambulism"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_insight",
+          "roi": "hs_05_57_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_insight_hs_06_66_92",
+      "name": "[core_ui] Click 'The Window to Other Worlds' on stage_select_insight",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_insight",
+        "ocr_contains": {
+          "roi": "hs_06_66_92",
+          "keywords": [
+            "The Window to Other Worlds"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_insight",
+          "roi": "hs_06_66_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_insight_hs_07_77_92",
+      "name": "[core_ui] Click 'Reveries in the Rain' on stage_select_insight",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_insight",
+        "ocr_contains": {
+          "roi": "hs_07_77_92",
+          "keywords": [
+            "Reveries in the Rain"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_insight",
+          "roi": "hs_07_77_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_insight_hs_08_87_92",
+      "name": "[core_ui] Click 'Wanderings' on stage_select_insight",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_insight",
+        "ocr_contains": {
+          "roi": "hs_08_87_92",
+          "keywords": [
+            "Wanderings"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_insight",
+          "roi": "hs_08_87_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "pre_storm_protocol",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_insight_hs_15_35_92",
+      "name": "[core_ui] Click 'Resource' on stage_select_insight",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_insight",
+        "ocr_contains": {
+          "roi": "hs_15_35_92",
+          "keywords": [
+            "Resource"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_insight",
+          "roi": "hs_15_35_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_insight_hs_17_05_92",
+      "name": "[core_ui] Click 'Story' on stage_select_insight",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_insight",
+        "ocr_contains": {
+          "roi": "hs_17_05_92",
+          "keywords": [
+            "Story"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_insight",
+          "roi": "hs_17_05_92"
         },
         {
           "type": "wait_ms",
