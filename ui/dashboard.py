@@ -32,6 +32,7 @@ from core.input.controller import is_running_as_admin
 from core.paths import ensure_user_data_seeded, is_frozen
 from core.updater import check_for_update, download_and_launch_installer
 from core.version import APP_NAME, APP_VERSION
+from ui.window_embedder import WindowEmbedder
 
 DATA_ROOT = ensure_user_data_seeded()
 
@@ -164,8 +165,8 @@ class DashboardApp:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.root.title(f"{APP_NAME} v{APP_VERSION}")
-        self.root.geometry("1240x760")
-        self.root.minsize(960, 640)
+        self.root.geometry("1460x800")
+        self.root.minsize(980, 640)
         self.root.configure(bg=COLORS["bg"])
 
         self.cfg = ConfigManager(DATA_ROOT)
@@ -184,12 +185,14 @@ class DashboardApp:
         self.log_filter_var = tk.StringVar(value="ALL")
         self.log_buffer: list[tuple[str, str, str]] = []
         self.mini_photo: ImageTk.PhotoImage | None = None
+        self.embedder = WindowEmbedder()
 
         self._apply_styles()
         self._build_layout()
         self._refresh_games()
         self._refresh_incidents()
         self._check_target_badge()
+        self.root.protocol("WM_DELETE_WINDOW", self._on_app_close)
         self.root.after(180, self._poll_telemetry)
 
     def _apply_styles(self) -> None:
@@ -249,37 +252,64 @@ class DashboardApp:
         style.configure("Vertical.TScrollbar", background=COLORS["panel"], troughcolor=COLORS["card"], arrowcolor=COLORS["muted"])
 
     def _build_layout(self) -> None:
-        # 1. Top Bar (compact, responsive 2-row header that fits >= 680px cleanly)
-        top = tk.Frame(self.root, bg=COLORS["card"], padx=10, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
-        top.pack(fill=tk.X, padx=6, pady=(6, 4))
+        # Unified professional workspace: Left expandable Game Viewport + Right compact Sidebar.
+        shell = tk.Frame(self.root, bg=COLORS["bg"])
+        shell.pack(fill=tk.BOTH, expand=True)
+
+        # LEFT: Embedded Game Viewport (auto-scales embedded window to 16:9 on resize)
+        self.viewport_host = tk.Frame(shell, bg="#03050A", highlightbackground=COLORS["border"], highlightthickness=1)
+        self.viewport_host.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(6, 3), pady=6)
+        self.viewport_placeholder = tk.Label(
+            self.viewport_host,
+            text="GAME VIEWPORT\n\nBấm '📌 Embed Game' ở bên phải\nđể nhúng trực tiếp cửa sổ game vào đây\n(tự scale chuẩn 16:9 khi kéo/phóng to cửa sổ)",
+            bg="#03050A",
+            fg=COLORS["muted"],
+            font=("Segoe UI", 11),
+            justify=tk.CENTER,
+        )
+        self.viewport_placeholder.place(relx=0.5, rely=0.5, anchor=tk.CENTER)
+        self.viewport_host.bind("<Configure>", self._on_viewport_resize)
+
+        # RIGHT: Compact Fixed-Width Control Sidebar (nothing clips, always readable)
+        sidebar = tk.Frame(shell, bg=COLORS["bg"], width=470)
+        sidebar.pack(side=tk.RIGHT, fill=tk.Y, padx=(3, 6), pady=6)
+        sidebar.pack_propagate(False)
+
+        # 1. Top Bar (compact 2-row header)
+        top = tk.Frame(sidebar, bg=COLORS["card"], padx=10, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
+        top.pack(fill=tk.X, pady=(0, 4))
 
         top_row1 = tk.Frame(top, bg=COLORS["card"])
         top_row1.pack(fill=tk.X, pady=(0, 4))
-        tk.Label(top_row1, text="GAME AUTO STUDIO", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 10, "bold")).pack(side=tk.LEFT, padx=(0, 8))
+        tk.Label(top_row1, text="GAME AUTO STUDIO", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 10, "bold")).pack(side=tk.LEFT, padx=(0, 6))
         self.game_var = tk.StringVar(value="template_pc_game")
-        self.game_combo = ttk.Combobox(top_row1, textvariable=self.game_var, state="readonly", width=18)
-        self.game_combo.pack(side=tk.LEFT, padx=(0, 6))
+        self.game_combo = ttk.Combobox(top_row1, textvariable=self.game_var, state="readonly", width=15)
+        self.game_combo.pack(side=tk.LEFT, padx=(0, 4))
         self.game_combo.bind("<<ComboboxSelected>>", lambda _e: self._load_selected_game_rules())
 
         self.badge_bot = self._make_badge(top_row1, "IDLE", COLORS["panel"], COLORS["fg"])
-        self.badge_bot.pack(side=tk.RIGHT, padx=2)
+        self.badge_bot.pack(side=tk.RIGHT, padx=1)
         self.badge_win = self._make_badge(top_row1, "TARGET", COLORS["amber"], "#451A03")
-        self.badge_win.pack(side=tk.RIGHT, padx=2)
-        self.badge_gem = self._make_badge(top_row1, "GEM GUARD", COLORS["green"], "#052E16")
-        self.badge_gem.pack(side=tk.RIGHT, padx=2)
+        self.badge_win.pack(side=tk.RIGHT, padx=1)
+        self.badge_gem = self._make_badge(top_row1, "GEM", COLORS["green"], "#052E16")
+        self.badge_gem.pack(side=tk.RIGHT, padx=1)
 
         top_row2 = tk.Frame(top, bg=COLORS["card"])
-        top_row2.pack(fill=tk.X)
+        top_row2.pack(fill=tk.X, pady=(0, 3))
         self._make_btn(top_row2, "▶ Start", COLORS["green"], "#052E16", self._start_worker).pack(side=tk.LEFT, padx=(0, 3))
-        self._make_btn(top_row2, "⏸ Pause", COLORS["amber"], "#451A03", self._toggle_pause).pack(side=tk.LEFT, padx=3)
-        self._make_btn(top_row2, "⏹ Stop", COLORS["panel"], COLORS["fg"], lambda: self.cmd_queue.put("STOP_AFTER_STEP")).pack(side=tk.LEFT, padx=3)
-        self._make_btn(top_row2, "🖥 Snap 1v1", COLORS["accent"], "#082F49", self._snap_1v1_layout).pack(side=tk.LEFT, padx=(6, 3))
-        self._make_btn(top_row2, "↩ Reset", COLORS["panel"], COLORS["fg"], self._restore_windows_layout).pack(side=tk.LEFT, padx=3)
+        self._make_btn(top_row2, "⏸ Pause", COLORS["amber"], "#451A03", self._toggle_pause).pack(side=tk.LEFT, padx=2)
+        self._make_btn(top_row2, "⏹ Stop", COLORS["panel"], COLORS["fg"], lambda: self.cmd_queue.put("STOP_AFTER_STEP")).pack(side=tk.LEFT, padx=2)
         self._make_btn(top_row2, "⛔ F8", COLORS["red"], "#FFFFFF", lambda: self.cmd_queue.put("EMERGENCY_STOP")).pack(side=tk.RIGHT)
 
+        top_row3 = tk.Frame(top, bg=COLORS["card"])
+        top_row3.pack(fill=tk.X)
+        self._make_btn(top_row3, "📌 Embed Game", COLORS["accent"], "#082F49", self._embed_game_window).pack(side=tk.LEFT, padx=(0, 3))
+        self._make_btn(top_row3, "↩ Detach", COLORS["panel"], COLORS["fg"], self._detach_game_window).pack(side=tk.LEFT, padx=2)
+        self._make_btn(top_row3, "🖥 Snap 1v1", COLORS["panel"], COLORS["fg"], self._snap_1v1_layout).pack(side=tk.LEFT, padx=2)
+
         # 2. Compact Status Strip
-        state_card = tk.Frame(self.root, bg=COLORS["card"], padx=10, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
-        state_card.pack(fill=tk.X, padx=6, pady=(0, 4))
+        state_card = tk.Frame(sidebar, bg=COLORS["card"], padx=10, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
+        state_card.pack(fill=tk.X, pady=(0, 4))
         self.lbl_state_info = tk.Label(
             state_card,
             text="Game: -  |  Backend: -  |  Elapsed: 0.0s\nLast Rule: -",
@@ -290,12 +320,12 @@ class DashboardApp:
         )
         self.lbl_state_info.pack(anchor=tk.W)
 
-        # 3. Main Body: Tabbed Notebook so nothing clips inside narrow 1v1 side pane
+        # 3. Main Body: Tabbed Notebook so nothing clips inside narrow sidebar
         style = ttk.Style()
         style.configure("Dark.TNotebook", background=COLORS["bg"], borderwidth=0)
-        style.configure("Dark.TNotebook.Tab", padding=(10, 4))
-        self.notebook = ttk.Notebook(self.root, style="Dark.TNotebook")
-        self.notebook.pack(fill=tk.BOTH, expand=True, padx=6, pady=(0, 4))
+        style.configure("Dark.TNotebook.Tab", padding=(8, 4))
+        self.notebook = ttk.Notebook(sidebar, style="Dark.TNotebook")
+        self.notebook.pack(fill=tk.BOTH, expand=True, pady=(0, 4))
 
         # Tab 1: Flow Rules + Live Logs (default view, zero horizontal overflow)
         tab_main = tk.Frame(self.notebook, bg=COLORS["bg"])
@@ -358,9 +388,9 @@ class DashboardApp:
         self.incident_list = tk.Listbox(inc_card, height=8, bg="#050810", fg="#FBBF24", font=("Consolas", 8), borderwidth=0)
         self.incident_list.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
 
-        # 4. Bottom Quick Tools Bar (2 compact rows so EVERY button stays visible)
-        bottom = tk.Frame(self.root, bg=COLORS["card"], padx=8, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
-        bottom.pack(fill=tk.X, padx=6, pady=(0, 6))
+        # 4. Bottom Quick Tools Bar (2 compact rows inside sidebar)
+        bottom = tk.Frame(sidebar, bg=COLORS["card"], padx=8, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
+        bottom.pack(fill=tk.X)
 
         b_row1 = tk.Frame(bottom, bg=COLORS["card"])
         b_row1.pack(fill=tk.X, pady=(0, 3))
@@ -576,6 +606,51 @@ class DashboardApp:
                 messagebox.showerror("Invalid JSON", str(exc))
 
         ttk.Button(win, text="Save flow.json", command=_save).pack(pady=(0, 10))
+
+    def _on_viewport_resize(self, event: tk.Event) -> None:
+        """Auto-scale embedded game window to fit viewport container at 16:9."""
+        if self.embedder.is_embedded:
+            self.embedder.resize_to_fit(event.width, event.height, aspect=16.0 / 9.0)
+
+    def _embed_game_window(self) -> None:
+        """Embed the active game window into the left Dashboard viewport (with fallback)."""
+        if sys.platform != "win32":
+            messagebox.showinfo("Embed Game", "Nhúng cửa sổ chỉ hỗ trợ Windows.")
+            return
+        try:
+            gm = GameManager(DATA_ROOT)
+            game = gm.load_game(self.game_var.get())
+            found = find_window(game.window_title_pattern) if game.window_title_pattern else None
+        except Exception as exc:
+            self._append_log("ERROR", f"Embed error: {exc}")
+            return
+        if found is None:
+            self._append_log("WARN", "Chưa tìm thấy cửa sổ game để nhúng.")
+            return
+        hwnd, title = found
+        self.viewport_host.update_idletasks()
+        cw = max(1, self.viewport_host.winfo_width())
+        ch = max(1, self.viewport_host.winfo_height())
+        container_hwnd = int(self.viewport_host.winfo_id())
+        ok = self.embedder.embed(hwnd, container_hwnd, cw, ch)
+        if ok:
+            self.viewport_placeholder.place_forget()
+            self._append_log("INFO", f"Đã nhúng '{title}' vào Game Viewport ({cw}x{ch}, auto-scale 16:9).")
+        else:
+            self._append_log("WARN", f"Windows từ chối SetParent cho '{title}' (khác quyền Admin?). Tự chuyển sang Snap 1v1.")
+            self._snap_1v1_layout()
+
+    def _detach_game_window(self) -> None:
+        """Safely restore the embedded game window back to a standalone window."""
+        if self.embedder.is_embedded:
+            self.embedder.detach()
+            self.viewport_placeholder.place(relx=0.5, rely=0.5, anchor=tk.CENTER)
+            self._append_log("INFO", "Đã tách cửa sổ game trở về trạng thái độc lập.")
+
+    def _on_app_close(self) -> None:
+        """Always detach embedded game window cleanly before closing Dashboard."""
+        self._detach_game_window()
+        self.root.destroy()
 
     def _append_log(self, level: str, message: str) -> None:
         ts = datetime.now().strftime("%H:%M:%S")
