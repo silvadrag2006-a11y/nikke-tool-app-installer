@@ -183,6 +183,37 @@ def test_explorer_blocks_unlabeled_contour_on_popup_and_forbidden_overlap():
     assert chosen is not None and chosen.hotspot_id == "vlm_crew"
 
 
+def test_explorer_enforces_strict_main_lobby_root_whitelist():
+    from core.autonomous.explorer_bot import load_whitelist_boxes
+
+    root = Path(__file__).resolve().parent.parent
+    wl = load_whitelist_boxes(root / "games" / "reverse_1999" / "knowledge" / "annotated_zones.json")
+    assert "main_lobby" in wl
+
+    guard = SafetyGuard.from_file(root / "games" / "reverse_1999" / "safety_policy.json")
+    graph = UIGraph()
+    bot = ExplorerBot(
+        graph=graph,
+        safety_guard=guard,
+        prober=ScreenProber(),
+        analyzer=HybridAnalyzer(graph=graph, safety_guard=guard),
+        capture_fn=lambda: _make_frame((10, 10, 10)),
+        config=ExplorerConfig(allow_caution=True),
+        root_whitelist=wl,
+    )
+    lobby = ScreenNode(
+        screen_id="main_lobby",
+        screen_type="lobby",
+        hotspots={
+            "vlm_wilderness": Hotspot("vlm_wilderness", [0.73, 0.56, 0.83, 0.67], label="Wilderness", risk_level="caution", source="vlm"),
+            "vlm_friends": Hotspot("vlm_friends", [0.22, 0.66, 0.28, 0.72], label="Friends", risk_level="safe", source="vlm"),
+            "vlm_enter": Hotspot("vlm_enter", [0.73, 0.44, 0.92, 0.55], label="Enter Show", risk_level="safe", source="vlm"),
+        },
+    )
+    chosen = bot._next_safe_hotspot(lobby)
+    assert chosen is not None and chosen.hotspot_id == "vlm_enter"
+
+
 def test_screen_prober_scroll_and_explorer_records_edge():
     root = Path(__file__).resolve().parent.parent
     guard = SafetyGuard.from_file(root / "games" / "reverse_1999" / "safety_policy.json")

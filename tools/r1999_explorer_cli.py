@@ -280,13 +280,24 @@ def main() -> int:
             return bool(ctypes.windll.user32.GetAsyncKeyState(0x77) & 0x8000)
 
         def _live_click(nx: float, ny: float) -> None:
+            import ctypes
+
             if _f8_pressed():
                 raise KeyboardInterrupt("F8 EMERGENCY STOP")
             geom = _get_geom()
             ensure_foreground(geom.hwnd)
             sx, sy = _to_screen(nx, ny)
             print(f"  -> REAL CLICK norm=({nx:.3f},{ny:.3f}) screen=({sx},{sy})")
-            _send_input_click(sx, sy)
+            # Strictly sequential & decoupled click: move -> settle -> down -> hold -> up -> cooldown
+            user32 = ctypes.windll.user32
+            user32.SetCursorPos(sx, sy)
+            time.sleep(0.12)
+            if _f8_pressed():
+                raise KeyboardInterrupt("F8 EMERGENCY STOP")
+            user32.mouse_event(0x0002, 0, 0, 0, 0)  # MOUSEEVENTF_LEFTDOWN
+            time.sleep(0.06)
+            user32.mouse_event(0x0004, 0, 0, 0, 0)  # MOUSEEVENTF_LEFTUP
+            time.sleep(0.25)
 
         def _live_swipe(start_norm: list[float], end_norm: list[float]) -> None:
             import ctypes
@@ -299,8 +310,9 @@ def main() -> int:
             sx2, sy2 = _to_screen(end_norm[0], end_norm[1])
             user32 = ctypes.windll.user32
             print(f"  -> REAL SWIPE ({sx1},{sy1}) -> ({sx2},{sy2})")
+            # Strictly sequential & decoupled swipe: move -> settle -> down -> drag -> hold -> up -> cooldown
             user32.SetCursorPos(sx1, sy1)
-            time.sleep(0.05)
+            time.sleep(0.10)
             user32.mouse_event(0x0002, 0, 0, 0, 0)  # MOUSEEVENTF_LEFTDOWN
             steps = 12
             for i in range(1, steps + 1):
@@ -310,9 +322,14 @@ def main() -> int:
                 ix = int(sx1 + (sx2 - sx1) * (i / steps))
                 iy = int(sy1 + (sy2 - sy1) * (i / steps))
                 user32.SetCursorPos(ix, iy)
-                time.sleep(0.015)
+                time.sleep(0.02)
+            time.sleep(0.12)  # kill inertia so release does not register as accidental click/fling
             user32.mouse_event(0x0004, 0, 0, 0, 0)  # MOUSEEVENTF_LEFTUP
+            time.sleep(0.30)
 
+        from core.autonomous.explorer_bot import load_whitelist_boxes
+
+        root_whitelist = load_whitelist_boxes(game_dir / "knowledge" / "annotated_zones.json")
         guard = SafetyGuard.from_file(game_dir / "safety_policy.json")
         prober = ScreenProber()
         vlm_provider = _build_provider(args.provider, args.model)
@@ -330,6 +347,7 @@ def main() -> int:
             capture_fn=_grab_live_frame,
             click_fn=_live_click if args.execute else None,
             swipe_fn=_live_swipe if (args.execute and args.probe_scroll) else None,
+            root_whitelist=root_whitelist,
             config=ExplorerConfig(
                 max_steps=args.max_steps,
                 dry_run=not args.execute,

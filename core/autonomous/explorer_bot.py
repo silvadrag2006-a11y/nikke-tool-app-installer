@@ -18,6 +18,35 @@ SKIP_SCROLL_PROBE_TYPES = frozenset(
 )
 
 
+def load_whitelist_boxes(annotated_zones_path) -> dict[str, list[list[float]]]:
+    """Load strict exploration root boxes per screen_id from annotated_zones.json.
+
+    On screens listed here, ExplorerBot ONLY clicks hotspots whose center falls inside
+    one of the whitelisted `safe` focus boxes (e.g. Enter Show / Crew on main_lobby).
+    """
+    import json
+    from pathlib import Path
+
+    p = Path(annotated_zones_path)
+    if not p.exists():
+        return {}
+    raw = json.loads(p.read_text(encoding="utf-8-sig"))
+    out: dict[str, list[list[float]]] = {}
+    for sid, sdata in raw.get("screens", {}).items():
+        if sid != "main_lobby":
+            continue
+        boxes: list[list[float]] = []
+        for item in (sdata.get("focus_hotspots") or {}).values():
+            if str(item.get("risk_level", "")).lower() != "safe":
+                continue
+            box = item.get("box_norm")
+            if isinstance(box, list) and len(box) == 4:
+                boxes.append([float(v) for v in box])
+        if boxes:
+            out[sid] = boxes
+    return out
+
+
 @dataclass
 class ExplorerConfig:
     max_steps: int = 12
@@ -55,6 +84,7 @@ class ExplorerBot:
         swipe_fn: Callable[[list[float], list[float]], None] | None = None,
         ocr_fn: Callable[[np.ndarray], list[dict]] | None = None,
         config: ExplorerConfig | None = None,
+        root_whitelist: dict[str, list[list[float]]] | None = None,
     ) -> None:
         self.graph = graph
         self.safety_guard = safety_guard
@@ -65,16 +95,27 @@ class ExplorerBot:
         self.swipe_fn = swipe_fn
         self.ocr_fn = ocr_fn
         self.config = config or ExplorerConfig()
+        self.root_whitelist = dict(root_whitelist or {})
+
+    @staticmethod
+    def _center_in_any_box(box_norm: list[float], allowed_boxes: list[list[float]]) -> bool:
+        cx = (box_norm[0] + box_norm[2]) / 2.0
+        cy = (box_norm[1] + box_norm[3]) / 2.0
+        return any(x1 <= cx <= x2 and y1 <= cy <= y2 for x1, y1, x2, y2 in allowed_boxes)
 
     def _next_safe_hotspot(self, node: ScreenNode) -> Hotspot | None:
         # Prioritize semantic VLM-labeled hotspots over generic OCR / red_dot / contour regions.
         priority_rank = {"vlm": 0, "manual": 0, "ocr": 1, "red_dot": 2, "contour": 3}
         forbidden_boxes = [h.box_norm for h in node.hotspots.values() if h.risk_level == "forbidden"]
         is_popup = node.screen_type.strip().lower() in ("popup", "notice_popup")
+        whitelist = self.root_whitelist.get(node.screen_id)
 
         candidates: list[Hotspot] = []
         for hs in node.hotspots.values():
             if hs.explored:
+                continue
+            # Enforce strict root whitelist on annotated starting screens (e.g. main_lobby).
+            if whitelist and not self._center_in_any_box(hs.box_norm, whitelist):
                 continue
             # Never click unlabeled contour/red_dot hotspots on popups (prevents Confirm bypass).
             if is_popup and hs.source in ("contour", "red_dot"):
