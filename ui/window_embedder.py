@@ -85,7 +85,7 @@ class WindowEmbedder:
 
         # Remove top-level chrome & convert to child window
         new_style = (orig_style & ~(WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU | WS_POPUP)) | WS_CHILD | WS_VISIBLE
-        user32.SetLastError(0)
+        ctypes.windll.kernel32.SetLastError(0)
         prev = user32.SetParent(hwnd, container_hwnd)
         if prev == 0 and ctypes.windll.kernel32.GetLastError() != 0:
             return False
