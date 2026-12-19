@@ -280,19 +280,21 @@ class DashboardApp:
         top.pack(fill=tk.X, pady=(0, 4))
 
         top_row1 = tk.Frame(top, bg=COLORS["card"])
-        top_row1.pack(fill=tk.X, pady=(0, 4))
-        tk.Label(top_row1, text="GAME AUTO STUDIO", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 10, "bold")).pack(side=tk.LEFT, padx=(0, 6))
+        top_row1.pack(fill=tk.X, pady=(0, 3))
+        tk.Label(top_row1, text="GAME AUTO STUDIO", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 10, "bold")).pack(side=tk.LEFT, padx=(0, 8))
         self.game_var = tk.StringVar(value="template_pc_game")
-        self.game_combo = ttk.Combobox(top_row1, textvariable=self.game_var, state="readonly", width=15)
-        self.game_combo.pack(side=tk.LEFT, padx=(0, 4))
+        self.game_combo = ttk.Combobox(top_row1, textvariable=self.game_var, state="readonly", width=20)
+        self.game_combo.pack(side=tk.RIGHT)
         self.game_combo.bind("<<ComboboxSelected>>", lambda _e: self._load_selected_game_rules())
 
-        self.badge_bot = self._make_badge(top_row1, "IDLE", COLORS["panel"], COLORS["fg"])
-        self.badge_bot.pack(side=tk.RIGHT, padx=1)
-        self.badge_win = self._make_badge(top_row1, "TARGET", COLORS["amber"], "#451A03")
-        self.badge_win.pack(side=tk.RIGHT, padx=1)
-        self.badge_gem = self._make_badge(top_row1, "GEM", COLORS["green"], "#052E16")
-        self.badge_gem.pack(side=tk.RIGHT, padx=1)
+        badge_row = tk.Frame(top, bg=COLORS["card"])
+        badge_row.pack(fill=tk.X, pady=(0, 4))
+        self.badge_gem = self._make_badge(badge_row, "GEM GUARD", COLORS["green"], "#052E16")
+        self.badge_gem.pack(side=tk.LEFT, padx=(0, 4))
+        self.badge_win = self._make_badge(badge_row, "TARGET: CHECKING", COLORS["amber"], "#451A03")
+        self.badge_win.pack(side=tk.LEFT, padx=4)
+        self.badge_bot = self._make_badge(badge_row, "IDLE", COLORS["panel"], COLORS["fg"])
+        self.badge_bot.pack(side=tk.RIGHT)
 
         top_row2 = tk.Frame(top, bg=COLORS["card"])
         top_row2.pack(fill=tk.X, pady=(0, 3))
@@ -463,15 +465,25 @@ class DashboardApp:
                 else:
                     self.badge_win.config(text="ADB: NO DEVICE", bg=COLORS["amber"], fg="#451A03")
             else:
-                cap = WindowCapturer(game.window_title_pattern, game.target_width, game.target_height)
-                geom = cap.refresh_window()
-                self.badge_win.config(text=f"WIN: {geom.client_width}x{geom.client_height}", bg=COLORS["green"], fg="#052E16")
-                if self.live_preview_enabled.get():
-                    frame = cap.grab_frame(timeout_sec=1.0)
-                    rgb = cv2.cvtColor(normalize_resolution(frame, 352, 198), cv2.COLOR_BGR2RGB)
-                    self.mini_photo = ImageTk.PhotoImage(Image.fromarray(rgb))
-                    self.preview_canvas.delete("all")
-                    self.preview_canvas.create_image(0, 0, anchor=tk.NW, image=self.mini_photo)
+                if self.embedder.is_embedded and self.embedder.embedded_hwnd:
+                    from core.capture.window_capture import get_window_geometry
+
+                    geom = get_window_geometry(self.embedder.embedded_hwnd)
+                    self.badge_win.config(
+                        text=f"EMBED: {geom.client_width}x{geom.client_height}",
+                        bg=COLORS["green"],
+                        fg="#052E16",
+                    )
+                else:
+                    cap = WindowCapturer(game.window_title_pattern, game.target_width, game.target_height)
+                    geom = cap.refresh_window()
+                    self.badge_win.config(text=f"WIN: {geom.client_width}x{geom.client_height}", bg=COLORS["green"], fg="#052E16")
+                    if self.live_preview_enabled.get():
+                        frame = cap.grab_frame(timeout_sec=1.0)
+                        rgb = cv2.cvtColor(normalize_resolution(frame, 352, 198), cv2.COLOR_BGR2RGB)
+                        self.mini_photo = ImageTk.PhotoImage(Image.fromarray(rgb))
+                        self.preview_canvas.delete("all")
+                        self.preview_canvas.create_image(0, 0, anchor=tk.NW, image=self.mini_photo)
         except Exception:
             self.badge_win.config(text="TARGET: NOT FOUND", bg=COLORS["amber"], fg="#451A03")
         self.root.after(1800, self._check_target_badge)
