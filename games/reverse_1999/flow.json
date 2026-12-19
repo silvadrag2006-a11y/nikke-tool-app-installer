@@ -38,6 +38,150 @@
       }
     },
     {
+      "rule_id": "auto_popup_eureka_hs_00_00_24",
+      "name": "[core_ui] Click 'EUREKA!' on popup_eureka",
+      "enabled": true,
+      "priority": 90,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "popup_eureka",
+        "ocr_contains": {
+          "roi": "hs_00_00_24",
+          "keywords": [
+            "EUREKA!"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "popup_eureka",
+          "roi": "hs_00_00_24"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "combat_stage",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_battle_info_hs_01_34_73",
+      "name": "[core_ui] Click 'Tutorial' on battle_info",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "battle_info",
+        "ocr_contains": {
+          "roi": "hs_01_34_73",
+          "keywords": [
+            "Tutorial"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "battle_info",
+          "roi": "hs_01_34_73"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_battle_info_hs_03_60_74",
+      "name": "[core_ui] Click 'Continue' on battle_info",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "battle_info",
+        "ocr_contains": {
+          "roi": "hs_03_60_74",
+          "keywords": [
+            "Continue"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "battle_info",
+          "roi": "hs_03_60_74"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "combat_stage",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_battle_info_hs_04_70_74",
+      "name": "[core_ui] Click 'Eye Comfort Mode' on battle_info",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "battle_info",
+        "ocr_contains": {
+          "roi": "hs_04_70_74",
+          "keywords": [
+            "Eye Comfort Mode"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "battle_info",
+          "roi": "hs_04_70_74"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
       "rule_id": "auto_character_detail_liang_yue_hs_00_02_04",
       "name": "[core_ui] Click 'Back' on character_detail_liang_yue",
       "enabled": true,
@@ -2558,6 +2702,294 @@
       }
     },
     {
+      "rule_id": "auto_combat_screen_hs_00_02_05",
+      "name": "[core_ui] Click 'Wave: 1/1' on combat_screen",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "combat_screen",
+        "ocr_contains": {
+          "roi": "hs_00_02_05",
+          "keywords": [
+            "Wave: 1/1"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "combat_screen",
+          "roi": "hs_00_02_05"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_combat_screen_hs_01_12_05",
+      "name": "[core_ui] Click 'Round: 5/20' on combat_screen",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "combat_screen",
+        "ocr_contains": {
+          "roi": "hs_01_12_05",
+          "keywords": [
+            "Round: 5/20"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "combat_screen",
+          "roi": "hs_01_12_05"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "combat",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_combat_stage_hs_00_02_05",
+      "name": "[core_ui] Click 'Wave:1/1' on combat_stage",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "combat_stage",
+        "ocr_contains": {
+          "roi": "hs_00_02_05",
+          "keywords": [
+            "Wave:1/1"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "combat_stage",
+          "roi": "hs_00_02_05"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_combat_stage_hs_03_63_28",
+      "name": "[core_ui] Click '4.-10753' on combat_stage",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "combat_stage",
+        "ocr_contains": {
+          "roi": "hs_03_63_28",
+          "keywords": [
+            "4.-10753"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "combat_stage",
+          "roi": "hs_03_63_28"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "combat_active",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_event_map_hs_00_02_04",
+      "name": "[core_ui] Click 'Back' on event_map",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "event_map",
+        "ocr_contains": {
+          "roi": "hs_00_02_04",
+          "keywords": [
+            "Back"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "event_map",
+          "roi": "hs_00_02_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_event_map_hs_01_56_31",
+      "name": "[core_ui] Click 'Tides of Thought Nightmare's Lair' on event_map",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "event_map",
+        "ocr_contains": {
+          "roi": "hs_01_56_31",
+          "keywords": [
+            "Tides of Thought Nightmare's Lair"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "event_map",
+          "roi": "hs_01_56_31"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "screen_dfc988b9",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_event_map_hs_02_15_61",
+      "name": "[core_ui] Click 'Depths of Myth Hadal Zone 450M' on event_map",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "event_map",
+        "ocr_contains": {
+          "roi": "hs_02_15_61",
+          "keywords": [
+            "Depths of Myth Hadal Zone 450M"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "event_map",
+          "roi": "hs_02_15_61"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "screen_dfc988b9",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_hadal_zone_shallow_hs_00_28_40",
+      "name": "[core_ui] Click 'Hadal Zone - Shallow' on hadal_zone_shallow",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "hadal_zone_shallow",
+        "ocr_contains": {
+          "roi": "hs_00_28_40",
+          "keywords": [
+            "Hadal Zone - Shallow"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "hadal_zone_shallow",
+          "roi": "hs_00_28_40"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
       "rule_id": "auto_insight_stage_select_hs_00_05_92",
       "name": "[core_ui] Click 'Story' on insight_stage_select",
       "enabled": true,
@@ -3062,6 +3494,186 @@
       }
     },
     {
+      "rule_id": "auto_isle_of_echoes_hs_00_81_04",
+      "name": "[core_ui] Click 'Achievements' on isle_of_echoes",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "isle_of_echoes",
+        "ocr_contains": {
+          "roi": "hs_00_81_04",
+          "keywords": [
+            "Achievements"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "isle_of_echoes",
+          "roi": "hs_00_81_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_isle_of_echoes_hs_01_67_15",
+      "name": "[core_ui] Click 'Isle of Echoes' on isle_of_echoes",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "isle_of_echoes",
+        "ocr_contains": {
+          "roi": "hs_01_67_15",
+          "keywords": [
+            "Isle of Echoes"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "isle_of_echoes",
+          "roi": "hs_01_67_15"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_isle_of_echoes_hs_02_09_04",
+      "name": "[core_ui] Click 'Menu' on isle_of_echoes",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "isle_of_echoes",
+        "ocr_contains": {
+          "roi": "hs_02_09_04",
+          "keywords": [
+            "Menu"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "isle_of_echoes",
+          "roi": "hs_02_09_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_isle_of_echoes_hs_03_02_04",
+      "name": "[core_ui] Click 'Back' on isle_of_echoes",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "isle_of_echoes",
+        "ocr_contains": {
+          "roi": "hs_03_02_04",
+          "keywords": [
+            "Back"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "isle_of_echoes",
+          "roi": "hs_03_02_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_isle_of_echoes_hub_hs_02_80_04",
+      "name": "[core_ui] Click 'Achievements >' on isle_of_echoes_hub",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "isle_of_echoes_hub",
+        "ocr_contains": {
+          "roi": "hs_02_80_04",
+          "keywords": [
+            "Achievements >"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "isle_of_echoes_hub",
+          "roi": "hs_02_80_04"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
       "rule_id": "auto_main_lobby_hs_00_04_28",
       "name": "[core_ui] Click 'Mail' on main_lobby",
       "enabled": true,
@@ -3486,7 +4098,7 @@
       "meta": {
         "source": "auto_config_generator",
         "scope": "core_ui",
-        "target_screen_id": "",
+        "target_screen_id": "stage_select_series_of_dusks",
         "scroll_offset": [
           0.0,
           0.0
@@ -3522,7 +4134,7 @@
       "meta": {
         "source": "auto_config_generator",
         "scope": "core_ui",
-        "target_screen_id": "",
+        "target_screen_id": "event_map",
         "scroll_offset": [
           0.0,
           0.0
@@ -4809,6 +5421,618 @@
           "type": "click_roi",
           "screen": "stage_select_insight",
           "roi": "hs_17_05_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_series_of_dusks_hs_01_05_92",
+      "name": "[core_ui] Click 'Story' on stage_select_series_of_dusks",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_series_of_dusks",
+        "ocr_contains": {
+          "roi": "hs_01_05_92",
+          "keywords": [
+            "Story"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_series_of_dusks",
+          "roi": "hs_01_05_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_series_of_dusks_hs_02_14_92",
+      "name": "[core_ui] Click 'Reflections' on stage_select_series_of_dusks",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_series_of_dusks",
+        "ocr_contains": {
+          "roi": "hs_02_14_92",
+          "keywords": [
+            "Reflections"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_series_of_dusks",
+          "roi": "hs_02_14_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_series_of_dusks_hs_03_25_92",
+      "name": "[core_ui] Click 'Anecdote' on stage_select_series_of_dusks",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_series_of_dusks",
+        "ocr_contains": {
+          "roi": "hs_03_25_92",
+          "keywords": [
+            "Anecdote"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_series_of_dusks",
+          "roi": "hs_03_25_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_series_of_dusks_hs_04_35_92",
+      "name": "[core_ui] Click 'Resource' on stage_select_series_of_dusks",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_series_of_dusks",
+        "ocr_contains": {
+          "roi": "hs_04_35_92",
+          "keywords": [
+            "Resource"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_series_of_dusks",
+          "roi": "hs_04_35_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_series_of_dusks_hs_06_55_95",
+      "name": "[core_ui] Click 'Somnambulism' on stage_select_series_of_dusks",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_series_of_dusks",
+        "ocr_contains": {
+          "roi": "hs_06_55_95",
+          "keywords": [
+            "Somnambulism"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_series_of_dusks",
+          "roi": "hs_06_55_95"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_series_of_dusks_hs_07_66_92",
+      "name": "[core_ui] Click 'The Window to Other Worlds' on stage_select_series_of_dusks",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_series_of_dusks",
+        "ocr_contains": {
+          "roi": "hs_07_66_92",
+          "keywords": [
+            "The Window to Other Worlds"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_series_of_dusks",
+          "roi": "hs_07_66_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_series_of_dusks_hs_08_76_92",
+      "name": "[core_ui] Click 'Reveries in the Rain' on stage_select_series_of_dusks",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_series_of_dusks",
+        "ocr_contains": {
+          "roi": "hs_08_76_92",
+          "keywords": [
+            "Reveries in the Rain"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_series_of_dusks",
+          "roi": "hs_08_76_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_series_of_dusks_hs_09_87_92",
+      "name": "[core_ui] Click 'Wanderings' on stage_select_series_of_dusks",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_series_of_dusks",
+        "ocr_contains": {
+          "roi": "hs_09_87_92",
+          "keywords": [
+            "Wanderings"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_series_of_dusks",
+          "roi": "hs_09_87_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "pre_storm_protocol",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_series_of_dusks_hs_12_35_92",
+      "name": "[core_ui] Click 'Resource' on stage_select_series_of_dusks",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_series_of_dusks",
+        "ocr_contains": {
+          "roi": "hs_12_35_92",
+          "keywords": [
+            "Resource"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_series_of_dusks",
+          "roi": "hs_12_35_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_series_of_dusks_hs_15_05_92",
+      "name": "[core_ui] Click 'Story' on stage_select_series_of_dusks",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_series_of_dusks",
+        "ocr_contains": {
+          "roi": "hs_15_05_92",
+          "keywords": [
+            "Story"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_series_of_dusks",
+          "roi": "hs_15_05_92"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_select_series_of_dusks_hs_28_65_21",
+      "name": "[core_ui] Click 'OKS' on stage_select_series_of_dusks",
+      "enabled": true,
+      "priority": 50,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_select_series_of_dusks",
+        "ocr_contains": {
+          "roi": "hs_28_65_21",
+          "keywords": [
+            "OKS"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_select_series_of_dusks",
+          "roi": "hs_28_65_21"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_combat_active_hs_00_02_05",
+      "name": "[core_ui] Click 'Wave: 1/1' on combat_active",
+      "enabled": true,
+      "priority": 30,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "combat_active",
+        "ocr_contains": {
+          "roi": "hs_00_02_05",
+          "keywords": [
+            "Wave: 1/1"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "combat_active",
+          "roi": "hs_00_02_05"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_combat_active_hs_01_12_05",
+      "name": "[core_ui] Click 'Round: 2/20' on combat_active",
+      "enabled": true,
+      "priority": 30,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "combat_active",
+        "ocr_contains": {
+          "roi": "hs_01_12_05",
+          "keywords": [
+            "Round: 2/20"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "combat_active",
+          "roi": "hs_01_12_05"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "combat_round_3",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_combat_battle_hs_01_02_96",
+      "name": "[core_ui] Click 'LCtrl' on combat_battle",
+      "enabled": true,
+      "priority": 30,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "combat_battle",
+        "ocr_contains": {
+          "roi": "hs_01_02_96",
+          "keywords": [
+            "LCtrl"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "combat_battle",
+          "roi": "hs_01_02_96"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_combat_round_5_hs_00_02_96",
+      "name": "[core_ui] Click 'LCtrl' on combat_round_5",
+      "enabled": true,
+      "priority": 30,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "combat_round_5",
+        "ocr_contains": {
+          "roi": "hs_00_02_96",
+          "keywords": [
+            "LCtrl"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "combat_round_5",
+          "roi": "hs_00_02_96"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_stage_prep_combat_hs_01_41_88",
+      "name": "[core_ui] Click 'Assist' on stage_prep_combat",
+      "enabled": true,
+      "priority": 30,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "stage_prep_combat",
+        "ocr_contains": {
+          "roi": "hs_01_41_88",
+          "keywords": [
+            "Assist"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "stage_prep_combat",
+          "roi": "hs_01_41_88"
+        },
+        {
+          "type": "wait_ms",
+          "ms": 700
+        }
+      ],
+      "meta": {
+        "source": "auto_config_generator",
+        "scope": "core_ui",
+        "target_screen_id": "character_team_selection",
+        "scroll_offset": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "rule_id": "auto_unknown_screen_hs_00_29_40",
+      "name": "[core_ui] Click 'V' on unknown_screen",
+      "enabled": true,
+      "priority": 30,
+      "cooldown_sec": 2.0,
+      "when": {
+        "screen": "unknown_screen",
+        "ocr_contains": {
+          "roi": "hs_00_29_40",
+          "keywords": [
+            "V"
+          ]
+        }
+      },
+      "actions": [
+        {
+          "type": "click_roi",
+          "screen": "unknown_screen",
+          "roi": "hs_00_29_40"
         },
         {
           "type": "wait_ms",

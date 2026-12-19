@@ -129,15 +129,24 @@ class CoverageTracker:
         root_whitelist: dict[str, list[list[float]]] | None = None,
     ) -> CoverageReport:
         report = CoverageReport()
-        # Build lowercase haystack of discovered screen IDs, display names & OCR keywords.
+        # Build lowercase haystack of discovered screen IDs, display names & known aliases.
+        alias_map = {
+            "character_roster": "crew_roster",
+            "character_list": "crew_roster",
+            "roots_of_the_tale": "enter_show_modes_hub story",
+            "series_of_dusks": "window_to_other_worlds",
+            "pre_storm_protocol": "wanderings",
+            "hadal_zone": "reveries_in_the_rain",
+            "isle_of_echoes": "reveries_in_the_rain",
+        }
         corpus_parts: list[str] = []
         for nid, node in graph.nodes.items():
-            corpus_parts.append(nid.lower())
+            nid_low = nid.lower()
+            corpus_parts.append(nid_low)
             corpus_parts.append((node.display_name or "").lower())
-            if "crew_roster" == spec_match_id if False else False:
-                pass
-            if "character_roster" in nid.lower() or "character_list" in nid.lower():
-                corpus_parts.append("crew_roster")
+            for key, mapped in alias_map.items():
+                if key in nid_low:
+                    corpus_parts.append(mapped)
         corpus = " ".join(corpus_parts)
 
         for spec in self.target_specs:

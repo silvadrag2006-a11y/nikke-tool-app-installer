@@ -14,7 +14,17 @@ from .screen_prober import ScreenProber, _iou
 from .ui_graph import Hotspot, ScreenNode, UIGraph
 
 SKIP_SCROLL_PROBE_TYPES = frozenset(
-    {"popup", "notice_popup", "title_screen", "cutscene", "cutscene_skip", "puzzle", "gacha", "shop"}
+    {
+        "popup",
+        "notice_popup",
+        "title_screen",
+        "cutscene",
+        "cutscene_skip",
+        "puzzle",
+        "gacha",
+        "shop",
+        "combat",
+    }
 )
 
 
@@ -98,6 +108,7 @@ class ExplorerBot:
         self.config = config or ExplorerConfig()
         self.root_whitelist = dict(root_whitelist or {})
         self.policy_nn = policy_nn
+        self._session_clicked_labels: set[str] = set()
 
     @staticmethod
     def _center_in_any_box(box_norm: list[float], allowed_boxes: list[list[float]]) -> bool:
@@ -139,18 +150,23 @@ class ExplorerBot:
                 candidates.append(hs)
         if not candidates:
             return None
+
+        def _novelty_rank(h: Hotspot) -> int:
+            lbl = (h.label or h.ocr_text or "").strip().lower()
+            return 1 if (lbl and lbl in self._session_clicked_labels) else 0
+
         if self.policy_nn is not None and len(candidates) > 1:
             from .action_policy_nn import extract_hotspot_features
 
-            def _nn_key(h: Hotspot) -> tuple[int, float, str]:
+            def _nn_key(h: Hotspot) -> tuple[int, int, float, str]:
                 in_wl = bool(whitelist and self._center_in_any_box(h.box_norm, whitelist))
                 feats = extract_hotspot_features(h, node, in_whitelist=in_wl)
                 score = self.policy_nn.predict(feats)
-                return (priority_rank.get(h.source, 9), -score, h.hotspot_id)
+                return (_novelty_rank(h), priority_rank.get(h.source, 9), -score, h.hotspot_id)
 
             candidates.sort(key=_nn_key)
         else:
-            candidates.sort(key=lambda h: (priority_rank.get(h.source, 9), h.hotspot_id))
+            candidates.sort(key=lambda h: (_novelty_rank(h), priority_rank.get(h.source, 9), h.hotspot_id))
         return candidates[0]
 
     def step(self, step_index: int = 0) -> ExplorerStepReport:
@@ -235,6 +251,9 @@ class ExplorerBot:
             )
 
         cx, cy = hotspot.center_norm()
+        lbl_key = (hotspot.label or hotspot.ocr_text or "").strip().lower()
+        if lbl_key:
+            self._session_clicked_labels.add(lbl_key)
         self.click_fn(cx, cy)
         if self.config.settle_sec > 0:
             time.sleep(self.config.settle_sec)
