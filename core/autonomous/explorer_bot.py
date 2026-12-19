@@ -85,6 +85,7 @@ class ExplorerBot:
         ocr_fn: Callable[[np.ndarray], list[dict]] | None = None,
         config: ExplorerConfig | None = None,
         root_whitelist: dict[str, list[list[float]]] | None = None,
+        policy_nn=None,
     ) -> None:
         self.graph = graph
         self.safety_guard = safety_guard
@@ -96,6 +97,7 @@ class ExplorerBot:
         self.ocr_fn = ocr_fn
         self.config = config or ExplorerConfig()
         self.root_whitelist = dict(root_whitelist or {})
+        self.policy_nn = policy_nn
 
     @staticmethod
     def _center_in_any_box(box_norm: list[float], allowed_boxes: list[list[float]]) -> bool:
@@ -137,7 +139,18 @@ class ExplorerBot:
                 candidates.append(hs)
         if not candidates:
             return None
-        candidates.sort(key=lambda h: (priority_rank.get(h.source, 9), h.hotspot_id))
+        if self.policy_nn is not None and len(candidates) > 1:
+            from .action_policy_nn import extract_hotspot_features
+
+            def _nn_key(h: Hotspot) -> tuple[int, float, str]:
+                in_wl = bool(whitelist and self._center_in_any_box(h.box_norm, whitelist))
+                feats = extract_hotspot_features(h, node, in_whitelist=in_wl)
+                score = self.policy_nn.predict(feats)
+                return (priority_rank.get(h.source, 9), -score, h.hotspot_id)
+
+            candidates.sort(key=_nn_key)
+        else:
+            candidates.sort(key=lambda h: (priority_rank.get(h.source, 9), h.hotspot_id))
         return candidates[0]
 
     def step(self, step_index: int = 0) -> ExplorerStepReport:

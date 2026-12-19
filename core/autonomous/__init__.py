@@ -20,6 +20,7 @@ from .economy_planner import ActivitySpec, DailyPlan, EconomyPlanner, PlanStep
 from .team_advisor import CharacterEntry, TeamAdvisor, TeamComp, TeamRecommendation
 from .card_battle_ai import CardBattleAI, IncantationCard, PlannedCardAction
 from .session_guard import SafeHotkeyRegistry, SessionGuard, SessionGuardConfig
+from .action_policy_nn import ActionPolicyNN, extract_hotspot_features
 
 __all__ = [
     "GraphEdge",
@@ -64,4 +65,6 @@ __all__ = [
     "SafeHotkeyRegistry",
     "SessionGuard",
     "SessionGuardConfig",
+    "ActionPolicyNN",
+    "extract_hotspot_features",
 ]

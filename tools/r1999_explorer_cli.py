@@ -327,8 +327,11 @@ def main() -> int:
             user32.mouse_event(0x0004, 0, 0, 0, 0)  # MOUSEEVENTF_LEFTUP
             time.sleep(0.30)
 
+        from core.autonomous.action_policy_nn import ActionPolicyNN, extract_hotspot_features
         from core.autonomous.explorer_bot import load_whitelist_boxes
 
+        nn_path = game_dir / "knowledge" / "action_policy_nn.json"
+        policy_nn = ActionPolicyNN.load(nn_path)
         root_whitelist = load_whitelist_boxes(game_dir / "knowledge" / "annotated_zones.json")
         guard = SafetyGuard.from_file(game_dir / "safety_policy.json")
         prober = ScreenProber()
@@ -348,6 +351,7 @@ def main() -> int:
             click_fn=_live_click if args.execute else None,
             swipe_fn=_live_swipe if (args.execute and args.probe_scroll) else None,
             root_whitelist=root_whitelist,
+            policy_nn=policy_nn,
             config=ExplorerConfig(
                 max_steps=args.max_steps,
                 dry_run=not args.execute,
@@ -442,6 +446,16 @@ def main() -> int:
 
                 rep = bot.step(step_index=idx)
                 sguard.record_vlm_call(rep.used_vlm)
+                # Online train ActionPolicyNN from real click outcome (+1 cross-screen, 0 self-loop).
+                if rep.action == "click" and rep.source_screen_id in graph.nodes:
+                    src_node = graph.nodes[rep.source_screen_id]
+                    hs_obj = src_node.hotspots.get(rep.hotspot_id)
+                    if hs_obj is not None:
+                        reward = 1.0 if (rep.target_screen_id and rep.target_screen_id != rep.source_screen_id) else 0.0
+                        feats = extract_hotspot_features(hs_obj, src_node)
+                        policy_nn.update(feats, reward)
+                        if args.save:
+                            policy_nn.save(nn_path)
                 loop_hit = sguard.record_action(rep.source_screen_id, rep.hotspot_id)
                 if loop_hit:
                     print(
