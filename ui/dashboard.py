@@ -249,125 +249,137 @@ class DashboardApp:
         style.configure("Vertical.TScrollbar", background=COLORS["panel"], troughcolor=COLORS["card"], arrowcolor=COLORS["muted"])
 
     def _build_layout(self) -> None:
-        # 1. Top Bar (2 responsive rows)
-        top = tk.Frame(self.root, bg=COLORS["card"], padx=12, pady=8, highlightbackground=COLORS["border"], highlightthickness=1)
-        top.pack(fill=tk.X, padx=10, pady=(10, 6))
+        # 1. Top Bar (compact, responsive 2-row header that fits >= 680px cleanly)
+        top = tk.Frame(self.root, bg=COLORS["card"], padx=10, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
+        top.pack(fill=tk.X, padx=6, pady=(6, 4))
 
         top_row1 = tk.Frame(top, bg=COLORS["card"])
-        top_row1.pack(fill=tk.X, pady=(0, 6))
-        tk.Label(top_row1, text="GAME AUTO STUDIO", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 12, "bold")).pack(side=tk.LEFT, padx=(0, 12))
-        tk.Label(top_row1, text="Game:", bg=COLORS["card"], fg=COLORS["fg"]).pack(side=tk.LEFT)
+        top_row1.pack(fill=tk.X, pady=(0, 4))
+        tk.Label(top_row1, text="GAME AUTO STUDIO", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 10, "bold")).pack(side=tk.LEFT, padx=(0, 8))
         self.game_var = tk.StringVar(value="template_pc_game")
-        self.game_combo = ttk.Combobox(top_row1, textvariable=self.game_var, state="readonly", width=24)
-        self.game_combo.pack(side=tk.LEFT, padx=(4, 10))
+        self.game_combo = ttk.Combobox(top_row1, textvariable=self.game_var, state="readonly", width=18)
+        self.game_combo.pack(side=tk.LEFT, padx=(0, 6))
         self.game_combo.bind("<<ComboboxSelected>>", lambda _e: self._load_selected_game_rules())
 
-        self.badge_gem = self._make_badge(top_row1, "GEM GUARD: ON", COLORS["green"], "#052E16")
-        self.badge_gem.pack(side=tk.RIGHT, padx=4)
-        self.badge_win = self._make_badge(top_row1, "TARGET: CHECKING", COLORS["amber"], "#451A03")
-        self.badge_win.pack(side=tk.RIGHT, padx=4)
-        self.badge_bot = self._make_badge(top_row1, "BOT: IDLE", COLORS["panel"], COLORS["fg"])
-        self.badge_bot.pack(side=tk.RIGHT, padx=4)
+        self.badge_bot = self._make_badge(top_row1, "IDLE", COLORS["panel"], COLORS["fg"])
+        self.badge_bot.pack(side=tk.RIGHT, padx=2)
+        self.badge_win = self._make_badge(top_row1, "TARGET", COLORS["amber"], "#451A03")
+        self.badge_win.pack(side=tk.RIGHT, padx=2)
+        self.badge_gem = self._make_badge(top_row1, "GEM GUARD", COLORS["green"], "#052E16")
+        self.badge_gem.pack(side=tk.RIGHT, padx=2)
 
         top_row2 = tk.Frame(top, bg=COLORS["card"])
         top_row2.pack(fill=tk.X)
-        self._make_btn(top_row2, "▶ Start", COLORS["green"], "#052E16", self._start_worker).pack(side=tk.LEFT, padx=(0, 4))
-        self._make_btn(top_row2, "⏸ Pause/Resume", COLORS["amber"], "#451A03", self._toggle_pause).pack(side=tk.LEFT, padx=4)
-        self._make_btn(top_row2, "⏹ Stop After Step", COLORS["panel"], COLORS["fg"], lambda: self.cmd_queue.put("STOP_AFTER_STEP")).pack(side=tk.LEFT, padx=4)
-        self._make_btn(top_row2, "🖥 Snap 1v1", COLORS["accent"], "#082F49", self._snap_1v1_layout).pack(side=tk.LEFT, padx=(10, 4))
-        self._make_btn(top_row2, "↩ Restore", COLORS["panel"], COLORS["fg"], self._restore_windows_layout).pack(side=tk.LEFT, padx=4)
-        self._make_btn(top_row2, "⛔ EMERGENCY STOP (F8)", COLORS["red"], "#FFFFFF", lambda: self.cmd_queue.put("EMERGENCY_STOP")).pack(side=tk.RIGHT)
+        self._make_btn(top_row2, "▶ Start", COLORS["green"], "#052E16", self._start_worker).pack(side=tk.LEFT, padx=(0, 3))
+        self._make_btn(top_row2, "⏸ Pause", COLORS["amber"], "#451A03", self._toggle_pause).pack(side=tk.LEFT, padx=3)
+        self._make_btn(top_row2, "⏹ Stop", COLORS["panel"], COLORS["fg"], lambda: self.cmd_queue.put("STOP_AFTER_STEP")).pack(side=tk.LEFT, padx=3)
+        self._make_btn(top_row2, "🖥 Snap 1v1", COLORS["accent"], "#082F49", self._snap_1v1_layout).pack(side=tk.LEFT, padx=(6, 3))
+        self._make_btn(top_row2, "↩ Reset", COLORS["panel"], COLORS["fg"], self._restore_windows_layout).pack(side=tk.LEFT, padx=3)
+        self._make_btn(top_row2, "⛔ F8", COLORS["red"], "#FFFFFF", lambda: self.cmd_queue.put("EMERGENCY_STOP")).pack(side=tk.RIGHT)
 
-        # 2. Main Split Body
-        body = tk.Frame(self.root, bg=COLORS["bg"])
-        body.pack(fill=tk.BOTH, expand=True, padx=10, pady=4)
-        body.columnconfigure(0, weight=1, uniform="col")
-        body.columnconfigure(1, weight=1, uniform="col")
-        body.rowconfigure(0, weight=1)
-
-        left = tk.Frame(body, bg=COLORS["bg"])
-        left.grid(row=0, column=0, sticky=tk.NSEW, padx=(0, 6))
-
-        state_card = tk.Frame(left, bg=COLORS["card"], padx=12, pady=10, highlightbackground=COLORS["border"], highlightthickness=1)
-        state_card.pack(fill=tk.X, pady=(0, 8))
-        tk.Label(state_card, text="ACTIVE FLOW & STATUS", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 10, "bold")).pack(anchor=tk.W)
+        # 2. Compact Status Strip
+        state_card = tk.Frame(self.root, bg=COLORS["card"], padx=10, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
+        state_card.pack(fill=tk.X, padx=6, pady=(0, 4))
         self.lbl_state_info = tk.Label(
             state_card,
             text="Game: -  |  Backend: -  |  Elapsed: 0.0s\nLast Rule: -",
             bg=COLORS["card"],
             fg=COLORS["fg"],
             justify=tk.LEFT,
-            font=("Consolas", 9),
+            font=("Consolas", 8),
         )
-        self.lbl_state_info.pack(anchor=tk.W, pady=(6, 0))
+        self.lbl_state_info.pack(anchor=tk.W)
 
-        rules_card = tk.Frame(left, bg=COLORS["card"], padx=12, pady=10, highlightbackground=COLORS["border"], highlightthickness=1)
-        rules_card.pack(fill=tk.BOTH, expand=True)
-        tk.Label(rules_card, text="FLOW RULES (flow.json)", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 10, "bold")).pack(anchor=tk.W, pady=(0, 6))
+        # 3. Main Body: Tabbed Notebook so nothing clips inside narrow 1v1 side pane
+        style = ttk.Style()
+        style.configure("Dark.TNotebook", background=COLORS["bg"], borderwidth=0)
+        style.configure("Dark.TNotebook.Tab", padding=(10, 4))
+        self.notebook = ttk.Notebook(self.root, style="Dark.TNotebook")
+        self.notebook.pack(fill=tk.BOTH, expand=True, padx=6, pady=(0, 4))
+
+        # Tab 1: Flow Rules + Live Logs (default view, zero horizontal overflow)
+        tab_main = tk.Frame(self.notebook, bg=COLORS["bg"])
+        self.notebook.add(tab_main, text="📜 Rules & Logs")
+
+        rules_card = tk.Frame(tab_main, bg=COLORS["card"], padx=8, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
+        rules_card.pack(fill=tk.BOTH, expand=True, pady=(4, 4))
+        tk.Label(rules_card, text="FLOW RULES (flow.json)", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 9, "bold")).pack(anchor=tk.W, pady=(0, 4))
         r_wrap = tk.Frame(rules_card, bg=COLORS["card"])
         r_wrap.pack(fill=tk.BOTH, expand=True)
-        self.rules_tree = ttk.Treeview(r_wrap, columns=("prio", "rule_id", "name", "enabled"), show="headings")
-        for col, title, w in [("prio", "Prio", 55), ("rule_id", "Rule ID", 130), ("name", "Description", 180), ("enabled", "Active", 65)]:
+        self.rules_tree = ttk.Treeview(r_wrap, columns=("prio", "rule_id", "name", "enabled"), show="headings", height=10)
+        for col, title, w, stretch in [
+            ("prio", "Prio", 42, False),
+            ("rule_id", "Rule ID", 150, False),
+            ("name", "Description", 260, True),
+            ("enabled", "On", 42, False),
+        ]:
             self.rules_tree.heading(col, text=title)
-            self.rules_tree.column(col, width=w, minwidth=45, anchor=tk.W)
+            self.rules_tree.column(col, width=w, minwidth=36, stretch=stretch, anchor=tk.W)
         r_scroll = ttk.Scrollbar(r_wrap, orient=tk.VERTICAL, command=self.rules_tree.yview)
         self.rules_tree.configure(yscrollcommand=r_scroll.set)
         self.rules_tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         r_scroll.pack(side=tk.RIGHT, fill=tk.Y)
 
-        right = tk.Frame(body, bg=COLORS["bg"])
-        right.grid(row=0, column=1, sticky=tk.NSEW, padx=(6, 0))
-
-        preview_card = tk.Frame(right, bg=COLORS["card"], padx=12, pady=8, highlightbackground=COLORS["border"], highlightthickness=1)
-        preview_card.pack(fill=tk.X, pady=(0, 8))
-        p_hdr = tk.Frame(preview_card, bg=COLORS["card"])
-        p_hdr.pack(fill=tk.X)
-        tk.Label(p_hdr, text="LIVE MINI-VIEW (16:9)", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 10, "bold")).pack(side=tk.LEFT)
-        ttk.Checkbutton(p_hdr, text="Enable Preview", variable=self.live_preview_enabled).pack(side=tk.RIGHT)
-        self.preview_canvas = tk.Canvas(preview_card, width=352, height=198, bg="#050810", highlightthickness=0)
-        self.preview_canvas.pack(pady=(6, 2))
-
-        log_card = tk.Frame(right, bg=COLORS["card"], padx=12, pady=8, highlightbackground=COLORS["border"], highlightthickness=1)
-        log_card.pack(fill=tk.BOTH, expand=True, pady=(0, 8))
+        log_card = tk.Frame(tab_main, bg=COLORS["card"], padx=8, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
+        log_card.pack(fill=tk.BOTH, expand=False, pady=(0, 4))
         l_hdr = tk.Frame(log_card, bg=COLORS["card"])
-        l_hdr.pack(fill=tk.X, pady=(0, 4))
-        tk.Label(l_hdr, text="LIVE LOG STREAM", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 10, "bold")).pack(side=tk.LEFT)
-        log_cmb = ttk.Combobox(l_hdr, textvariable=self.log_filter_var, values=["ALL", "INFO", "WARN", "ERROR"], state="readonly", width=8)
+        l_hdr.pack(fill=tk.X, pady=(0, 3))
+        tk.Label(l_hdr, text="LIVE LOG STREAM", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT)
+        log_cmb = ttk.Combobox(l_hdr, textvariable=self.log_filter_var, values=["ALL", "INFO", "WARN", "ERROR"], state="readonly", width=7)
         log_cmb.pack(side=tk.RIGHT)
         log_cmb.bind("<<ComboboxSelected>>", lambda _e: self._render_logs())
         l_wrap = tk.Frame(log_card, bg=COLORS["card"])
         l_wrap.pack(fill=tk.BOTH, expand=True)
-        self.log_text = tk.Text(l_wrap, height=7, bg="#050810", fg=COLORS["fg"], insertbackground=COLORS["fg"], font=("Consolas", 8), borderwidth=0, wrap=tk.WORD, state=tk.DISABLED)
+        self.log_text = tk.Text(l_wrap, height=8, bg="#050810", fg=COLORS["fg"], insertbackground=COLORS["fg"], font=("Consolas", 8), borderwidth=0, wrap=tk.WORD, state=tk.DISABLED)
         l_scroll = ttk.Scrollbar(l_wrap, orient=tk.VERTICAL, command=self.log_text.yview)
         self.log_text.configure(yscrollcommand=l_scroll.set)
         self.log_text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         l_scroll.pack(side=tk.RIGHT, fill=tk.Y)
 
-        inc_card = tk.Frame(right, bg=COLORS["card"], padx=12, pady=8, highlightbackground=COLORS["border"], highlightthickness=1)
-        inc_card.pack(fill=tk.X)
+        # Tab 2: Preview & Incidents (out of the way during 1v1!)
+        tab_extra = tk.Frame(self.notebook, bg=COLORS["bg"])
+        self.notebook.add(tab_extra, text="👁 Preview & Incidents")
+
+        preview_card = tk.Frame(tab_extra, bg=COLORS["card"], padx=8, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
+        preview_card.pack(fill=tk.X, pady=(4, 4))
+        p_hdr = tk.Frame(preview_card, bg=COLORS["card"])
+        p_hdr.pack(fill=tk.X)
+        tk.Label(p_hdr, text="LIVE MINI-VIEW (16:9)", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT)
+        ttk.Checkbutton(p_hdr, text="Enable Preview", variable=self.live_preview_enabled).pack(side=tk.RIGHT)
+        self.preview_canvas = tk.Canvas(preview_card, width=320, height=180, bg="#050810", highlightthickness=0)
+        self.preview_canvas.pack(pady=(6, 2))
+
+        inc_card = tk.Frame(tab_extra, bg=COLORS["card"], padx=8, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
+        inc_card.pack(fill=tk.BOTH, expand=True)
         i_hdr = tk.Frame(inc_card, bg=COLORS["card"])
         i_hdr.pack(fill=tk.X)
-        tk.Label(i_hdr, text="RECENT INCIDENTS", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 10, "bold")).pack(side=tk.LEFT)
+        tk.Label(i_hdr, text="RECENT INCIDENTS", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT)
         ttk.Button(i_hdr, text="Open Folder", command=self._open_selected_incident).pack(side=tk.RIGHT)
-        self.incident_list = tk.Listbox(inc_card, height=4, bg="#050810", fg="#FBBF24", font=("Consolas", 8), borderwidth=0)
-        self.incident_list.pack(fill=tk.X, pady=(4, 0))
+        self.incident_list = tk.Listbox(inc_card, height=8, bg="#050810", fg="#FBBF24", font=("Consolas", 8), borderwidth=0)
+        self.incident_list.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
 
-        # 3. Bottom Quick Tools Bar
-        bottom = tk.Frame(self.root, bg=COLORS["card"], padx=12, pady=8, highlightbackground=COLORS["border"], highlightthickness=1)
-        bottom.pack(fill=tk.X, padx=10, pady=(4, 10))
-        ttk.Button(bottom, text="➕ New Game", command=self._open_new_game_modal).pack(side=tk.LEFT, padx=3)
-        ttk.Button(bottom, text="📜 Flow Editor", command=self._open_flow_editor).pack(side=tk.LEFT, padx=3)
-        ttk.Button(bottom, text="🤖 Auto-Explore", command=self._open_auto_explore_modal).pack(side=tk.LEFT, padx=3)
-        ttk.Button(bottom, text="🎯 ROI Calibrator", command=lambda: self._launch_tool("tools/roi_calibrator.py")).pack(side=tk.LEFT, padx=3)
-        ttk.Button(bottom, text="✂️ Asset Cropper", command=lambda: self._launch_tool("tools/asset_cropper.py")).pack(side=tk.LEFT, padx=3)
-        ttk.Button(bottom, text="❓ Guide", command=self._open_guide_modal).pack(side=tk.LEFT, padx=3)
-        ttk.Button(bottom, text=f"🔄 Update (v{APP_VERSION})", command=self._check_updates).pack(side=tk.LEFT, padx=3)
+        # 4. Bottom Quick Tools Bar (2 compact rows so EVERY button stays visible)
+        bottom = tk.Frame(self.root, bg=COLORS["card"], padx=8, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
+        bottom.pack(fill=tk.X, padx=6, pady=(0, 6))
+
+        b_row1 = tk.Frame(bottom, bg=COLORS["card"])
+        b_row1.pack(fill=tk.X, pady=(0, 3))
+        self._make_btn(b_row1, "🤖 Auto-Explore", COLORS["accent"], "#082F49", self._open_auto_explore_modal).pack(side=tk.LEFT, padx=(0, 4))
+        ttk.Button(b_row1, text="➕ New Game", command=self._open_new_game_modal).pack(side=tk.LEFT, padx=2)
+        ttk.Button(b_row1, text="📜 Flow Editor", command=self._open_flow_editor).pack(side=tk.LEFT, padx=2)
 
         dry_on = bool(self.settings["safety"].get("dry_run", True))
-        dry_lbl = "DRY-RUN: ON (Safe)" if dry_on else "DRY-RUN: OFF (LIVE)"
+        dry_lbl = "DRY-RUN: ON" if dry_on else "LIVE"
         if not dry_on and not is_running_as_admin():
-            dry_lbl += " | ⚠ RUN AS ADMIN"
-        tk.Label(bottom, text=dry_lbl, bg=COLORS["card"], fg=COLORS["green"] if dry_on else COLORS["red"], font=("Segoe UI", 9, "bold")).pack(side=tk.RIGHT)
+            dry_lbl += " | ADMIN!"
+        tk.Label(b_row1, text=dry_lbl, bg=COLORS["card"], fg=COLORS["green"] if dry_on else COLORS["red"], font=("Segoe UI", 8, "bold")).pack(side=tk.RIGHT)
+
+        b_row2 = tk.Frame(bottom, bg=COLORS["card"])
+        b_row2.pack(fill=tk.X)
+        ttk.Button(b_row2, text="🎯 ROI Calibrator", command=lambda: self._launch_tool("tools/roi_calibrator.py")).pack(side=tk.LEFT, padx=(0, 3))
+        ttk.Button(b_row2, text="✂️ Asset Cropper", command=lambda: self._launch_tool("tools/asset_cropper.py")).pack(side=tk.LEFT, padx=3)
+        ttk.Button(b_row2, text="❓ Guide", command=self._open_guide_modal).pack(side=tk.LEFT, padx=3)
+        ttk.Button(b_row2, text=f"🔄 v{APP_VERSION}", command=self._check_updates).pack(side=tk.RIGHT)
 
     @staticmethod
     def _make_btn(parent: tk.Widget, text: str, bg: str, fg: str, cmd: Any) -> tk.Button:
@@ -637,6 +649,10 @@ class DashboardApp:
         user32.SetWindowPos(hwnd, 0, wx, wy, game_w, game_h, 0x0004 | 0x0040)
         self._last_docked_zone = (wx, wy + game_h, game_w, max(0, wh - game_h))
         self._append_log("INFO", f"Snap 1v1 OK: '{title}' bên trái ({game_w}x{game_h}), Dashboard bên phải ({dash_w}x{wh}).")
+        # Auto-fill empty bottom-left strip with Auto-Explore console so no desktop/VS Code peeks through.
+        existing = getattr(self, "_explore_win", None)
+        if self._last_docked_zone[3] >= 220 and (existing is None or not existing.winfo_exists()):
+            self._open_auto_explore_modal()
 
     def _restore_windows_layout(self) -> None:
         """Restore Dashboard and game window back to their positions before Snap 1v1."""
@@ -656,7 +672,12 @@ class DashboardApp:
 
     def _open_auto_explore_modal(self) -> None:
         """Open a dedicated dark UI control panel to run autonomous exploration & planning."""
+        existing = getattr(self, "_explore_win", None)
+        if existing is not None and existing.winfo_exists():
+            existing.lift()
+            return
         win = tk.Toplevel(self.root)
+        self._explore_win = win
         win.title("Autonomous Explorer & Planner — Reverse: 1999")
         docked = getattr(self, "_last_docked_zone", None)
         if docked and docked[3] >= 220:
