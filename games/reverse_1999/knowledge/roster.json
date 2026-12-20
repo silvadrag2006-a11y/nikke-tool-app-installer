@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "notes": "Auto-scanned Reverse: 1999 Crew roster.",
+  "characters": [
+    {
+      "name": "6",
+      "afflatus": "intellect",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": [
+        "Support",
+        "DPS",
+        "Remove Debuffs",
+        "Eureka"
+      ]
+    }
+  ]
+}

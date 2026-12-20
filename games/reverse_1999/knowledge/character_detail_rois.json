@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "source": "User-annotated Reverse: 1999 Character Detail screen ('6', 2026-12-20)",
+  "notes": "Fixed template shared by ALL Arcanists. Used by r1999_crew_scanner.py --deep and future R1999-P5 upgrade farmer.",
+  "navigation": {
+    "back_button": [0.015, 0.032, 0.060, 0.105],
+    "level_plus_button": [0.742, 0.195, 0.788, 0.295],
+    "insight_plus_button": [0.942, 0.195, 0.985, 0.295],
+    "resonance_button": [0.835, 0.805, 0.985, 0.935]
+  },
+  "fields": {
+    "afflatus": [0.025, 0.165, 0.165, 0.355],
+    "rarity_stars": [0.025, 0.380, 0.185, 0.435],
+    "name": [0.025, 0.440, 0.110, 0.510],
+    "bond": [0.025, 0.545, 0.300, 0.590],
+    "role_tags": [0.025, 0.610, 0.340, 0.665],
+    "personal_stats": [0.025, 0.695, 0.350, 0.935],
+    "level": [0.630, 0.195, 0.790, 0.300],
+    "insight": [0.795, 0.195, 0.988, 0.300],
+    "inheritance": [0.630, 0.325, 0.955, 0.380],
+    "skill_cards": [0.700, 0.405, 0.930, 0.615],
+    "euphoria": [0.635, 0.695, 0.825, 0.790],
+    "psychube": [0.830, 0.655, 0.988, 0.790],
+    "portrait": [0.635, 0.805, 0.830, 0.935],
+    "resonance": [0.835, 0.805, 0.988, 0.935]
+  }
+}

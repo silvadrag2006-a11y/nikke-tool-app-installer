@@ -155,6 +155,62 @@ def _extract_grid_with_ocr(ocr_engine: Any, frame: np.ndarray) -> list[dict[str,
     return chars
 
 
+def _extract_detail_with_gemini(provider: GeminiVisionProvider, frame: np.ndarray) -> dict[str, Any]:
+    import urllib.request
+
+    b64 = encode_frame_jpeg_base64(frame, max_width=1024, jpeg_quality=82)
+    prompt = (
+        "Read this Reverse: 1999 Character Detail screen and return ONLY a single valid JSON object (no markdown):\n"
+        "{\n"
+        '  "name": "Character Name",\n'
+        '  "afflatus": "star|mineral|beast|plant|spirit|intellect|unknown",\n'
+        '  "rarity": 6,\n'
+        '  "insight": 3,\n'
+        '  "level": 30,\n'
+        '  "max_level": 60,\n'
+        '  "bond_pct": 100,\n'
+        '  "roles": ["Support", "DPS", "Remove Debuffs", "Eureka"],\n'
+        '  "stats": {"atk": 1564, "hp": 9277, "reality_def": 759, "mental_def": 799, "crit_technique": 420},\n'
+        '  "inheritance": "Passive title if readable",\n'
+        '  "euphoria_unlocked": false,\n'
+        '  "psychube_lv": 50,\n'
+        '  "resonance_lv": 10,\n'
+        '  "resonance_red_dot": true,\n'
+        '  "portrait": 0\n'
+        "}\n"
+        "Note on Name: read the character name located DIRECTLY below the rarity stars (next to the small white bust icon). "
+        "NEVER put a role tag (like 'Support', 'DPS', 'Healer', 'Defense') as the character name.\n"
+        "Note on Insight: 0=none, 1=one triangle, 2=two triangles, 3=three gold triangles. "
+        "Count rarity stars carefully (2..6). If a numeric field is unreadable use 0."
+    )
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{provider.model}:generateContent?key={provider.api_key}"
+    )
+    body = {
+        "contents": [
+            {
+                "parts": [
+                    {"text": prompt},
+                    {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
+                ]
+            }
+        ],
+        "generationConfig": {"temperature": 0.0, "responseMimeType": "application/json"},
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=provider.timeout_sec) as resp:
+        raw = json.loads(resp.read().decode("utf-8"))
+    parts = raw.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    text = "".join(str(p.get("text", "")) for p in parts)
+    return parse_json_object(text)
+
+
 def _merge_roster(roster_path: Path, discovered: list[dict[str, Any]]) -> tuple[int, int]:
     if roster_path.exists():
         data = json.loads(roster_path.read_text(encoding="utf-8-sig"))
@@ -189,15 +245,18 @@ def _merge_roster(roster_path: Path, discovered: list[dict[str, Any]]) -> tuple[
             added += 1
         else:
             cur = by_name[key]
-            # Upgrade unknown fields if newer scan captured richer values.
+            # Upgrade unknown/missing fields if newer scan captured richer values.
             if cur.get("afflatus", "unknown") == "unknown" and item.get("afflatus", "unknown") != "unknown":
                 cur["afflatus"] = str(item["afflatus"]).lower()
-            if int(item.get("insight", 0) or 0) > int(cur.get("insight", 0) or 0):
-                cur["insight"] = int(item["insight"])
-            if int(item.get("level", 0) or 0) > int(cur.get("level", 0) or 0):
-                cur["level"] = int(item["level"])
-            if int(item.get("rarity", 0) or 0) > int(cur.get("rarity", 0) or 0):
-                cur["rarity"] = int(item["rarity"])
+            for num_k in ("insight", "level", "max_level", "rarity", "bond_pct", "psychube_lv", "resonance_lv", "portray", "portrait"):
+                new_v = item.get(num_k)
+                if new_v is not None and int(new_v or 0) > int(cur.get(num_k, 0) or 0):
+                    cur[num_k] = int(new_v)
+            for rich_k in ("stats", "inheritance", "euphoria_unlocked", "resonance_red_dot"):
+                if rich_k in item and item[rich_k] not in (None, "", {}):
+                    cur[rich_k] = item[rich_k]
+            if item.get("roles"):
+                cur["roles"] = list(item["roles"])
 
     data["characters"] = existing_list
     roster_path.parent.mkdir(parents=True, exist_ok=True)
@@ -215,6 +274,12 @@ def main() -> int:
     parser.add_argument("--hwnd", type=int, default=0, help="Explicit embedded HWND if running inside Dashboard")
     parser.add_argument("--max-scrolls", type=int, default=18, help="Max vertical scroll pages")
     parser.add_argument("--settle-sec", type=float, default=0.75)
+    parser.add_argument(
+        "--deep",
+        action="store_true",
+        help="Deep-scan Character Detail screen (stats, bond, inheritance, euphoria, psychube, resonance) stepping via swipe",
+    )
+    parser.add_argument("--max-chars", type=int, default=120, help="Safety cap for --deep character count")
     args = parser.parse_args()
 
     game_dir = ROOT / "games" / args.game_id
@@ -273,6 +338,80 @@ def main() -> int:
             time.sleep(0.02)
         time.sleep(0.10)  # kill scroll momentum
         user32.mouse_event(0x0004, 0, 0, 0, 0)
+
+    if args.deep:
+        if provider is None:
+            print("ERROR: --deep requires --mode gemini (with GEMINI_API_KEY in .env).")
+            return 1
+        print(f"Deep Crew Scanner started (max_chars={args.max_chars}). Stand on any Character Detail screen. Press F8 to STOP.")
+        seen_names: set[str] = set()
+        total_added = 0
+        total_chars = 0
+        prev_frame: np.ndarray | None = None
+        stagnant = 0
+
+        def _next_char_swipe() -> None:
+            if _f8_pressed():
+                raise KeyboardInterrupt("F8 EMERGENCY STOP")
+            geom = _get_geom()
+            ensure_foreground(geom.hwnd)
+            cy = geom.client_top + int(round(0.45 * geom.client_height))
+            sx1 = geom.client_left + int(round(0.56 * geom.client_width))
+            sx2 = geom.client_left + int(round(0.28 * geom.client_width))
+            user32 = ctypes.windll.user32
+            user32.SetCursorPos(sx1, cy)
+            time.sleep(0.08)
+            user32.mouse_event(0x0002, 0, 0, 0, 0)
+            for i in range(1, 11):
+                if _f8_pressed():
+                    user32.mouse_event(0x0004, 0, 0, 0, 0)
+                    raise KeyboardInterrupt("F8 EMERGENCY STOP")
+                user32.SetCursorPos(int(sx1 + (sx2 - sx1) * (i / 10)), cy)
+                time.sleep(0.018)
+            time.sleep(0.08)
+            user32.mouse_event(0x0004, 0, 0, 0, 0)
+
+        try:
+            for idx in range(args.max_chars):
+                if _f8_pressed():
+                    print("EMERGENCY STOP: F8 pressed.")
+                    break
+                frame = _grab()
+                if prev_frame is not None:
+                    diff = compute_frame_diff(prev_frame, frame)
+                    if diff < 0.015:
+                        stagnant += 1
+                        if stagnant >= 2:
+                            print(f"Reached end of character list (diff={diff:.4f}).")
+                            break
+                    else:
+                        stagnant = 0
+                prev_frame = frame
+
+                detail = _extract_detail_with_gemini(provider, frame)
+                name = str(detail.get("name", "")).strip()
+                nkey = _norm_name(name)
+                if not nkey:
+                    print(f"[{idx}] unreadable name, stopping.")
+                    break
+                if nkey in seen_names:
+                    print(f"[{idx}] wrapped back to already-scanned '{name}'. Done!")
+                    break
+                seen_names.add(nkey)
+                added, total_chars = _merge_roster(roster_path, [detail])
+                total_added += added
+                print(
+                    f"[{idx}] {name} | {detail.get('rarity', '?')}* {detail.get('afflatus', '?')} "
+                    f"I{detail.get('insight', 0)} Lv.{detail.get('level', 0)} "
+                    f"Bond={detail.get('bond_pct', 0)}% Res=Lv.{detail.get('resonance_lv', 0)} "
+                    f"Psychube=Lv.{detail.get('psychube_lv', 0)} (roster={total_chars})"
+                )
+                _next_char_swipe()
+                time.sleep(args.settle_sec)
+        except KeyboardInterrupt as exc:
+            print(f"STOPPED: {exc}")
+        print(f"DEEP SCAN DONE! Scanned={len(seen_names)}, added={total_added}, total={total_chars} -> {roster_path}")
+        return 0
 
     print(f"Crew Scanner started (mode={args.mode}). Open 'Crew' grid first. Press F8 anytime to STOP.")
     prev_frame: np.ndarray | None = None
