@@ -71,15 +71,6 @@
       "roles": []
     },
     {
-      "name": "Unknown",
-      "afflatus": "plant",
-      "rarity": 6,
-      "insight": 0,
-      "level": 1,
-      "portray": 0,
-      "roles": []
-    },
-    {
       "name": "Willow",
       "afflatus": "star",
       "rarity": 6,
@@ -170,17 +161,8 @@
       "roles": []
     },
     {
-      "name": "Draft",
-      "afflatus": "spirit",
-      "rarity": 6,
-      "insight": 3,
-      "level": 1,
-      "portray": 0,
-      "roles": []
-    },
-    {
       "name": "Liang Yue",
-      "afflatus": "unknown",
+      "afflatus": "plant",
       "rarity": 6,
       "insight": 3,
       "level": 30,
@@ -189,7 +171,7 @@
     },
     {
       "name": "Flutterpage",
-      "afflatus": "unknown",
+      "afflatus": "star",
       "rarity": 6,
       "insight": 3,
       "level": 30,
@@ -198,7 +180,7 @@
     },
     {
       "name": "Paper Heron",
-      "afflatus": "unknown",
+      "afflatus": "beast",
       "rarity": 6,
       "insight": 3,
       "level": 30,
@@ -207,7 +189,7 @@
     },
     {
       "name": "Marsha",
-      "afflatus": "unknown",
+      "afflatus": "mineral",
       "rarity": 6,
       "insight": 3,
       "level": 30,
@@ -216,7 +198,7 @@
     },
     {
       "name": "Recoleta",
-      "afflatus": "unknown",
+      "afflatus": "mineral",
       "rarity": 6,
       "insight": 3,
       "level": 30,
@@ -225,7 +207,7 @@
     },
     {
       "name": "Semmelweis",
-      "afflatus": "unknown",
+      "afflatus": "star",
       "rarity": 6,
       "insight": 3,
       "level": 30,
@@ -335,7 +317,7 @@
       "name": "J",
       "afflatus": "beast",
       "rarity": 6,
-      "insight": 1,
+      "insight": 2,
       "level": 10,
       "portray": 0,
       "roles": []
@@ -345,16 +327,7 @@
       "afflatus": "star",
       "rarity": 5,
       "insight": 0,
-      "level": 1,
-      "portray": 0,
-      "roles": []
-    },
-    {
-      "name": "Dice",
-      "afflatus": "star",
-      "rarity": 5,
-      "insight": 0,
-      "level": 1,
+      "level": 30,
       "portray": 0,
       "roles": []
     },
@@ -372,12 +345,480 @@
       "afflatus": "mineral",
       "rarity": 5,
       "insight": 0,
-      "level": 1,
+      "level": 20,
       "portray": 0,
       "roles": []
     },
     {
       "name": "Click",
+      "afflatus": "mineral",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Regulus",
+      "afflatus": "beast",
+      "rarity": 6,
+      "insight": 3,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Lorelei",
+      "afflatus": "spirit",
+      "rarity": 6,
+      "insight": 3,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Windsong",
+      "afflatus": "star",
+      "rarity": 6,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Charlie",
+      "afflatus": "star",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Name Day",
+      "afflatus": "star",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Brimley",
+      "afflatus": "star",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "X",
+      "afflatus": "intellect",
+      "rarity": 5,
+      "insight": 0,
+      "level": 40,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Sweetheart",
+      "afflatus": "beast",
+      "rarity": 5,
+      "insight": 0,
+      "level": 13,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "APPLe",
+      "afflatus": "star",
+      "rarity": 4,
+      "insight": 1,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Pavia",
+      "afflatus": "plant",
+      "rarity": 4,
+      "insight": 1,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Mr. Duncan",
+      "afflatus": "spirit",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "La Source",
+      "afflatus": "unknown",
+      "rarity": 4,
+      "insight": 1,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Leilani",
+      "afflatus": "unknown",
+      "rarity": 4,
+      "insight": 1,
+      "level": 20,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Bunny Bunny",
+      "afflatus": "unknown",
+      "rarity": 4,
+      "insight": 1,
+      "level": 13,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Eagle",
+      "afflatus": "unknown",
+      "rarity": 4,
+      "insight": 1,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Pioneer",
+      "afflatus": "unknown",
+      "rarity": 3,
+      "insight": 1,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Avgust",
+      "afflatus": "plant",
+      "rarity": 5,
+      "insight": 1,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Erick",
+      "afflatus": "star",
+      "rarity": 4,
+      "insight": 1,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "The Fool",
+      "afflatus": "star",
+      "rarity": 4,
+      "insight": 1,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Twins Sleep",
+      "afflatus": "spirit",
+      "rarity": 4,
+      "insight": 1,
+      "level": 25,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "ONiON",
+      "afflatus": "mineral",
+      "rarity": 4,
+      "insight": 1,
+      "level": 23,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Nick Bottom",
+      "afflatus": "beast",
+      "rarity": 4,
+      "insight": 1,
+      "level": 22,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Poltergeist",
+      "afflatus": "spirit",
+      "rarity": 4,
+      "insight": 1,
+      "level": 20,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "John Titor",
+      "afflatus": "intellect",
+      "rarity": 4,
+      "insight": 1,
+      "level": 20,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Lilya",
+      "afflatus": "star",
+      "rarity": 6,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Sputnik",
+      "afflatus": "plant",
+      "rarity": 4,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Bkornblume",
+      "afflatus": "star",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Alexios",
+      "afflatus": "unknown",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Buddy Fairchild",
+      "afflatus": "unknown",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Loggerhead",
+      "afflatus": "unknown",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Yenisei",
+      "afflatus": "unknown",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Ulu",
+      "afflatus": "unknown",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Blonney",
+      "afflatus": "star",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Tennant",
+      "afflatus": "beast",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Satsuki",
+      "afflatus": "plant",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Baby Blue",
+      "afflatus": "star",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Desert Flannel",
+      "afflatus": "beast",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Horropedia",
+      "afflatus": "mineral",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Barbara",
+      "afflatus": "spirit",
+      "rarity": 4,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Matilda",
+      "afflatus": "star",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Necrologist",
+      "afflatus": "mineral",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Balloon Party",
+      "afflatus": "mineral",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Mesmer Jr.",
+      "afflatus": "spirit",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Rabies",
+      "afflatus": "plant",
+      "rarity": 4,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "TTT",
+      "afflatus": "unknown",
+      "rarity": 4,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Cristallo",
+      "afflatus": "unknown",
+      "rarity": 4,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Mondlicht",
+      "afflatus": "unknown",
+      "rarity": 4,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Oliver Fog",
+      "afflatus": "unknown",
+      "rarity": 4,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Зима",
+      "afflatus": "unknown",
+      "rarity": 4,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "White Rum",
+      "afflatus": "unknown",
+      "rarity": 4,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Darley Clatter",
+      "afflatus": "beast",
+      "rarity": 4,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Bette",
       "afflatus": "mineral",
       "rarity": 4,
       "insight": 0,
@@ -386,7 +827,25 @@
       "roles": []
     },
     {
-      "name": "Layer",
+      "name": "aliEn T",
+      "afflatus": "star",
+      "rarity": 4,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Door",
+      "afflatus": "plant",
+      "rarity": 4,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Ms. Radio",
       "afflatus": "spirit",
       "rarity": 4,
       "insight": 0,

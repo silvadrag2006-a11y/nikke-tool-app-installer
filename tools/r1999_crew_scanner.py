@@ -62,6 +62,14 @@ IGNORE_OCR_LABELS = frozenset(
         "plant",
         "spirit",
         "intellect",
+        "unknown",
+        "draft",
+        "dice",
+        "layer",
+        "wilderness",
+        "zanj",
+        "horus",
+        "appledore",
     }
 )
 
