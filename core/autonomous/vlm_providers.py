@@ -6,10 +6,42 @@ import base64
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
+
+
+def urlopen_json_with_retry(
+    req: urllib.request.Request,
+    timeout_sec: float = 30.0,
+    max_retries: int = 4,
+    base_delay_sec: float = 2.0,
+) -> dict[str, Any]:
+    """Execute an HTTP JSON request with exponential backoff on transient 429/5xx errors."""
+    retryable_codes = {429, 500, 502, 503, 504}
+    last_exc: Exception | None = None
+    for attempt in range(max_retries):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if exc.code not in retryable_codes or attempt == max_retries - 1:
+                raise
+            wait = base_delay_sec * (2 ** attempt)
+            print(f"  [retry {attempt + 1}/{max_retries - 1}] HTTP {exc.code}, waiting {wait:.1f}s...")
+            time.sleep(wait)
+        except urllib.error.URLError as exc:
+            last_exc = exc
+            if attempt == max_retries - 1:
+                raise
+            wait = base_delay_sec * (2 ** attempt)
+            print(f"  [retry {attempt + 1}/{max_retries - 1}] network error, waiting {wait:.1f}s...")
+            time.sleep(wait)
+    assert last_exc is not None
+    raise last_exc
 
 import cv2
 import numpy as np
@@ -180,8 +212,7 @@ class GeminiVisionProvider:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout_sec) as resp:
-                raw_resp = json.loads(resp.read().decode("utf-8"))
+            raw_resp = urlopen_json_with_retry(req, timeout_sec=self.timeout_sec)
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="ignore")[:300]
             raise RuntimeError(f"Gemini API HTTP {exc.code}: {detail}") from exc

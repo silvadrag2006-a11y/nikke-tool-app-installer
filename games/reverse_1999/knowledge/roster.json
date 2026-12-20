@@ -15,6 +15,384 @@
         "Remove Debuffs",
         "Eureka"
       ]
+    },
+    {
+      "name": "Ezio Auditore",
+      "afflatus": "star",
+      "rarity": 6,
+      "insight": 3,
+      "level": 60,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Nautika",
+      "afflatus": "spirit",
+      "rarity": 6,
+      "insight": 3,
+      "level": 60,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Sentinel",
+      "afflatus": "mineral",
+      "rarity": 6,
+      "insight": 3,
+      "level": 60,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Ulrich",
+      "afflatus": "plant",
+      "rarity": 6,
+      "insight": 3,
+      "level": 60,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Beryl",
+      "afflatus": "plant",
+      "rarity": 6,
+      "insight": 3,
+      "level": 60,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Rubuska",
+      "afflatus": "mineral",
+      "rarity": 6,
+      "insight": 3,
+      "level": 60,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Unknown",
+      "afflatus": "plant",
+      "rarity": 6,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Willow",
+      "afflatus": "star",
+      "rarity": 6,
+      "insight": 3,
+      "level": 60,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Anjo Nala",
+      "afflatus": "star",
+      "rarity": 6,
+      "insight": 3,
+      "level": 60,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Lucy",
+      "afflatus": "star",
+      "rarity": 6,
+      "insight": 3,
+      "level": 60,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Kakania",
+      "afflatus": "star",
+      "rarity": 6,
+      "insight": 2,
+      "level": 40,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Tooth Fairy",
+      "afflatus": "star",
+      "rarity": 6,
+      "insight": 2,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Jiu Niangzi",
+      "afflatus": "mineral",
+      "rarity": 6,
+      "insight": 3,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Spathodea",
+      "afflatus": "mineral",
+      "rarity": 6,
+      "insight": 3,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Getian",
+      "afflatus": "plant",
+      "rarity": 6,
+      "insight": 3,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Centurion",
+      "afflatus": "beast",
+      "rarity": 6,
+      "insight": 3,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Pickles",
+      "afflatus": "spirit",
+      "rarity": 6,
+      "insight": 3,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Draft",
+      "afflatus": "spirit",
+      "rarity": 6,
+      "insight": 3,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Liang Yue",
+      "afflatus": "unknown",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Flutterpage",
+      "afflatus": "unknown",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Paper Heron",
+      "afflatus": "unknown",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Marsha",
+      "afflatus": "unknown",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Recoleta",
+      "afflatus": "unknown",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Semmelweis",
+      "afflatus": "unknown",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Isolde",
+      "afflatus": "spirit",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Marcus",
+      "afflatus": "plant",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Melania",
+      "afflatus": "beast",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Medicine Pocket",
+      "afflatus": "beast",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Ms. Moissan",
+      "afflatus": "mineral",
+      "rarity": 5,
+      "insight": 3,
+      "level": 40,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Dikke",
+      "afflatus": "beast",
+      "rarity": 5,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Vila",
+      "afflatus": "plant",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "37",
+      "afflatus": "star",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Jessica",
+      "afflatus": "plant",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Ms. NewBabel",
+      "afflatus": "mineral",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Sotheby",
+      "afflatus": "plant",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "J",
+      "afflatus": "beast",
+      "rarity": 6,
+      "insight": 1,
+      "level": 10,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Kanjira",
+      "afflatus": "star",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Dice",
+      "afflatus": "star",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Sonetto",
+      "afflatus": "mineral",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Diggers",
+      "afflatus": "mineral",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Click",
+      "afflatus": "mineral",
+      "rarity": 4,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
+    },
+    {
+      "name": "Layer",
+      "afflatus": "spirit",
+      "rarity": 4,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": []
     }
   ]
 }

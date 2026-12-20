@@ -31,6 +31,7 @@ from core.autonomous.vlm_providers import (  # noqa: E402
     GeminiVisionProvider,
     encode_frame_jpeg_base64,
     parse_json_object,
+    urlopen_json_with_retry,
 )
 from core.capture.window_capture import (  # noqa: E402
     WindowCapturer,
@@ -98,8 +99,7 @@ def _extract_bindings_with_gemini(provider: GeminiVisionProvider, frame: np.ndar
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=provider.timeout_sec) as resp:
-        raw = json.loads(resp.read().decode("utf-8"))
+    raw = urlopen_json_with_retry(req, timeout_sec=provider.timeout_sec)
     parts = raw.get("candidates", [{}])[0].get("content", {}).get("parts", [])
     text = "".join(str(p.get("text", "")) for p in parts)
     return parse_json_object(text)
