@@ -284,13 +284,17 @@ def main() -> int:
     parser.add_argument(
         "--deep",
         action="store_true",
-        help="Deep-scan Character Detail screen (stats, bond, inheritance, euphoria, psychube, resonance) stepping via swipe",
+        help="Deep-scan Character Detail screen (stats, bond, inheritance, euphoria, psychube, resonance)",
     )
     parser.add_argument("--max-chars", type=int, default=120, help="Safety cap for --deep character count")
+    parser.add_argument("--reset", action="store_true", help="Clear existing roster.json before scanning (fresh exact count)")
     args = parser.parse_args()
 
     game_dir = ROOT / "games" / args.game_id
     roster_path = game_dir / "knowledge" / "roster.json"
+    if args.reset and roster_path.exists():
+        roster_path.unlink()
+        print(f"Reset {roster_path} for a fresh scan.")
     meta = json.loads((game_dir / "game.json").read_text(encoding="utf-8-sig"))
     res = meta.get("target_resolution", {})
     tw, th = int(res.get("width", 1280)), int(res.get("height", 720))
@@ -354,29 +358,57 @@ def main() -> int:
         seen_names: set[str] = set()
         total_added = 0
         total_chars = 0
-        prev_frame: np.ndarray | None = None
-        stagnant = 0
+        chosen_method: dict[str, str] = {"name": ""}
 
-        def _next_char_swipe() -> None:
+        def _tap_vk(vk: int) -> None:
+            user32 = ctypes.windll.user32
+            scan = user32.MapVirtualKeyW(vk, 0)
+            user32.keybd_event(vk, scan, 0, 0)
+            time.sleep(0.05)
+            user32.keybd_event(vk, scan, 2, 0)
+
+        def _do_method(method: str) -> None:
             if _f8_pressed():
                 raise KeyboardInterrupt("F8 EMERGENCY STOP")
             geom = _get_geom()
             ensure_foreground(geom.hwnd)
-            cy = geom.client_top + int(round(0.45 * geom.client_height))
-            sx1 = geom.client_left + int(round(0.56 * geom.client_width))
-            sx2 = geom.client_left + int(round(0.28 * geom.client_width))
-            user32 = ctypes.windll.user32
-            user32.SetCursorPos(sx1, cy)
-            time.sleep(0.08)
-            user32.mouse_event(0x0002, 0, 0, 0, 0)
-            for i in range(1, 11):
-                if _f8_pressed():
-                    user32.mouse_event(0x0004, 0, 0, 0, 0)
-                    raise KeyboardInterrupt("F8 EMERGENCY STOP")
-                user32.SetCursorPos(int(sx1 + (sx2 - sx1) * (i / 10)), cy)
-                time.sleep(0.018)
-            time.sleep(0.08)
-            user32.mouse_event(0x0004, 0, 0, 0, 0)
+            if method == "right_key":
+                _tap_vk(0x27)  # VK_RIGHT
+            elif method == "d_key":
+                _tap_vk(0x44)  # 'D'
+            elif method == "wide_swipe":
+                cy = geom.client_top + int(round(0.45 * geom.client_height))
+                sx1 = geom.client_left + int(round(0.62 * geom.client_width))
+                sx2 = geom.client_left + int(round(0.14 * geom.client_width))
+                user32 = ctypes.windll.user32
+                user32.SetCursorPos(sx1, cy)
+                time.sleep(0.06)
+                user32.mouse_event(0x0002, 0, 0, 0, 0)
+                for i in range(1, 10):
+                    if _f8_pressed():
+                        user32.mouse_event(0x0004, 0, 0, 0, 0)
+                        raise KeyboardInterrupt("F8 EMERGENCY STOP")
+                    user32.SetCursorPos(int(sx1 + (sx2 - sx1) * (i / 9)), cy)
+                    time.sleep(0.012)
+                user32.mouse_event(0x0004, 0, 0, 0, 0)
+
+        def _advance_next_character(before_frame: np.ndarray) -> bool:
+            order = (
+                [chosen_method["name"]]
+                if chosen_method["name"]
+                else ["right_key", "wide_swipe", "d_key"]
+            )
+            for method in order:
+                _do_method(method)
+                time.sleep(args.settle_sec)
+                after = _grab()
+                diff = compute_frame_diff(before_frame, after)
+                if diff >= 0.025:
+                    if not chosen_method["name"]:
+                        chosen_method["name"] = method
+                        print(f"  -> Auto-selected next-character method: '{method}' (diff={diff:.3f})")
+                    return True
+            return False
 
         try:
             for idx in range(args.max_chars):
@@ -384,37 +416,27 @@ def main() -> int:
                     print("EMERGENCY STOP: F8 pressed.")
                     break
                 frame = _grab()
-                if prev_frame is not None:
-                    diff = compute_frame_diff(prev_frame, frame)
-                    if diff < 0.015:
-                        stagnant += 1
-                        if stagnant >= 2:
-                            print(f"Reached end of character list (diff={diff:.4f}).")
-                            break
-                    else:
-                        stagnant = 0
-                prev_frame = frame
-
                 detail = _extract_detail_with_gemini(provider, frame)
                 name = str(detail.get("name", "")).strip()
                 nkey = _norm_name(name)
                 if not nkey:
-                    print(f"[{idx}] unreadable name, stopping.")
+                    print(f"[{idx}] unreadable name, skipping advance.")
+                elif nkey in seen_names and len(seen_names) >= 3:
+                    print(f"[{idx}] wrapped back to already-scanned '{name}' after {len(seen_names)} characters. Done!")
                     break
-                if nkey in seen_names:
-                    print(f"[{idx}] wrapped back to already-scanned '{name}'. Done!")
+                elif nkey not in seen_names:
+                    seen_names.add(nkey)
+                    added, total_chars = _merge_roster(roster_path, [detail])
+                    total_added += added
+                    print(
+                        f"[{idx}] {name} | {detail.get('rarity', '?')}* {detail.get('afflatus', '?')} "
+                        f"I{detail.get('insight', 0)} Lv.{detail.get('level', 0)} "
+                        f"Bond={detail.get('bond_pct', 0)}% Res=Lv.{detail.get('resonance_lv', 0)} "
+                        f"Psychube=Lv.{detail.get('psychube_lv', 0)} (roster={total_chars})"
+                    )
+                if not _advance_next_character(frame):
+                    print("Could not advance to next character (tried right_key / wide_swipe / d_key). Stopping cleanly.")
                     break
-                seen_names.add(nkey)
-                added, total_chars = _merge_roster(roster_path, [detail])
-                total_added += added
-                print(
-                    f"[{idx}] {name} | {detail.get('rarity', '?')}* {detail.get('afflatus', '?')} "
-                    f"I{detail.get('insight', 0)} Lv.{detail.get('level', 0)} "
-                    f"Bond={detail.get('bond_pct', 0)}% Res=Lv.{detail.get('resonance_lv', 0)} "
-                    f"Psychube=Lv.{detail.get('psychube_lv', 0)} (roster={total_chars})"
-                )
-                _next_char_swipe()
-                time.sleep(args.settle_sec)
         except KeyboardInterrupt as exc:
             print(f"STOPPED: {exc}")
         print(f"DEEP SCAN DONE! Scanned={len(seen_names)}, added={total_added}, total={total_chars} -> {roster_path}")
