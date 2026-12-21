@@ -344,15 +344,15 @@ class DashboardApp:
         self.notebook = ttk.Notebook(sidebar, style="Dark.TNotebook")
         self.notebook.pack(fill=tk.BOTH, expand=True, pady=(0, 4))
 
-        # Tab 1: Inline Auto-Explore (Reverse: 1999 focused!)
-        tab_explore = tk.Frame(self.notebook, bg=COLORS["bg"])
-        self.notebook.add(tab_explore, text="🤖 Explore")
-        self._build_inline_explore_tab(tab_explore)
-
-        # Tab 2: Character Upgrade Planner (powered by Kornblume public JSON DB!)
+        # Tab 1: Character Upgrade Planner (default — powered by Kornblume public JSON DB!)
         tab_plan = tk.Frame(self.notebook, bg=COLORS["bg"])
         self.notebook.add(tab_plan, text="🎯 Build Plan")
         self._build_upgrade_planner_tab(tab_plan)
+
+        # Tab 2: Focused Goal-Route Explorer (clean, no legacy crew/summary clutter)
+        tab_explore = tk.Frame(self.notebook, bg=COLORS["bg"])
+        self.notebook.add(tab_explore, text="🤖 Explore")
+        self._build_inline_explore_tab(tab_explore)
 
         # Tab 3: Flow Rules + Live Logs
         tab_main = tk.Frame(self.notebook, bg=COLORS["bg"])
@@ -963,17 +963,9 @@ class DashboardApp:
             threading.Thread(target=_worker, daemon=True).start()
 
         b2 = tk.Frame(ctrl, bg=COLORS["card"])
-        b2.pack(fill=tk.X, pady=(2, 2))
-        ttk.Button(b2, text="⌨ Learn Keys", command=_run_key_learner).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 2))
-        ttk.Button(b2, text="👥 Scan Crew", command=lambda: _run_crew_scanner(False)).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=2)
-        ttk.Button(b2, text="🔬 Deep Crew", command=lambda: _run_crew_scanner(True)).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(2, 0))
-
-        b3 = tk.Frame(ctrl, bg=COLORS["card"])
-        b3.pack(fill=tk.X)
-        ttk.Button(b3, text="🧭 Coverage", command=lambda: _run_cli(["--coverage"], "COVERAGE")).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 2))
-        ttk.Button(b3, text="📊 Summary", command=lambda: _run_cli(["--summary"], "SUMMARY")).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=2)
-        ttk.Button(b3, text="📅 Plan", command=lambda: _run_cli(["--plan", "--stamina", "120", "--deficit", "dust"], "PLAN")).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=2)
-        ttk.Button(b3, text="🧩 Team", command=lambda: _run_cli(["--recommend-team"], "TEAM")).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(2, 0))
+        b2.pack(fill=tk.X, pady=(2, 0))
+        ttk.Button(b2, text="⌨ Learn Keys", command=_run_key_learner).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 3))
+        ttk.Button(b2, text="🧭 Coverage", command=lambda: _run_cli(["--coverage"], "COVERAGE")).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(3, 0))
 
     def _on_app_close(self) -> None:
         """Always stop explorer & detach embedded game window cleanly before closing Dashboard."""
