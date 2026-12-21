@@ -1,0 +1,963 @@
+"""Reverse: 1999 Companion Studio — PySide6 Art-Deco Dark-Gold Desktop UI."""
+
+from __future__ import annotations
+
+import json
+import os
+import queue
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+import webbrowser
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from PIL import Image
+from PySide6.QtCore import QEvent, Qt, QTimer, QUrl, Signal, QObject
+from PySide6.QtGui import QColor, QImage, QKeySequence, QPixmap, QShortcut
+from PySide6.QtWidgets import (
+    QApplication,
+    QCheckBox,
+    QComboBox,
+    QFrame,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QMessageBox,
+    QPushButton,
+    QSplitter,
+    QTableWidget,
+    QTableWidgetItem,
+    QTabWidget,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
+
+try:
+    from PySide6.QtWebEngineWidgets import QWebEngineView
+    HAS_WEBENGINE = True
+except Exception:
+    QWebEngineView = None  # type: ignore[assignment,misc]
+    HAS_WEBENGINE = False
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from core.autonomous import KornblumeDB
+from core.capture.window_capture import WindowCapturer, find_window, get_window_geometry
+from core.config_loader import ConfigManager
+from core.game_manager import GameManager
+from core.paths import ensure_user_data_seeded
+from core.version import APP_NAME, APP_VERSION
+from ui.dashboard import BotWorker, TelemetryEvent
+from ui.db_viewer import KORNBLUME_IMG_BASE, RARITY_COLORS, WEB_HUB_LINKS, open_web_app_window
+from ui.qt_theme import REVERSE_1999_QSS
+from ui.window_embedder import WindowEmbedder
+
+DATA_ROOT = ensure_user_data_seeded()
+
+
+class _Bridge(QObject):
+    """Thread-safe signal bridge from background worker threads to Qt UI."""
+
+    log_line = Signal(str)
+    portrait_ready = Signal(int, object)  # req_id, QImage
+    db_cli_done = Signal(str, bool)  # text, reload_names
+
+
+class GameViewportHost(QFrame):
+    """16:9 Win32 HWND container for Reverse: 1999 with automatic focus restoration."""
+
+    def __init__(self, embedder: WindowEmbedder, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.embedder = embedder
+        self.setObjectName("ViewportHost")
+        self.setAttribute(Qt.WidgetAttribute.WA_NativeWindow, True)
+
+        layout = QVBoxLayout(self)
+        layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.placeholder = QLabel(
+            "REVERSE: 1999 LIVE VIEWPORT\n\n"
+            "Tự động phát hiện & nhúng cửa sổ 'Reverse: 1999' khi game mở\n"
+            "Hoặc bấm '📌 Embed' trên thanh công cụ (tự scale chuẩn 16:9)"
+        )
+        self.placeholder.setObjectName("MutedText")
+        self.placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.placeholder)
+
+    def _physical_size(self) -> tuple[int, int]:
+        dpr = max(1.0, float(self.devicePixelRatioF()))
+        return (max(1, int(round(self.width() * dpr))), max(1, int(round(self.height() * dpr))))
+
+    def sync_embedded_size(self) -> None:
+        if self.embedder.is_embedded:
+            pw, ph = self._physical_size()
+            self.embedder.resize_to_fit(pw, ph, aspect=16.0 / 9.0)
+
+    def resizeEvent(self, event: Any) -> None:
+        super().resizeEvent(event)
+        self.sync_embedded_size()
+
+    def enterEvent(self, event: Any) -> None:
+        super().enterEvent(event)
+        self.embedder.focus_embedded()
+
+    def mousePressEvent(self, event: Any) -> None:
+        super().mousePressEvent(event)
+        self.embedder.focus_embedded()
+
+
+class Reverse1999StudioWindow(QMainWindow):
+    """Modern St. Pavlov Dark-Gold Studio for Reverse: 1999."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.setWindowTitle(f"{APP_NAME} v{APP_VERSION}")
+        self.resize(1500, 860)
+        self.setMinimumSize(1080, 680)
+
+        self.cfg = ConfigManager(DATA_ROOT)
+        self.settings = self.cfg.load_settings()
+        self.game_id = "reverse_1999"
+
+        self.cmd_queue: queue.Queue[str] = queue.Queue()
+        self.telemetry_queue: queue.Queue[TelemetryEvent] = queue.Queue()
+        self.worker: BotWorker | None = None
+        self.embedder = WindowEmbedder()
+        self._explore_proc: subprocess.Popen[str] | None = None
+        self._log_buffer: list[tuple[str, str, str]] = []
+        self._portrait_req_id = 0
+        self._bridge = _Bridge()
+
+        self._build_ui()
+        self._connect_signals()
+        self._load_flow_rules()
+        self._refresh_arcanists()
+
+        # Global F8 emergency stop inside window
+        QShortcut(QKeySequence("F8"), self, activated=self._emergency_stop_all)
+
+        # Periodic timers: telemetry poll, target badge, auto-embed watcher
+        self._telemetry_timer = QTimer(self)
+        self._telemetry_timer.timeout.connect(self._poll_telemetry)
+        self._telemetry_timer.start(180)
+
+        self._badge_timer = QTimer(self)
+        self._badge_timer.timeout.connect(self._check_target_badge)
+        self._badge_timer.start(1800)
+
+        QTimer.singleShot(600, self._auto_embed_tick)
+        self._auto_embed_timer = QTimer(self)
+        self._auto_embed_timer.timeout.connect(self._auto_embed_tick)
+        self._auto_embed_timer.start(2200)
+
+    def _build_ui(self) -> None:
+        central = QWidget()
+        self.setCentralWidget(central)
+        root_lay = QVBoxLayout(central)
+        root_lay.setContentsMargins(8, 8, 8, 8)
+        root_lay.setSpacing(6)
+
+        # 1. Top Command Ribbon
+        ribbon = QFrame()
+        ribbon.setObjectName("RibbonBar")
+        rib_lay = QHBoxLayout(ribbon)
+        rib_lay.setContentsMargins(10, 6, 10, 6)
+        rib_lay.setSpacing(8)
+
+        brand = QLabel(f"⚡ REVERSE: 1999 STUDIO  •  v{APP_VERSION}")
+        brand.setObjectName("BrandTitle")
+        rib_lay.addWidget(brand)
+
+        self.badge_gem = QLabel("GEM GUARD")
+        self.badge_gem.setObjectName("BadgeGreen")
+        rib_lay.addWidget(self.badge_gem)
+
+        self.badge_win = QLabel("TARGET: CHECKING")
+        self.badge_win.setObjectName("BadgeAmber")
+        rib_lay.addWidget(self.badge_win)
+
+        self.badge_bot = QLabel("IDLE")
+        self.badge_bot.setObjectName("BadgeNeutral")
+        rib_lay.addWidget(self.badge_bot)
+
+        rib_lay.addStretch(1)
+
+        self.btn_embed = QPushButton("📌 Embed")
+        self.btn_embed.setObjectName("GoldButton")
+        self.btn_embed.clicked.connect(lambda: self._embed_game_window(silent=False))
+        rib_lay.addWidget(self.btn_embed)
+
+        self.btn_detach = QPushButton("↩ Detach")
+        self.btn_detach.clicked.connect(self._detach_game_window)
+        rib_lay.addWidget(self.btn_detach)
+
+        self.btn_start = QPushButton("▶ Start")
+        self.btn_start.setObjectName("GreenButton")
+        self.btn_start.clicked.connect(self._start_worker)
+        rib_lay.addWidget(self.btn_start)
+
+        self.btn_pause = QPushButton("⏸ Pause")
+        self.btn_pause.clicked.connect(self._toggle_pause)
+        rib_lay.addWidget(self.btn_pause)
+
+        self.btn_stop = QPushButton("⏹ Stop")
+        self.btn_stop.clicked.connect(lambda: self.cmd_queue.put("STOP_AFTER_STEP"))
+        rib_lay.addWidget(self.btn_stop)
+
+        self.btn_f8 = QPushButton("⛔ F8 STOP")
+        self.btn_f8.setObjectName("DangerButton")
+        self.btn_f8.clicked.connect(self._emergency_stop_all)
+        rib_lay.addWidget(self.btn_f8)
+
+        root_lay.addWidget(ribbon)
+
+        # 2. Main Splitter: Left Stage (Game / Grimoire / Web Hub) + Right Control Dock
+        splitter = QSplitter(Qt.Orientation.Horizontal)
+        splitter.setHandleWidth(5)
+
+        self.left_tabs = QTabWidget()
+        self.viewport_host = GameViewportHost(self.embedder)
+        self.left_tabs.addTab(self.viewport_host, "🎮 Live Game")
+        self.left_tabs.addTab(self._build_grimoire_tab(), "📖 Arcanist Grimoire")
+        self.left_tabs.addTab(self._build_web_hub_tab(), "🌐 Web Hub")
+        self.left_tabs.currentChanged.connect(self._on_left_tab_changed)
+        splitter.addWidget(self.left_tabs)
+
+        right_dock = QWidget()
+        right_dock.setMinimumWidth(400)
+        right_dock.setMaximumWidth(540)
+        r_lay = QVBoxLayout(right_dock)
+        r_lay.setContentsMargins(0, 0, 0, 0)
+        r_lay.setSpacing(6)
+
+        # Compact Telemetry Strip
+        stat_card = QFrame()
+        stat_card.setObjectName("CardFrame")
+        s_lay = QVBoxLayout(stat_card)
+        s_lay.setContentsMargins(10, 6, 10, 6)
+        self.lbl_state = QLabel("State: IDLE  |  Elapsed: 0.0s  |  Rule: -")
+        self.lbl_state.setObjectName("MutedText")
+        s_lay.addWidget(self.lbl_state)
+        r_lay.addWidget(stat_card)
+
+        self.right_tabs = QTabWidget()
+        self.right_tabs.addTab(self._build_planner_tab(), "🎯 Build Plan")
+        self.right_tabs.addTab(self._build_explore_tab(), "🤖 Explore")
+        self.right_tabs.addTab(self._build_rules_tab(), "📜 Rules & Logs")
+        r_lay.addWidget(self.right_tabs, 1)
+
+        splitter.addWidget(right_dock)
+        splitter.setStretchFactor(0, 3)
+        splitter.setStretchFactor(1, 1)
+        root_lay.addWidget(splitter, 1)
+
+        # 3. Footer Bar
+        footer = QFrame()
+        footer.setObjectName("FooterBar")
+        f_lay = QHBoxLayout(footer)
+        f_lay.setContentsMargins(10, 4, 10, 4)
+        hint = QLabel("HOTKEYS:  F6 Pause/Resume  •  F7 Stop Clean  •  F8 Emergency Stop (không tắt game)")
+        hint.setObjectName("MutedText")
+        f_lay.addWidget(hint)
+        f_lay.addStretch(1)
+        dry_on = bool(self.settings.get("safety", {}).get("dry_run", True))
+        dry_lbl = QLabel("DRY-RUN: ON" if dry_on else "LIVE MODE")
+        dry_lbl.setObjectName("BadgeGreen" if dry_on else "BadgeRed")
+        f_lay.addWidget(dry_lbl)
+        root_lay.addWidget(footer)
+
+    def _build_grimoire_tab(self) -> QWidget:
+        tab = QWidget()
+        lay = QVBoxLayout(tab)
+        lay.setContentsMargins(8, 8, 8, 8)
+        lay.setSpacing(6)
+
+        # Filter Bar
+        fbar = QFrame()
+        fbar.setObjectName("CardFrame")
+        fl = QHBoxLayout(fbar)
+        fl.setContentsMargins(8, 6, 8, 6)
+
+        self.arc_search = QLineEdit()
+        self.arc_search.setPlaceholderText("Tìm Arcanist (vd: 6, Jiu Niangzi, Windsong...)")
+        self.arc_search.textChanged.connect(self._refresh_arcanists)
+        fl.addWidget(self.arc_search, 2)
+
+        self.arc_aff = QComboBox()
+        self.arc_aff.addItems(["ALL", "Star", "Mineral", "Beast", "Plant", "Spirit", "Intellect"])
+        self.arc_aff.currentTextChanged.connect(self._refresh_arcanists)
+        fl.addWidget(self.arc_aff)
+
+        self.arc_rar = QComboBox()
+        self.arc_rar.addItems(["ALL", "6", "5", "4", "3", "2"])
+        self.arc_rar.currentTextChanged.connect(self._refresh_arcanists)
+        fl.addWidget(self.arc_rar)
+
+        self.arc_owned = QCheckBox("Owned")
+        self.arc_owned.stateChanged.connect(self._refresh_arcanists)
+        fl.addWidget(self.arc_owned)
+        lay.addWidget(fbar)
+
+        # Split Table + Visual Detail Card
+        body = QSplitter(Qt.Orientation.Horizontal)
+        self.arc_table = QTableWidget(0, 4)
+        self.arc_table.setHorizontalHeaderLabels(["Arcanist", "★", "Afflatus", "Owned"])
+        self.arc_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        self.arc_table.setColumnWidth(1, 36)
+        self.arc_table.setColumnWidth(2, 85)
+        self.arc_table.setColumnWidth(3, 70)
+        self.arc_table.setAlternatingRowColors(True)
+        self.arc_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.arc_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.arc_table.itemSelectionChanged.connect(self._on_arc_selected)
+        body.addWidget(self.arc_table)
+
+        detail = QFrame()
+        detail.setObjectName("CardFrame")
+        d_lay = QVBoxLayout(detail)
+        d_lay.setContentsMargins(10, 10, 10, 10)
+        self.arc_portrait = QLabel("Chọn 1 Arcanist\nđể xem chân dung")
+        self.arc_portrait.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.arc_portrait.setMinimumHeight(210)
+        self.arc_portrait.setObjectName("MutedText")
+        d_lay.addWidget(self.arc_portrait)
+
+        self.arc_detail_text = QTextEdit()
+        self.arc_detail_text.setReadOnly(True)
+        d_lay.addWidget(self.arc_detail_text, 1)
+        body.addWidget(detail)
+        body.setStretchFactor(0, 3)
+        body.setStretchFactor(1, 2)
+        lay.addWidget(body, 1)
+        return tab
+
+    def _build_web_hub_tab(self) -> QWidget:
+        tab = QWidget()
+        lay = QVBoxLayout(tab)
+        lay.setContentsMargins(8, 8, 8, 8)
+        lay.setSpacing(6)
+
+        bar = QFrame()
+        bar.setObjectName("CardFrame")
+        bl = QVBoxLayout(bar)
+        bl.setContentsMargins(8, 6, 8, 6)
+        bl.setSpacing(6)
+
+        quick_row = QHBoxLayout()
+        for label, url in WEB_HUB_LINKS:
+            short = label.replace("Prydwen ", "").replace(" (Build/Tier)", "")
+            btn = QPushButton(short)
+            btn.clicked.connect(lambda _c=False, u=url: self._open_web_url(u))
+            quick_row.addWidget(btn)
+        bl.addLayout(quick_row)
+
+        url_row = QHBoxLayout()
+        self.web_url_edit = QLineEdit("https://www.prydwen.gg/re1999/characters")
+        url_row.addWidget(self.web_url_edit, 1)
+        btn_go = QPushButton("Go")
+        btn_go.setObjectName("GoldButton")
+        btn_go.clicked.connect(lambda: self._open_web_url(self.web_url_edit.text()))
+        url_row.addWidget(btn_go)
+        btn_pop = QPushButton("↗ Pop-out")
+        btn_pop.clicked.connect(lambda: open_web_app_window(self.web_url_edit.text()))
+        url_row.addWidget(btn_pop)
+        bl.addLayout(url_row)
+        lay.addWidget(bar)
+
+        if HAS_WEBENGINE and QWebEngineView is not None:
+            self.web_view = QWebEngineView()
+            self.web_view.setUrl(QUrl("https://www.prydwen.gg/re1999/characters"))
+            lay.addWidget(self.web_view, 1)
+        else:
+            self.web_view = None
+            fallback = QFrame()
+            fallback.setObjectName("CardFrame")
+            fb_lay = QVBoxLayout(fallback)
+            fb_lay.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            msg = QLabel(
+                "PySide6 WebEngine chưa được cài đặt.\n"
+                "Chạy: pip install PySide6-Addons để nhúng trình duyệt trực tiếp tại đây,\n"
+                "hoặc bấm '↗ Pop-out' để mở bằng Edge/Chrome."
+            )
+            msg.setObjectName("MutedText")
+            msg.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            fb_lay.addWidget(msg)
+            lay.addWidget(fallback, 1)
+        return tab
+
+    def _build_planner_tab(self) -> QWidget:
+        tab = QWidget()
+        lay = QVBoxLayout(tab)
+        lay.setContentsMargins(6, 6, 6, 6)
+        lay.setSpacing(6)
+
+        card = QFrame()
+        card.setObjectName("CardFrame")
+        cl = QVBoxLayout(card)
+        cl.setContentsMargins(10, 8, 10, 8)
+        cl.setSpacing(6)
+
+        r1 = QHBoxLayout()
+        r1.addWidget(QLabel("Arcanist:"))
+        self.plan_char = QComboBox()
+        self.plan_char.setEditable(True)
+        r1.addWidget(self.plan_char, 1)
+        cl.addLayout(r1)
+
+        r2 = QHBoxLayout()
+        r2.addWidget(QLabel("Insight:"))
+        self.plan_fi = QLineEdit("0")
+        self.plan_fi.setFixedWidth(34)
+        self.plan_ti = QLineEdit("3")
+        self.plan_ti.setFixedWidth(34)
+        r2.addWidget(self.plan_fi)
+        r2.addWidget(QLabel("→"))
+        r2.addWidget(self.plan_ti)
+        r2.addSpacing(8)
+        r2.addWidget(QLabel("Res:"))
+        self.plan_fr = QLineEdit("1")
+        self.plan_fr.setFixedWidth(34)
+        self.plan_tr = QLineEdit("10")
+        self.plan_tr.setFixedWidth(34)
+        r2.addWidget(self.plan_fr)
+        r2.addWidget(QLabel("→"))
+        r2.addWidget(self.plan_tr)
+        self.plan_euph = QCheckBox("Euphoria")
+        r2.addWidget(self.plan_euph)
+        r2.addStretch(1)
+        cl.addLayout(r2)
+
+        r3 = QHBoxLayout()
+        btn_plan = QPushButton("⚡ Plan Farm")
+        btn_plan.setObjectName("GoldButton")
+        btn_plan.clicked.connect(self._run_plan_char)
+        r3.addWidget(btn_plan, 1)
+        btn_sync = QPushButton("🔄 Sync DB")
+        btn_sync.clicked.connect(lambda: self._run_db_cli(["--sync", "--reconcile-roster"], "SYNC KORNBLUME DB", True))
+        r3.addWidget(btn_sync, 1)
+        cl.addLayout(r3)
+        lay.addWidget(card)
+
+        self.plan_out = QTextEdit()
+        self.plan_out.setReadOnly(True)
+        lay.addWidget(self.plan_out, 1)
+        self._load_planner_names()
+        return tab
+
+    def _build_explore_tab(self) -> QWidget:
+        tab = QWidget()
+        lay = QVBoxLayout(tab)
+        lay.setContentsMargins(6, 6, 6, 6)
+        lay.setSpacing(6)
+
+        card = QFrame()
+        card.setObjectName("CardFrame")
+        cl = QVBoxLayout(card)
+        cl.setContentsMargins(10, 8, 10, 8)
+        cl.setSpacing(6)
+
+        r1 = QHBoxLayout()
+        r1.addWidget(QLabel("Provider:"))
+        self.exp_prov = QComboBox()
+        self.exp_prov.addItems(["gemini", "ollama", "none"])
+        r1.addWidget(self.exp_prov)
+        r1.addWidget(QLabel("Model:"))
+        self.exp_model = QComboBox()
+        self.exp_model.setEditable(True)
+        self.exp_model.addItems(["3.5-flash-lite", "3.6-flash", "3.8-flash", "hydrogen", "neon", "argon", "carbon"])
+        r1.addWidget(self.exp_model, 1)
+        cl.addLayout(r1)
+
+        r2 = QHBoxLayout()
+        r2.addWidget(QLabel("Steps:"))
+        self.exp_steps = QLineEdit("60")
+        self.exp_steps.setFixedWidth(44)
+        r2.addWidget(self.exp_steps)
+        r2.addWidget(QLabel("NoNew:"))
+        self.exp_nonew = QLineEdit("10")
+        self.exp_nonew.setFixedWidth(38)
+        r2.addWidget(self.exp_nonew)
+        r2.addWidget(QLabel("Settle:"))
+        self.exp_settle = QLineEdit("1.0")
+        self.exp_settle.setFixedWidth(38)
+        r2.addWidget(self.exp_settle)
+        r2.addStretch(1)
+        cl.addLayout(r2)
+
+        r3 = QHBoxLayout()
+        self.exp_exec = QCheckBox("Click thật")
+        self.exp_exec.setChecked(True)
+        self.exp_swipe = QCheckBox("Swipe")
+        self.exp_swipe.setChecked(True)
+        self.exp_caution = QCheckBox("Caution")
+        self.exp_caution.setChecked(True)
+        self.exp_esc = QCheckBox("ESC thoát")
+        self.exp_esc.setChecked(True)
+        for cb in (self.exp_exec, self.exp_swipe, self.exp_caution, self.exp_esc):
+            r3.addWidget(cb)
+        cl.addLayout(r3)
+
+        b1 = QHBoxLayout()
+        btn_go = QPushButton("▶ Start Explore")
+        btn_go.setObjectName("GreenButton")
+        btn_go.clicked.connect(self._start_explore)
+        b1.addWidget(btn_go)
+        btn_stop = QPushButton("⏹ Stop")
+        btn_stop.setObjectName("DangerButton")
+        btn_stop.clicked.connect(self._stop_explore)
+        b1.addWidget(btn_stop)
+        btn_cfg = QPushButton("⚙ Gen Config")
+        btn_cfg.clicked.connect(lambda: self._run_explore_cli(["--generate-config", "--include-events"], "GEN-CONFIG"))
+        b1.addWidget(btn_cfg)
+        cl.addLayout(b1)
+
+        b2 = QHBoxLayout()
+        btn_keys = QPushButton("⌨ Learn Keys")
+        btn_keys.clicked.connect(self._run_key_learner)
+        b2.addWidget(btn_keys)
+        btn_cov = QPushButton("🧭 Coverage")
+        btn_cov.clicked.connect(lambda: self._run_explore_cli(["--coverage"], "COVERAGE"))
+        b2.addWidget(btn_cov)
+        cl.addLayout(b2)
+        lay.addWidget(card)
+
+        self.exp_out = QTextEdit()
+        self.exp_out.setReadOnly(True)
+        lay.addWidget(self.exp_out, 1)
+        return tab
+
+    def _build_rules_tab(self) -> QWidget:
+        tab = QWidget()
+        lay = QVBoxLayout(tab)
+        lay.setContentsMargins(6, 6, 6, 6)
+        lay.setSpacing(6)
+
+        self.rules_table = QTableWidget(0, 4)
+        self.rules_table.setHorizontalHeaderLabels(["Prio", "Rule ID", "Description", "On"])
+        self.rules_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+        self.rules_table.setColumnWidth(0, 42)
+        self.rules_table.setColumnWidth(1, 130)
+        self.rules_table.setColumnWidth(3, 38)
+        self.rules_table.setAlternatingRowColors(True)
+        self.rules_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        lay.addWidget(self.rules_table, 2)
+
+        log_hdr = QHBoxLayout()
+        lbl = QLabel("LIVE LOG STREAM")
+        lbl.setObjectName("SectionTitle")
+        log_hdr.addWidget(lbl)
+        log_hdr.addStretch(1)
+        self.log_filter = QComboBox()
+        self.log_filter.addItems(["ALL", "INFO", "WARN", "ERROR"])
+        self.log_filter.currentTextChanged.connect(self._render_logs)
+        log_hdr.addWidget(self.log_filter)
+        lay.addLayout(log_hdr)
+
+        self.log_out = QTextEdit()
+        self.log_out.setReadOnly(True)
+        lay.addWidget(self.log_out, 1)
+        return tab
+
+    def _connect_signals(self) -> None:
+        self._bridge.log_line.connect(self._on_explore_line)
+        self._bridge.portrait_ready.connect(self._on_portrait_ready)
+        self._bridge.db_cli_done.connect(self._on_db_cli_done)
+
+    # ------------------------------------------------------------------
+    # Window Embedding & Auto-Embed
+    # ------------------------------------------------------------------
+    def _on_left_tab_changed(self, idx: int) -> None:
+        if idx == 0:
+            QTimer.singleShot(30, self.embedder.focus_embedded)
+
+    def changeEvent(self, event: Any) -> None:
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.WindowActivate and self.left_tabs.currentIndex() == 0:
+            QTimer.singleShot(30, self.embedder.focus_embedded)
+
+    def _auto_embed_tick(self) -> None:
+        if sys.platform == "win32" and not self.embedder.is_embedded:
+            self._embed_game_window(silent=True)
+
+    def _embed_game_window(self, silent: bool = False) -> bool:
+        if sys.platform != "win32":
+            return False
+        try:
+            gm = GameManager(DATA_ROOT)
+            game = gm.load_game(self.game_id)
+            found = find_window(game.window_title_pattern) if game.window_title_pattern else None
+        except Exception as exc:
+            if not silent:
+                self._append_log("ERROR", f"Embed error: {exc}")
+            return False
+        if found is None:
+            if not silent:
+                self._append_log("WARN", "Chưa tìm thấy cửa sổ 'Reverse: 1999' để nhúng.")
+            return False
+        hwnd, title = found
+        cw, ch = self.viewport_host._physical_size()
+        ok = self.embedder.embed(hwnd, int(self.viewport_host.winId()), cw, ch)
+        if ok:
+            self.viewport_host.placeholder.hide()
+            QTimer.singleShot(80, self.viewport_host.sync_embedded_size)
+            self._append_log("INFO", f"Đã nhúng '{title}' vào Live Game ({cw}x{ch}, 16:9).")
+            return True
+        if not silent:
+            self._append_log("WARN", f"Windows từ chối SetParent cho '{title}' (kiểm tra quyền Admin).")
+        return False
+
+    def _detach_game_window(self) -> None:
+        if self.embedder.is_embedded:
+            self.embedder.detach()
+            self.viewport_host.placeholder.show()
+            self._append_log("INFO", "Đã tách cửa sổ game khỏi Viewport.")
+
+    # ------------------------------------------------------------------
+    # Arcanist Grimoire & Web Hub
+    # ------------------------------------------------------------------
+    def _load_db(self) -> tuple[KornblumeDB, dict[str, dict[str, Any]]]:
+        game_dir = ROOT_DIR / "games" / "reverse_1999"
+        db = KornblumeDB(game_dir / "knowledge" / "kornblume")
+        owned: dict[str, dict[str, Any]] = {}
+        rpath = game_dir / "knowledge" / "roster.json"
+        if rpath.exists():
+            try:
+                raw = json.loads(rpath.read_text(encoding="utf-8-sig"))
+                for c in raw.get("characters", []):
+                    if c.get("name"):
+                        owned[str(c["name"]).strip().lower()] = c
+            except Exception:
+                pass
+        return db, owned
+
+    def _refresh_arcanists(self) -> None:
+        db, owned = self._load_db()
+        q = self.arc_search.text().strip().lower()
+        af = self.arc_aff.currentText()
+        rr = self.arc_rar.currentText()
+        oo = self.arc_owned.isChecked()
+
+        rows: list[tuple[str, str, str, str]] = []
+        for a in sorted(db.arcanists, key=lambda x: (-int(x.get("Rarity", 0) or 0), str(x.get("Name", "")))):
+            name = str(a.get("Name", ""))
+            aff = str(a.get("Afflatus", ""))
+            rar = str(a.get("Rarity", ""))
+            own = owned.get(name.lower())
+            if q and q not in name.lower():
+                continue
+            if af != "ALL" and aff.lower() != af.lower():
+                continue
+            if rr != "ALL" and rar != rr:
+                continue
+            if oo and own is None:
+                continue
+            rows.append((name, rar, aff, f"I{own.get('insight', 0)} Lv.{own.get('level', 1)}" if own else "-"))
+
+        self.arc_table.setRowCount(len(rows))
+        for i, (name, rar, aff, own_s) in enumerate(rows):
+            color = QColor(RARITY_COLORS.get(rar, "#E2DDD5"))
+            for col, val in enumerate((name, rar, aff, own_s)):
+                item = QTableWidgetItem(val)
+                if col in (0, 1):
+                    item.setForeground(color)
+                self.arc_table.setItem(i, col, item)
+
+    def _on_arc_selected(self) -> None:
+        row = self.arc_table.currentRow()
+        if row < 0:
+            return
+        name_item = self.arc_table.item(row, 0)
+        if not name_item:
+            return
+        name = name_item.text()
+        db, owned = self._load_db()
+        arc = db.get_arcanist(name)
+        if not arc:
+            return
+        self._load_portrait_async(arc.get("Id"), name)
+        own = owned.get(name.lower())
+        lines = [
+            f"{arc['Name']}  ({arc.get('Rarity')}★ {arc.get('Afflatus')})",
+            f"Owned: {'YES' if own else 'NO'}",
+        ]
+        if own:
+            lines.append(
+                f"Progress: I{own.get('insight', 0)} Lv.{own.get('level', 1)} | "
+                f"Res Lv.{own.get('resonance_lv', 0)} | Psychube Lv.{own.get('psychube_lv', 0)}"
+            )
+        lines.append("\n-- Insight Materials --")
+        for ins in arc.get("Insight", []) or []:
+            lvl = ins.get("Id", "?")
+            mats = ", ".join(f"{db.material_name(m['MaterialId'])} x{m['Amount']}" for m in ins.get("Materials", []))
+            lines.append(f"  Insight {lvl}: {mats}")
+        self.arc_detail_text.setPlainText("\n".join(lines))
+
+    def _load_portrait_async(self, arc_id: Any, name: str) -> None:
+        self._portrait_req_id += 1
+        cur_req = self._portrait_req_id
+        if not arc_id:
+            self.arc_portrait.setPixmap(QPixmap())
+            self.arc_portrait.setText(name)
+            return
+        cache_dir = ROOT_DIR / "logs" / "image_cache"
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        cache_file = cache_dir / f"arc_{arc_id}.webp"
+
+        def _worker() -> None:
+            try:
+                if not cache_file.exists():
+                    for folder in ("i2", "icon"):
+                        url = f"{KORNBLUME_IMG_BASE}/arcanists/{folder}/{arc_id}.webp"
+                        try:
+                            req = urllib.request.Request(url, headers={"User-Agent": "r1999-studio"})
+                            cache_file.write_bytes(urllib.request.urlopen(req, timeout=10).read())
+                            break
+                        except Exception:
+                            continue
+                if not cache_file.exists():
+                    return
+                im = Image.open(cache_file).convert("RGBA")
+                im.thumbnail((180, 220), Image.Resampling.LANCZOS)
+                data = im.tobytes("raw", "RGBA")
+                qimg = QImage(data, im.width, im.height, im.width * 4, QImage.Format.Format_RGBA8888).copy()
+                self._bridge.portrait_ready.emit(cur_req, qimg)
+            except Exception:
+                pass
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _on_portrait_ready(self, req_id: int, qimg: Any) -> None:
+        if req_id != self._portrait_req_id:
+            return
+        self.arc_portrait.setPixmap(QPixmap.fromImage(qimg))
+
+    def _open_web_url(self, url: str) -> None:
+        url = url.strip()
+        if not url:
+            return
+        self.web_url_edit.setText(url)
+        if self.web_view is not None:
+            self.web_view.setUrl(QUrl(url))
+        else:
+            open_web_app_window(url)
+
+    # ------------------------------------------------------------------
+    # Planner, Explorer, BotWorker, Telemetry
+    # ------------------------------------------------------------------
+    def _load_planner_names(self) -> None:
+        try:
+            db = KornblumeDB(ROOT_DIR / "games" / "reverse_1999" / "knowledge" / "kornblume")
+            names = db.list_arcanist_names()
+            if names:
+                cur = self.plan_char.currentText() or "6"
+                self.plan_char.clear()
+                self.plan_char.addItems(names)
+                self.plan_char.setCurrentText(cur)
+        except Exception:
+            pass
+
+    def _run_plan_char(self) -> None:
+        args = [
+            "--char", self.plan_char.currentText().strip() or "6",
+            "--from-insight", self.plan_fi.text().strip() or "0",
+            "--to-insight", self.plan_ti.text().strip() or "3",
+            "--from-res", self.plan_fr.text().strip() or "1",
+            "--to-res", self.plan_tr.text().strip() or "10",
+        ]
+        if self.plan_euph.isChecked():
+            args.append("--euphoria")
+        self._run_db_cli(args, f"FARM PLAN: {self.plan_char.currentText().strip()}", False)
+
+    def _run_db_cli(self, extra: list[str], label: str, reload_names: bool) -> None:
+        script = ROOT_DIR / "tools" / "r1999_db_planner.py"
+        cmd = [sys.executable, "-u", str(script), "--game-id", self.game_id, *extra]
+        self.plan_out.setPlainText(f"=== {label} ===\n")
+
+        def _worker() -> None:
+            try:
+                env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+                res = subprocess.run(cmd, cwd=str(ROOT_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+                txt = (res.stdout or "") + (res.stderr or "")
+                self._bridge.db_cli_done.emit(txt, reload_names)
+            except Exception as exc:
+                self._bridge.db_cli_done.emit(f"[ERROR] {exc}\n", False)
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _on_db_cli_done(self, text: str, reload_names: bool) -> None:
+        self.plan_out.append(text)
+        if reload_names:
+            self._load_planner_names()
+            self._refresh_arcanists()
+
+    def _on_explore_line(self, line: str) -> None:
+        self.exp_out.append(line)
+
+    def _run_explore_cli(self, extra_args: list[str], label: str) -> None:
+        if self._explore_proc is not None and self._explore_proc.poll() is None:
+            QMessageBox.warning(self, "Busy", "Đang có tiến trình chạy. Bấm Stop hoặc F8 trước.")
+            return
+        cmd = [sys.executable, "-u", str(ROOT_DIR / "tools" / "r1999_explorer_cli.py"), "--game-id", self.game_id, *extra_args]
+        self.exp_out.append(f"=== {label} ===")
+        self._spawn_explore_proc(cmd, label)
+
+    def _run_key_learner(self) -> None:
+        if self._explore_proc is not None and self._explore_proc.poll() is None:
+            QMessageBox.warning(self, "Busy", "Đang có tiến trình chạy. Bấm Stop hoặc F8 trước.")
+            return
+        cmd = [
+            sys.executable, "-u", str(ROOT_DIR / "tools" / "r1999_keysettings_learner.py"),
+            "--game-id", self.game_id, "--model", self.exp_model.currentText().strip() or "3.5-flash-lite",
+        ]
+        if self.embedder.is_embedded and self.embedder.embedded_hwnd:
+            cmd.extend(["--hwnd", str(self.embedder.embedded_hwnd)])
+        self.exp_out.append("=== LEARN KEY SETTINGS ===")
+        self._spawn_explore_proc(cmd, "LEARN KEYS")
+
+    def _spawn_explore_proc(self, cmd: list[str], label: str) -> None:
+        def _worker() -> None:
+            try:
+                env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+                p = subprocess.Popen(cmd, cwd=str(ROOT_DIR), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", env=env)
+                self._explore_proc = p
+                assert p.stdout is not None
+                for line in p.stdout:
+                    self._bridge.log_line.emit(line.rstrip("\r\n"))
+                rc = p.wait()
+                self._bridge.log_line.emit(f"=== {label} exited (code={rc}) ===")
+            except Exception as exc:
+                self._bridge.log_line.emit(f"[ERROR] {exc}")
+            finally:
+                self._explore_proc = None
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _start_explore(self) -> None:
+        args = [
+            "--live", "--provider", self.exp_prov.currentText(),
+            "--model", self.exp_model.currentText().strip(),
+            "--max-steps", self.exp_steps.text().strip() or "60",
+            "--max-no-new", self.exp_nonew.text().strip() or "10",
+            "--settle-sec", self.exp_settle.text().strip() or "1.0",
+            "--save",
+        ]
+        if self.exp_exec.isChecked():
+            args.append("--execute")
+        if self.exp_swipe.isChecked():
+            args.append("--probe-scroll")
+        if self.exp_caution.isChecked():
+            args.append("--allow-caution")
+        if self.exp_esc.isChecked():
+            args.append("--backtrack-esc")
+        if self.embedder.is_embedded and self.embedder.embedded_hwnd:
+            args.extend(["--hwnd", str(self.embedder.embedded_hwnd)])
+        self._run_explore_cli(args, "AUTO-EXPLORE")
+
+    def _stop_explore(self) -> None:
+        if self._explore_proc is not None and self._explore_proc.poll() is None:
+            self._explore_proc.terminate()
+            self.exp_out.append("=== STOPPED BY USER ===")
+
+    def _load_flow_rules(self) -> None:
+        try:
+            gm = GameManager(DATA_ROOT)
+            rules = gm.load_flow(self.game_id).get("rules", [])
+            self.rules_table.setRowCount(len(rules))
+            for i, r in enumerate(rules):
+                vals = (str(r.get("priority", 0)), str(r.get("rule_id", "")), str(r.get("name", "")), "Yes" if r.get("enabled", True) else "No")
+                for col, v in enumerate(vals):
+                    self.rules_table.setItem(i, col, QTableWidgetItem(v))
+        except Exception:
+            pass
+
+    def _start_worker(self) -> None:
+        if self.worker and self.worker.is_alive():
+            return
+        self.worker = BotWorker(self.cmd_queue, self.telemetry_queue, self.game_id)
+        self.worker.start()
+
+    def _toggle_pause(self) -> None:
+        if self.worker and self.worker.is_alive():
+            self.cmd_queue.put("RESUME" if self.worker._paused else "PAUSE")
+
+    def _emergency_stop_all(self) -> None:
+        self.cmd_queue.put("EMERGENCY_STOP")
+        if self._explore_proc is not None and self._explore_proc.poll() is None:
+            self._explore_proc.terminate()
+            self._append_log("ERROR", "F8 EMERGENCY STOP: đã dừng Auto-Explore (không tắt game).")
+
+    def _append_log(self, level: str, message: str) -> None:
+        ts = datetime.now().strftime("%H:%M:%S")
+        self.telemetry_queue.put(TelemetryEvent("LOG", {"time": ts, "level": level, "message": message}))
+
+    def _render_logs(self) -> None:
+        flt = self.log_filter.currentText()
+        lines = [f"[{t}] [{lvl}] {msg}" for t, lvl, msg in self._log_buffer if flt == "ALL" or lvl == flt]
+        self.log_out.setPlainText("\n".join(lines[-200:]))
+
+    def _poll_telemetry(self) -> None:
+        updated = False
+        while True:
+            try:
+                ev = self.telemetry_queue.get_nowait()
+            except queue.Empty:
+                break
+            if ev.kind == "STATE":
+                p = ev.payload
+                status = str(p.get("bot_status", "IDLE"))
+                self.badge_bot.setText(status)
+                self.lbl_state.setText(
+                    f"State: {status}  |  Elapsed: {p.get('elapsed', 0.0):.1f}s  |  Rule: {p.get('last_action', '-')}"
+                )
+            elif ev.kind == "LOG":
+                p = ev.payload
+                self._log_buffer.append((str(p.get("time", "")), str(p.get("level", "INFO")), str(p.get("message", ""))))
+                self._log_buffer = self._log_buffer[-400:]
+                updated = True
+        if updated:
+            self._render_logs()
+
+    def _check_target_badge(self) -> None:
+        try:
+            gm = GameManager(DATA_ROOT)
+            game = gm.load_game(self.game_id)
+            if self.embedder.is_embedded and self.embedder.embedded_hwnd:
+                geom = get_window_geometry(self.embedder.embedded_hwnd)
+                self.badge_win.setText(f"EMBED: {geom.client_width}x{geom.client_height}")
+                self.badge_win.setObjectName("BadgeGreen")
+            else:
+                cap = WindowCapturer(game.window_title_pattern, game.target_width, game.target_height)
+                geom = cap.refresh_window()
+                self.badge_win.setText(f"WIN: {geom.client_width}x{geom.client_height}")
+                self.badge_win.setObjectName("BadgeGreen")
+        except Exception:
+            self.badge_win.setText("TARGET: NOT FOUND")
+            self.badge_win.setObjectName("BadgeAmber")
+        self.badge_win.style().unpolish(self.badge_win)
+        self.badge_win.style().polish(self.badge_win)
+
+    def closeEvent(self, event: Any) -> None:
+        if self._explore_proc is not None and self._explore_proc.poll() is None:
+            self._explore_proc.terminate()
+        self._detach_game_window()
+        super().closeEvent(event)
+
+
+def main() -> int:
+    app = QApplication(sys.argv)
+    app.setStyleSheet(REVERSE_1999_QSS)
+    win = Reverse1999StudioWindow()
+    win.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

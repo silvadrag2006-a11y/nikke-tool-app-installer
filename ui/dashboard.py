@@ -286,6 +286,11 @@ class DashboardApp:
         )
         self.viewport_placeholder.place(relx=0.5, rely=0.5, anchor=tk.CENTER)
         self.viewport_host.bind("<Configure>", self._on_viewport_resize)
+        self.viewport_host.bind("<Button-1>", lambda _e: self.embedder.focus_embedded())
+        self.left_notebook.bind(
+            "<<NotebookTabChanged>>",
+            lambda _e: self.embedder.focus_embedded() if self.left_notebook.index("current") == 0 else None,
+        )
 
         tab_db = tk.Frame(self.left_notebook, bg=COLORS["bg"])
         self.left_notebook.add(tab_db, text="📚 Database Viewer")
@@ -327,7 +332,6 @@ class DashboardApp:
         top_row3.pack(fill=tk.X)
         self._make_btn(top_row3, "📌 Embed Game", COLORS["accent"], "#082F49", self._embed_game_window).pack(side=tk.LEFT, padx=(0, 3))
         self._make_btn(top_row3, "↩ Detach", COLORS["panel"], COLORS["fg"], self._detach_game_window).pack(side=tk.LEFT, padx=2)
-        self._make_btn(top_row3, "🖥 Snap 1v1", COLORS["panel"], COLORS["fg"], self._snap_1v1_layout).pack(side=tk.LEFT, padx=2)
 
         self.zoom_lbl = tk.Label(top_row3, text="115%", bg=COLORS["card"], fg=COLORS["muted"], font=("Segoe UI", 8, "bold"))
         self.zoom_lbl.pack(side=tk.RIGHT, padx=(2, 0))
@@ -1332,9 +1336,17 @@ Bước 4 — Chạy Thử & Chạy Thật:
 
 
 def main() -> int:
+    if "--tk" not in sys.argv:
+        try:
+            from ui.qt_dashboard import main as qt_main
+
+            return qt_main()
+        except ImportError:
+            pass
     root = tk.Tk()
     DashboardApp(root)
     root.mainloop()
+    return 0
     return 0
 
 

@@ -21,6 +21,7 @@ SWP_FRAMECHANGED = 0x0020
 SWP_NOZORDER = 0x0004
 SWP_SHOWWINDOW = 0x0040
 SW_RESTORE = 9
+WS_CLIPCHILDREN = 0x02000000
 
 
 @dataclass
@@ -30,6 +31,8 @@ class _SavedWindowState:
     style: int
     exstyle: int
     rect: tuple[int, int, int, int]  # x, y, w, h
+    child_tid: int = 0
+    parent_tid: int = 0
 
 
 def compute_fit_rect(
@@ -83,6 +86,11 @@ class WindowEmbedder:
         orig_style = int(user32.GetWindowLongW(hwnd, GWL_STYLE))
         orig_exstyle = int(user32.GetWindowLongW(hwnd, GWL_EXSTYLE))
 
+        # Clip children on container so parent never overpaints/steals child area
+        cont_style = int(user32.GetWindowLongW(container_hwnd, GWL_STYLE))
+        if not (cont_style & WS_CLIPCHILDREN):
+            user32.SetWindowLongW(container_hwnd, GWL_STYLE, cont_style | WS_CLIPCHILDREN)
+
         # Remove top-level chrome & convert to child window
         new_style = (orig_style & ~(WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU | WS_POPUP)) | WS_CHILD | WS_VISIBLE
         ctypes.windll.kernel32.SetLastError(0)
@@ -91,17 +99,45 @@ class WindowEmbedder:
             return False
 
         user32.SetWindowLongW(hwnd, GWL_STYLE, new_style)
+
+        # Attach input queues across processes so clicking out & back in keeps mouse/keyboard working
+        child_tid = int(user32.GetWindowThreadProcessId(hwnd, None))
+        parent_tid = int(user32.GetWindowThreadProcessId(container_hwnd, None))
+        if child_tid and parent_tid and child_tid != parent_tid:
+            user32.AttachThreadInput(child_tid, parent_tid, True)
+
         self._saved = _SavedWindowState(
             hwnd=hwnd,
             parent=orig_parent,
             style=orig_style,
             exstyle=orig_exstyle,
             rect=(rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top),
+            child_tid=child_tid,
+            parent_tid=parent_tid,
         )
         self._container_hwnd = container_hwnd
         self.resize_to_fit(container_w, container_h)
         user32.SetWindowPos(hwnd, 0, 0, 0, 0, 0, SWP_NOZORDER | SWP_FRAMECHANGED | SWP_SHOWWINDOW | 0x0001 | 0x0002)
+        self.focus_embedded()
         return True
+
+    def focus_embedded(self) -> None:
+        """Restore Win32/Unity focus & activation state to the embedded child window."""
+        if sys.platform != "win32" or self._saved is None:
+            return
+        user32 = ctypes.windll.user32
+        hwnd = self._saved.hwnd
+        if not user32.IsWindow(hwnd):
+            return
+        if self._saved.child_tid and self._saved.parent_tid and self._saved.child_tid != self._saved.parent_tid:
+            user32.AttachThreadInput(self._saved.child_tid, self._saved.parent_tid, True)
+        # Unity/DirectX child windows need WM_ACTIVATEAPP + WM_ACTIVATE (WA_CLICKACTIVE)
+        # because WS_CHILD windows do not receive top-level activation messages automatically.
+        user32.PostMessageW(hwnd, 0x001C, 1, 0)  # WM_ACTIVATEAPP, TRUE
+        user32.PostMessageW(hwnd, 0x0006, 2, 0)  # WM_ACTIVATE, WA_CLICKACTIVE
+        user32.BringWindowToTop(hwnd)
+        if user32.GetFocus() != hwnd:
+            user32.SetFocus(hwnd)
 
     def resize_to_fit(self, container_w: int, container_h: int, aspect: float = 16.0 / 9.0) -> None:
         """Auto-scale and center the embedded window inside the viewport container."""
@@ -119,6 +155,8 @@ class WindowEmbedder:
         st = self._saved
         user32 = ctypes.windll.user32
         try:
+            if st.child_tid and st.parent_tid and st.child_tid != st.parent_tid:
+                user32.AttachThreadInput(st.child_tid, st.parent_tid, False)
             if user32.IsWindow(st.hwnd):
                 user32.SetParent(st.hwnd, st.parent)
                 user32.SetWindowLongW(st.hwnd, GWL_STYLE, st.style)
