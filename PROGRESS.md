@@ -1,4 +1,20 @@
-# Kế Hoạch & Tiến Độ Phát Triển: NIKKE PC Automation (`nikke_pc_automation`)
+# Reverse: 1999 Companion Studio (`v2.0.0`) — Tiến Độ Phát Triển
+
+> **Workspace chính thức:** `E:\reverse1999_studio` (cạnh Bluepoch client `E:\bluepoch\reverse1999_global\`)  
+> **Mục tiêu:** Chuyển đổi toàn bộ dự án thành trình tra cứu & đồng hành chuyên biệt cho **Reverse: 1999 PC**, tự động bật và nhúng thẳng cửa sổ game vào Dashboard khi mở từ Launcher.
+
+---
+
+## Cập Nhật Chuyển Đổi Chuyên Biệt Reverse: 1999 (`v2.0.0`)
+- [x] Di chuyển toàn bộ workspace (kèm `.git`, `.env`) sang `E:\reverse1999_studio`.
+- [x] Rebrand `core/version.py` thành `Reverse: 1999 Companion Studio` (`2.0.0`).
+- [x] Tinh gọn `ui/db_viewer.py` chỉ giữ `🌐 Web Hub` & `Arcanists` có ảnh chân dung.
+- [x] Tinh gọn `ui/dashboard.py` bỏ multi-game selector & generic tools, thêm `_auto_embed_loop()` tự nhúng `Reverse: 1999`.
+- [x] Tạo `tools/r1999_auto_launcher.py` + `install_startup_watcher.ps1` tự động mở Studio khi phát hiện cửa sổ `Reverse: 1999`.
+
+---
+
+## Lịch Sử Kiến Trúc Cũ (Tham Khảo)
 
 > **Tài liệu tham chiếu:** [Làm Tool Auto NIKKE.pdf](file:///d:/nikke_tool_app/Làm%20Tool%20Auto%20NIKKE.pdf)  
 > **Mục tiêu:** Xây dựng tool tự động hóa cho *Goddess of Victory: NIKKE* bản PC theo kiến trúc **External Vision + Input Simulation** (an toàn với ACE), tách lớp rõ ràng (Perception -> State Machine -> Decision/Scheduler -> Action/Watchdog), ưu tiên an toàn tài nguyên (Gem Guard) và dễ bảo trì khi game cập nhật UI.  

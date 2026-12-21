@@ -196,6 +196,7 @@ class DashboardApp:
         self._refresh_games()
         self._refresh_incidents()
         self._check_target_badge()
+        self.root.after(600, self._auto_embed_loop)
         self.root.bind_all("<F8>", lambda _e: self._emergency_stop_all())
         self.root.bind_all("<Control-MouseWheel>", self._on_ctrl_wheel)
         self.root.protocol("WM_DELETE_WINDOW", self._on_app_close)
@@ -277,7 +278,7 @@ class DashboardApp:
         self.viewport_host.pack(fill=tk.BOTH, expand=True)
         self.viewport_placeholder = tk.Label(
             self.viewport_host,
-            text="GAME VIEWPORT\n\nBấm '📌 Embed Game' ở bên phải\nđể nhúng trực tiếp cửa sổ game vào đây\n(tự scale chuẩn 16:9 khi kéo/phóng to cửa sổ)",
+            text="REVERSE: 1999 VIEWPORT\n\nTự động tìm & nhúng cửa sổ 'Reverse: 1999' khi game mở\nHoặc bấm '📌 Embed Game' bên phải (auto-scale 16:9)",
             bg="#03050A",
             fg=COLORS["muted"],
             font=("Segoe UI", 11),
@@ -302,11 +303,9 @@ class DashboardApp:
 
         top_row1 = tk.Frame(top, bg=COLORS["card"])
         top_row1.pack(fill=tk.X, pady=(0, 3))
-        tk.Label(top_row1, text="GAME AUTO STUDIO", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 10, "bold")).pack(side=tk.LEFT, padx=(0, 8))
-        self.game_var = tk.StringVar(value="template_pc_game")
-        self.game_combo = ttk.Combobox(top_row1, textvariable=self.game_var, state="readonly", width=20)
-        self.game_combo.pack(side=tk.RIGHT)
-        self.game_combo.bind("<<ComboboxSelected>>", lambda _e: self._load_selected_game_rules())
+        tk.Label(top_row1, text="REVERSE: 1999 STUDIO", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 10, "bold")).pack(side=tk.LEFT, padx=(0, 8))
+        self.game_var = tk.StringVar(value="reverse_1999")
+        tk.Label(top_row1, text=f"v{APP_VERSION} • 1999 ONLY", bg=COLORS["panel"], fg=COLORS["muted"], padx=8, pady=2, font=("Segoe UI", 8, "bold")).pack(side=tk.RIGHT)
 
         badge_row = tk.Frame(top, bg=COLORS["card"])
         badge_row.pack(fill=tk.X, pady=(0, 4))
@@ -401,42 +400,6 @@ class DashboardApp:
         self.log_text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         l_scroll.pack(side=tk.RIGHT, fill=tk.Y)
 
-        # Tab 3: Generic Tools, Preview & Incidents (keeps main Reverse: 1999 UI uncluttered)
-        tab_extra = tk.Frame(self.notebook, bg=COLORS["bg"])
-        self.notebook.add(tab_extra, text="⚙ Tools")
-
-        tools_card = tk.Frame(tab_extra, bg=COLORS["card"], padx=8, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
-        tools_card.pack(fill=tk.X, pady=(4, 4))
-        tk.Label(tools_card, text="LEGACY / GENERIC TOOLS", bg=COLORS["card"], fg=COLORS["muted"], font=("Segoe UI", 8, "bold")).pack(anchor=tk.W, pady=(0, 4))
-        t_row1 = tk.Frame(tools_card, bg=COLORS["card"])
-        t_row1.pack(fill=tk.X, pady=(0, 3))
-        ttk.Button(t_row1, text="➕ New Game", command=self._open_new_game_modal).pack(side=tk.LEFT, padx=(0, 3))
-        ttk.Button(t_row1, text="📜 Flow Editor", command=self._open_flow_editor).pack(side=tk.LEFT, padx=3)
-        ttk.Button(t_row1, text="❓ Guide", command=self._open_guide_modal).pack(side=tk.LEFT, padx=3)
-        t_row2 = tk.Frame(tools_card, bg=COLORS["card"])
-        t_row2.pack(fill=tk.X)
-        ttk.Button(t_row2, text="🎯 ROI Calibrator", command=lambda: self._launch_tool("tools/roi_calibrator.py")).pack(side=tk.LEFT, padx=(0, 3))
-        ttk.Button(t_row2, text="✂️ Asset Cropper", command=lambda: self._launch_tool("tools/asset_cropper.py")).pack(side=tk.LEFT, padx=3)
-        ttk.Button(t_row2, text=f"🔄 v{APP_VERSION}", command=self._check_updates).pack(side=tk.RIGHT)
-
-        preview_card = tk.Frame(tab_extra, bg=COLORS["card"], padx=8, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
-        preview_card.pack(fill=tk.X, pady=(0, 4))
-        p_hdr = tk.Frame(preview_card, bg=COLORS["card"])
-        p_hdr.pack(fill=tk.X)
-        tk.Label(p_hdr, text="LIVE MINI-VIEW (16:9)", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT)
-        ttk.Checkbutton(p_hdr, text="Enable Preview", variable=self.live_preview_enabled).pack(side=tk.RIGHT)
-        self.preview_canvas = tk.Canvas(preview_card, width=320, height=180, bg="#050810", highlightthickness=0)
-        self.preview_canvas.pack(pady=(6, 2))
-
-        inc_card = tk.Frame(tab_extra, bg=COLORS["card"], padx=8, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
-        inc_card.pack(fill=tk.BOTH, expand=True)
-        i_hdr = tk.Frame(inc_card, bg=COLORS["card"])
-        i_hdr.pack(fill=tk.X)
-        tk.Label(i_hdr, text="RECENT INCIDENTS", bg=COLORS["card"], fg=COLORS["accent"], font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT)
-        ttk.Button(i_hdr, text="Open Folder", command=self._open_selected_incident).pack(side=tk.RIGHT)
-        self.incident_list = tk.Listbox(inc_card, height=6, bg="#050810", fg="#FBBF24", font=("Consolas", 8), borderwidth=0)
-        self.incident_list.pack(fill=tk.BOTH, expand=True, pady=(4, 0))
-
         # 4. Minimal Footer Bar (safety status + hotkey hint)
         bottom = tk.Frame(sidebar, bg=COLORS["card"], padx=8, pady=5, highlightbackground=COLORS["border"], highlightthickness=1)
         bottom.pack(fill=tk.X)
@@ -456,8 +419,9 @@ class DashboardApp:
     def _refresh_games(self) -> None:
         gm = GameManager(DATA_ROOT)
         game_ids = [g.game_id for g in gm.list_games()]
-        self.game_combo["values"] = game_ids
-        if game_ids and self.game_var.get() not in game_ids:
+        if "reverse_1999" in game_ids:
+            self.game_var.set("reverse_1999")
+        elif game_ids and self.game_var.get() not in game_ids:
             self.game_var.set(game_ids[0])
         self._load_selected_game_rules()
 
@@ -479,6 +443,8 @@ class DashboardApp:
             pass
 
     def _refresh_incidents(self) -> None:
+        if not hasattr(self, "incident_list"):
+            return
         self.incident_list.delete(0, tk.END)
         idir = DATA_ROOT / "logs" / "incidents"
         if idir.exists():
@@ -510,7 +476,7 @@ class DashboardApp:
                     cap = WindowCapturer(game.window_title_pattern, game.target_width, game.target_height)
                     geom = cap.refresh_window()
                     self.badge_win.config(text=f"WIN: {geom.client_width}x{geom.client_height}", bg=COLORS["green"], fg="#052E16")
-                    if self.live_preview_enabled.get():
+                    if self.live_preview_enabled.get() and hasattr(self, "preview_canvas"):
                         frame = cap.grab_frame(timeout_sec=1.0)
                         rgb = cv2.cvtColor(normalize_resolution(frame, 352, 198), cv2.COLOR_BGR2RGB)
                         self.mini_photo = ImageTk.PhotoImage(Image.fromarray(rgb))
@@ -656,21 +622,30 @@ class DashboardApp:
         if self.embedder.is_embedded:
             self.embedder.resize_to_fit(event.width, event.height, aspect=16.0 / 9.0)
 
-    def _embed_game_window(self) -> None:
+    def _auto_embed_loop(self) -> None:
+        """Silently auto-embed 'Reverse: 1999' as soon as the game window appears."""
+        if sys.platform == "win32" and not self.embedder.is_embedded:
+            self._embed_game_window(silent=True)
+        self.root.after(2000, self._auto_embed_loop)
+
+    def _embed_game_window(self, silent: bool = False) -> bool:
         """Embed the active game window into the left Dashboard viewport (with fallback)."""
         if sys.platform != "win32":
-            messagebox.showinfo("Embed Game", "Nhúng cửa sổ chỉ hỗ trợ Windows.")
-            return
+            if not silent:
+                messagebox.showinfo("Embed Game", "Nhúng cửa sổ chỉ hỗ trợ Windows.")
+            return False
         try:
             gm = GameManager(DATA_ROOT)
             game = gm.load_game(self.game_var.get())
             found = find_window(game.window_title_pattern) if game.window_title_pattern else None
         except Exception as exc:
-            self._append_log("ERROR", f"Embed error: {exc}")
-            return
+            if not silent:
+                self._append_log("ERROR", f"Embed error: {exc}")
+            return False
         if found is None:
-            self._append_log("WARN", "Chưa tìm thấy cửa sổ game để nhúng.")
-            return
+            if not silent:
+                self._append_log("WARN", "Chưa tìm thấy cửa sổ game để nhúng.")
+            return False
         hwnd, title = found
         self.viewport_host.update_idletasks()
         cw = max(1, self.viewport_host.winfo_width())
@@ -680,9 +655,11 @@ class DashboardApp:
         if ok:
             self.viewport_placeholder.place_forget()
             self._append_log("INFO", f"Đã nhúng '{title}' vào Game Viewport ({cw}x{ch}, auto-scale 16:9).")
-        else:
+            return True
+        if not silent:
             self._append_log("WARN", f"Windows từ chối SetParent cho '{title}' (khác quyền Admin?). Tự chuyển sang Snap 1v1.")
             self._snap_1v1_layout()
+        return False
 
     def _detach_game_window(self) -> None:
         """Safely restore the embedded game window back to a standalone window."""

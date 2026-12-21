@@ -8,27 +8,124 @@
   ],
   "key_prompt_enabled": true,
   "tabs_to_scan": {
-    "horizontal_swipe_zone": [0.210, 0.145, 0.750, 0.245],
-    "vertical_scroll_zone": [0.210, 0.280, 0.760, 0.900],
-    "known_tabs": ["home_page", "the_three_doors", "battle", "wilderness"]
+    "horizontal_swipe_zone": [
+      0.21,
+      0.145,
+      0.75,
+      0.245
+    ],
+    "vertical_scroll_zone": [
+      0.21,
+      0.28,
+      0.76,
+      0.9
+    ],
+    "known_tabs": [
+      "home_page",
+      "the_three_doors",
+      "battle",
+      "wilderness"
+    ]
   },
   "bindings": {
     "home_page": {
-      "roar_jukebox": { "key": "F1", "risk_level": "safe", "verified": true },
-      "event_center": { "key": "F2", "risk_level": "safe", "verified": true },
-      "profile_page": { "key": "`", "risk_level": "safe", "verified": true },
-      "mail": { "key": "E", "risk_level": "safe", "verified": true },
-      "tasks": { "key": "Q", "risk_level": "safe", "verified": true },
-      "warehouse": { "key": "B", "risk_level": "caution", "verified": true },
-      "enter_show": { "key": "Enter", "risk_level": "safe", "verified": true, "source": "key_prompt_lobby" },
-      "wilderness": { "key": "W", "risk_level": "caution", "verified": true, "source": "key_prompt_lobby" },
-      "crew": { "key": "C", "risk_level": "safe", "verified": true, "source": "key_prompt_lobby" },
-      "summon": { "key": "S", "risk_level": "forbidden", "verified": true, "source": "key_prompt_lobby" },
-      "hide_ui": { "key": "LCtrl", "risk_level": "caution", "verified": true, "source": "key_prompt_lobby" }
+      "roar_jukebox": {
+        "key": "F1",
+        "risk_level": "safe",
+        "verified": true
+      },
+      "event_center": {
+        "key": "F2",
+        "risk_level": "safe",
+        "verified": true
+      },
+      "profile_page": {
+        "key": "`",
+        "risk_level": "safe",
+        "verified": true
+      },
+      "mail": {
+        "key": "E",
+        "risk_level": "safe",
+        "verified": true
+      },
+      "tasks": {
+        "key": "Q",
+        "risk_level": "safe",
+        "verified": true
+      },
+      "warehouse": {
+        "key": "B",
+        "risk_level": "caution",
+        "verified": true
+      },
+      "enter_show": {
+        "key": "Enter",
+        "risk_level": "safe",
+        "verified": true,
+        "source": "key_prompt_lobby"
+      },
+      "wilderness": {
+        "key": "W",
+        "risk_level": "caution",
+        "verified": true,
+        "source": "key_prompt_lobby"
+      },
+      "crew": {
+        "key": "C",
+        "risk_level": "safe",
+        "verified": true,
+        "source": "key_prompt_lobby"
+      },
+      "summon": {
+        "key": "S",
+        "risk_level": "forbidden",
+        "verified": true,
+        "source": "key_prompt_lobby"
+      },
+      "hide_ui": {
+        "key": "LCtrl",
+        "risk_level": "caution",
+        "verified": true,
+        "source": "key_prompt_lobby"
+      },
+      "settings": {
+        "key": "Tab",
+        "risk_level": "safe",
+        "verified": true,
+        "source": "key_settings_routine"
+      },
+      "event_entry": {
+        "key": "I",
+        "risk_level": "safe",
+        "verified": true,
+        "source": "key_settings_routine"
+      },
+      "event_homepage": {
+        "key": "H",
+        "risk_level": "safe",
+        "verified": true,
+        "source": "key_settings_routine"
+      },
+      "story": {
+        "key": "Enter",
+        "risk_level": "safe",
+        "verified": true,
+        "source": "key_settings_routine"
+      },
+      "character": {
+        "key": "C",
+        "risk_level": "safe",
+        "verified": true,
+        "source": "key_settings_routine"
+      }
     },
     "the_three_doors": {},
     "battle": {},
-    "wilderness": {}
+    "wilderness": {},
+    "none": {}
   },
-  "never_press_keys": ["S"]
+  "never_press_keys": [
+    "S"
+  ]
 }
