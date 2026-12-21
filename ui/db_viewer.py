@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import ctypes
 import json
 import os
 import shutil
 import subprocess
+import tempfile
+import threading
+import time
 import tkinter as tk
 import webbrowser
 from pathlib import Path
@@ -13,6 +17,7 @@ from tkinter import ttk
 from typing import Any
 
 from core.autonomous import KornblumeDB, TeamAdvisor
+from ui.window_embedder import WindowEmbedder
 
 WEB_HUB_LINKS: tuple[tuple[str, str], ...] = (
     ("🌟 Prydwen Characters", "https://www.prydwen.gg/re1999/characters"),
@@ -26,11 +31,7 @@ WEB_HUB_LINKS: tuple[tuple[str, str], ...] = (
 )
 
 
-def open_web_app_window(url: str) -> str:
-    """Open URL in a borderless desktop app-mode Edge/Chrome window (falls back to default browser)."""
-    url = url.strip()
-    if not url:
-        return "empty_url"
+def _find_app_browser() -> str | None:
     candidates = [
         shutil.which("msedge"),
         r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
@@ -40,8 +41,34 @@ def open_web_app_window(url: str) -> str:
     ]
     for exe in candidates:
         if exe and os.path.exists(exe):
-            subprocess.Popen([exe, f"--app={url}"])
-            return f"app:{os.path.basename(exe)}"
+            return exe
+    return None
+
+
+def _list_visible_top_hwnds() -> set[int]:
+    if os.name != "nt":
+        return set()
+    user32 = ctypes.windll.user32
+    hwnds: set[int] = set()
+
+    def _cb(hwnd: int, _lp: int) -> bool:
+        if user32.IsWindowVisible(hwnd) and user32.GetWindowTextLengthW(hwnd) > 0:
+            hwnds.add(int(hwnd))
+        return True
+
+    user32.EnumWindows(ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)(_cb), 0)
+    return hwnds
+
+
+def open_web_app_window(url: str) -> str:
+    """Open URL in a borderless desktop app-mode Edge/Chrome window (falls back to default browser)."""
+    url = url.strip()
+    if not url:
+        return "empty_url"
+    exe = _find_app_browser()
+    if exe:
+        subprocess.Popen([exe, f"--app={url}"])
+        return f"app:{os.path.basename(exe)}"
     webbrowser.open(url)
     return "default_browser"
 
@@ -72,65 +99,123 @@ def build_database_viewer(
     nb.pack(fill=tk.BOTH, expand=True, padx=4, pady=4)
 
     # ------------------------------------------------------------------
-    # Sub-tab 0: Live Web Hub (Prydwen / Kornblume / Community Sheet)
+    # Sub-tab 0: Live Web Hub (embedded right inside the tab frame!)
     # ------------------------------------------------------------------
     tab_web = tk.Frame(nb, bg=colors["bg"])
     nb.add(tab_web, text="🌐 Web Hub")
 
-    web_card = tk.Frame(tab_web, bg=colors["card"], padx=14, pady=12, highlightbackground=colors["border"], highlightthickness=1)
-    web_card.pack(fill=tk.X, padx=10, pady=10)
-    tk.Label(
-        web_card,
-        text="REVERSE: 1999 VISUAL DATABASE HUB",
-        bg=colors["card"],
-        fg=colors["accent"],
-        font=("Segoe UI", 11, "bold"),
-    ).pack(anchor=tk.W, pady=(0, 4))
-    tk.Label(
-        web_card,
-        text="Mở trực tiếp các trang có hình ảnh, search, tier list & build đầy đủ ở chế độ App-Window gọn như phần mềm desktop (Edge/Chrome --app).",
-        bg=colors["card"],
-        fg=colors["muted"],
-        font=("Segoe UI", 9),
-        wraplength=760,
-        justify=tk.LEFT,
-    ).pack(anchor=tk.W, pady=(0, 10))
+    web_embedder = WindowEmbedder()
+    web_proc: dict[str, subprocess.Popen[Any] | None] = {"proc": None}
 
-    status_var = tk.StringVar(value="Chọn 1 nguồn bên dưới hoặc dán URL để mở.")
-    grid = tk.Frame(web_card, bg=colors["card"])
-    grid.pack(fill=tk.X, pady=(0, 10))
+    bar = tk.Frame(tab_web, bg=colors["card"], padx=6, pady=6, highlightbackground=colors["border"], highlightthickness=1)
+    bar.pack(fill=tk.X, padx=4, pady=(4, 2))
 
-    def _open_url(target_url: str, label: str = "") -> None:
-        how = open_web_app_window(target_url)
-        status_var.set(f"Đã mở {label or target_url} ({how}).")
+    b_row = tk.Frame(bar, bg=colors["card"])
+    b_row.pack(fill=tk.X, pady=(0, 4))
 
-    for i, (label, url) in enumerate(WEB_HUB_LINKS):
-        btn = tk.Button(
-            grid,
-            text=label,
-            bg=colors["panel"],
-            fg=colors["fg"],
-            activebackground=colors["accent"],
-            activeforeground="#082F49",
-            relief=tk.FLAT,
-            padx=12,
-            pady=10,
-            font=("Segoe UI", 9, "bold"),
-            cursor="hand2",
-            command=lambda u=url, l=label: _open_url(u, l),
-        )
-        btn.grid(row=i // 2, column=i % 2, sticky=tk.EW, padx=4, pady=4)
-    grid.columnconfigure(0, weight=1)
-    grid.columnconfigure(1, weight=1)
-
-    url_row = tk.Frame(web_card, bg=colors["card"])
-    url_row.pack(fill=tk.X, pady=(4, 6))
-    tk.Label(url_row, text="Custom URL:", bg=colors["card"], fg=colors["fg"]).pack(side=tk.LEFT)
+    url_row = tk.Frame(bar, bg=colors["card"])
+    url_row.pack(fill=tk.X)
     custom_url = tk.StringVar(value="https://www.prydwen.gg/re1999/characters")
-    ttk.Entry(url_row, textvariable=custom_url).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=6)
-    ttk.Button(url_row, text="Open", command=lambda: _open_url(custom_url.get(), "Custom URL")).pack(side=tk.RIGHT)
+    ttk.Entry(url_row, textvariable=custom_url).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 4))
+    status_var = tk.StringVar(value="Chọn 1 nguồn để nhúng trực tiếp vào khung bên dưới.")
 
-    tk.Label(web_card, textvariable=status_var, bg=colors["card"], fg=colors["green"], font=("Consolas", 8)).pack(anchor=tk.W)
+    web_host = tk.Frame(tab_web, bg="#03050A", highlightbackground=colors["border"], highlightthickness=1)
+    web_host.pack(fill=tk.BOTH, expand=True, padx=4, pady=(2, 4))
+    web_placeholder = tk.Label(
+        web_host,
+        text="WEB HUB VIEWPORT\n\nBấm Prydwen / Kornblume / Community Sheet ở trên\nđể nhúng trực tiếp trang web vào ngay đây!",
+        bg="#03050A",
+        fg=colors["muted"],
+        font=("Segoe UI", 11),
+        justify=tk.CENTER,
+    )
+    web_placeholder.place(relx=0.5, rely=0.5, anchor=tk.CENTER)
+
+    def _resize_web(_event: Any = None) -> None:
+        if web_embedder.is_embedded and web_embedder.embedded_hwnd:
+            cw = max(1, web_host.winfo_width())
+            ch = max(1, web_host.winfo_height())
+            ctypes.windll.user32.MoveWindow(web_embedder.embedded_hwnd, 0, 0, cw, ch, True)
+
+    web_host.bind("<Configure>", _resize_web)
+
+    def _close_embedded_web() -> None:
+        if web_embedder.is_embedded:
+            hwnd = web_embedder.embedded_hwnd
+            web_embedder.detach()
+            if os.name == "nt" and hwnd:
+                ctypes.windll.user32.PostMessageW(hwnd, 0x0010, 0, 0)  # WM_CLOSE
+        proc = web_proc.get("proc")
+        if proc is not None and proc.poll() is None:
+            try:
+                proc.terminate()
+            except Exception:
+                pass
+        web_proc["proc"] = None
+        web_placeholder.place(relx=0.5, rely=0.5, anchor=tk.CENTER)
+
+    def _open_url_embedded(target_url: str, label: str = "") -> None:
+        target_url = target_url.strip()
+        if not target_url:
+            return
+        custom_url.set(target_url)
+        exe = _find_app_browser()
+        if not exe or os.name != "nt":
+            how = open_web_app_window(target_url)
+            status_var.set(f"Mở ngoài ({how}).")
+            return
+
+        _close_embedded_web()
+        status_var.set(f"Đang nhúng {label or target_url}...")
+        profile_dir = Path(tempfile.gettempdir()) / "game_auto_studio_webhub"
+        profile_dir.mkdir(parents=True, exist_ok=True)
+        before_hwnds = _list_visible_top_hwnds()
+
+        def _spawn_and_embed() -> None:
+            try:
+                proc = subprocess.Popen(
+                    [exe, f"--app={target_url}", f"--user-data-dir={profile_dir}", "--no-first-run"],
+                )
+                web_proc["proc"] = proc
+                found_hwnd = 0
+                for _ in range(30):
+                    time.sleep(0.25)
+                    new_hwnds = _list_visible_top_hwnds() - before_hwnds
+                    if new_hwnds:
+                        found_hwnd = next(iter(new_hwnds))
+                        break
+                if not found_hwnd:
+                    root.after(0, lambda: status_var.set(f"Đã mở {label} (không bắt được HWND để nhúng)."))
+                    return
+
+                def _do_embed() -> None:
+                    web_host.update_idletasks()
+                    cw = max(200, web_host.winfo_width())
+                    ch = max(150, web_host.winfo_height())
+                    ok = web_embedder.embed(found_hwnd, int(web_host.winfo_id()), cw, ch)
+                    if ok:
+                        web_placeholder.place_forget()
+                        _resize_web()
+                        status_var.set(f"Đã nhúng {label or target_url} vào khung.")
+                    else:
+                        status_var.set(f"Không nhúng được {label} (mở dạng cửa sổ rời).")
+
+                root.after(0, _do_embed)
+            except Exception as exc:
+                root.after(0, lambda: status_var.set(f"Lỗi mở web: {exc}"))
+
+        threading.Thread(target=_spawn_and_embed, daemon=True).start()
+
+    for label, url in WEB_HUB_LINKS:
+        short = label.replace("Prydwen ", "").replace(" (Build/Tier)", "")
+        ttk.Button(b_row, text=short, command=lambda u=url, l=label: _open_url_embedded(u, l)).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=1)
+
+    ttk.Button(url_row, text="Go", command=lambda: _open_url_embedded(custom_url.get(), "Custom URL")).pack(side=tk.LEFT, padx=2)
+    ttk.Button(url_row, text="↗ Pop-out", command=lambda: open_web_app_window(custom_url.get())).pack(side=tk.LEFT, padx=2)
+    ttk.Button(url_row, text="✕ Close", command=_close_embedded_web).pack(side=tk.LEFT, padx=2)
+
+    tk.Label(bar, textvariable=status_var, bg=colors["card"], fg=colors["green"], font=("Consolas", 8)).pack(anchor=tk.W, pady=(2, 0))
+    root.bind("<Destroy>", lambda e: _close_embedded_web() if e.widget is root else None)
 
     # ------------------------------------------------------------------
     # Sub-tab 1: Arcanists (searchable, filterable + full material card)
