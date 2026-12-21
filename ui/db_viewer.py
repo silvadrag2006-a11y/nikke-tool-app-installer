@@ -3,12 +3,47 @@
 from __future__ import annotations
 
 import json
+import os
+import shutil
+import subprocess
 import tkinter as tk
+import webbrowser
 from pathlib import Path
 from tkinter import ttk
 from typing import Any
 
 from core.autonomous import KornblumeDB, TeamAdvisor
+
+WEB_HUB_LINKS: tuple[tuple[str, str], ...] = (
+    ("🌟 Prydwen Characters", "https://www.prydwen.gg/re1999/characters"),
+    ("🏆 Prydwen Tier List", "https://www.prydwen.gg/re1999/tier-list"),
+    ("📖 Prydwen Guides", "https://www.prydwen.gg/re1999/guides"),
+    ("🌼 Kornblume Planner", "https://windbow27.github.io/kornblume/"),
+    (
+        "📊 Community Sheet (Build/Tier)",
+        "https://docs.google.com/spreadsheets/u/0/d/1e46cecjsIb1LO3Ybb6urlVUZKUk8R7yrgG9yXZS8-Ho/htmlview#gid=788820444",
+    ),
+)
+
+
+def open_web_app_window(url: str) -> str:
+    """Open URL in a borderless desktop app-mode Edge/Chrome window (falls back to default browser)."""
+    url = url.strip()
+    if not url:
+        return "empty_url"
+    candidates = [
+        shutil.which("msedge"),
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        shutil.which("chrome"),
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    ]
+    for exe in candidates:
+        if exe and os.path.exists(exe):
+            subprocess.Popen([exe, f"--app={url}"])
+            return f"app:{os.path.basename(exe)}"
+    webbrowser.open(url)
+    return "default_browser"
 
 
 def build_database_viewer(
@@ -35,6 +70,67 @@ def build_database_viewer(
 
     nb = ttk.Notebook(root, style="Dark.TNotebook")
     nb.pack(fill=tk.BOTH, expand=True, padx=4, pady=4)
+
+    # ------------------------------------------------------------------
+    # Sub-tab 0: Live Web Hub (Prydwen / Kornblume / Community Sheet)
+    # ------------------------------------------------------------------
+    tab_web = tk.Frame(nb, bg=colors["bg"])
+    nb.add(tab_web, text="🌐 Web Hub")
+
+    web_card = tk.Frame(tab_web, bg=colors["card"], padx=14, pady=12, highlightbackground=colors["border"], highlightthickness=1)
+    web_card.pack(fill=tk.X, padx=10, pady=10)
+    tk.Label(
+        web_card,
+        text="REVERSE: 1999 VISUAL DATABASE HUB",
+        bg=colors["card"],
+        fg=colors["accent"],
+        font=("Segoe UI", 11, "bold"),
+    ).pack(anchor=tk.W, pady=(0, 4))
+    tk.Label(
+        web_card,
+        text="Mở trực tiếp các trang có hình ảnh, search, tier list & build đầy đủ ở chế độ App-Window gọn như phần mềm desktop (Edge/Chrome --app).",
+        bg=colors["card"],
+        fg=colors["muted"],
+        font=("Segoe UI", 9),
+        wraplength=760,
+        justify=tk.LEFT,
+    ).pack(anchor=tk.W, pady=(0, 10))
+
+    status_var = tk.StringVar(value="Chọn 1 nguồn bên dưới hoặc dán URL để mở.")
+    grid = tk.Frame(web_card, bg=colors["card"])
+    grid.pack(fill=tk.X, pady=(0, 10))
+
+    def _open_url(target_url: str, label: str = "") -> None:
+        how = open_web_app_window(target_url)
+        status_var.set(f"Đã mở {label or target_url} ({how}).")
+
+    for i, (label, url) in enumerate(WEB_HUB_LINKS):
+        btn = tk.Button(
+            grid,
+            text=label,
+            bg=colors["panel"],
+            fg=colors["fg"],
+            activebackground=colors["accent"],
+            activeforeground="#082F49",
+            relief=tk.FLAT,
+            padx=12,
+            pady=10,
+            font=("Segoe UI", 9, "bold"),
+            cursor="hand2",
+            command=lambda u=url, l=label: _open_url(u, l),
+        )
+        btn.grid(row=i // 2, column=i % 2, sticky=tk.EW, padx=4, pady=4)
+    grid.columnconfigure(0, weight=1)
+    grid.columnconfigure(1, weight=1)
+
+    url_row = tk.Frame(web_card, bg=colors["card"])
+    url_row.pack(fill=tk.X, pady=(4, 6))
+    tk.Label(url_row, text="Custom URL:", bg=colors["card"], fg=colors["fg"]).pack(side=tk.LEFT)
+    custom_url = tk.StringVar(value="https://www.prydwen.gg/re1999/characters")
+    ttk.Entry(url_row, textvariable=custom_url).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=6)
+    ttk.Button(url_row, text="Open", command=lambda: _open_url(custom_url.get(), "Custom URL")).pack(side=tk.RIGHT)
+
+    tk.Label(web_card, textvariable=status_var, bg=colors["card"], fg=colors["green"], font=("Consolas", 8)).pack(anchor=tk.W)
 
     # ------------------------------------------------------------------
     # Sub-tab 1: Arcanists (searchable, filterable + full material card)
