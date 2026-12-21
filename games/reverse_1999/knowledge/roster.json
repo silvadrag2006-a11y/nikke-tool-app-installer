@@ -23,7 +23,27 @@
       "insight": 3,
       "level": 60,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Poison",
+        "Ritual",
+        "Extra Action",
+        "Assassination"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 60,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1974,
+        "hp": 9722,
+        "reality_def": 793,
+        "mental_def": 767,
+        "crit_technique": 1106
+      },
+      "inheritance": "The Three Tenets",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Nautika",
@@ -32,7 +52,25 @@
       "insight": 3,
       "level": 60,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Bloodtithe",
+        "Channel"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 60,
+      "resonance_lv": 15,
+      "stats": {
+        "atk": 2279,
+        "hp": 23562,
+        "reality_def": 505,
+        "mental_def": 505,
+        "crit_technique": 456
+      },
+      "inheritance": "No Longer Poles Apart",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Sentinel",
@@ -41,25 +79,83 @@
       "insight": 3,
       "level": 60,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Support",
+        "Bloodtithe",
+        "DPS",
+        "Bullet"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 60,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1588,
+        "hp": 15910,
+        "reality_def": 726,
+        "mental_def": 726,
+        "crit_technique": 456
+      },
+      "inheritance": "Sin Brought to Light",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Ulrich",
-      "afflatus": "plant",
+      "afflatus": "intellect",
       "rarity": 6,
       "insight": 3,
       "level": 60,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Dynamo",
+        "Support",
+        "Channel",
+        "Array"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 60,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1780,
+        "hp": 9662,
+        "reality_def": 821,
+        "mental_def": 789,
+        "crit_technique": 765
+      },
+      "inheritance": "The First Rhythm",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Beryl",
-      "afflatus": "plant",
+      "afflatus": "intellect",
       "rarity": 6,
       "insight": 3,
       "level": 60,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Lingering Glow",
+        "Extra Action",
+        "Rank Up"
+      ],
+      "max_level": 60,
+      "bond_pct": 54,
+      "psychube_lv": 60,
+      "resonance_lv": 13,
+      "stats": {
+        "atk": 1957,
+        "hp": 8497,
+        "reality_def": 780,
+        "mental_def": 780,
+        "crit_technique": 650
+      },
+      "inheritance": "Prism Mirror",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Rubuska",
@@ -68,52 +164,160 @@
       "insight": 3,
       "level": 60,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Heal",
+        "Bloodtithe",
+        "Support"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 60,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1687,
+        "hp": 16554,
+        "reality_def": 616,
+        "mental_def": 624,
+        "crit_technique": 381
+      },
+      "inheritance": "The Perky Piper",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Willow",
-      "afflatus": "star",
+      "afflatus": "plant",
       "rarity": 6,
       "insight": 3,
       "level": 60,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Poison",
+        "Channel"
+      ],
+      "max_level": 60,
+      "bond_pct": 45,
+      "psychube_lv": 50,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1722,
+        "hp": 12167,
+        "reality_def": 913,
+        "mental_def": 913,
+        "crit_technique": 456
+      },
+      "inheritance": "Hag's Steps",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Anjo Nala",
-      "afflatus": "star",
+      "afflatus": "beast",
       "rarity": 6,
       "insight": 3,
       "level": 60,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Extra Action",
+        "Ritual",
+        "Control",
+        "Channel"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 60,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1974,
+        "hp": 11445,
+        "reality_def": 746,
+        "mental_def": 792,
+        "crit_technique": 456
+      },
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Lucy",
-      "afflatus": "star",
+      "afflatus": "intellect",
       "rarity": 6,
       "insight": 3,
       "level": 60,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Dynamo",
+        "Array"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 60,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1796,
+        "hp": 9777,
+        "reality_def": 802,
+        "mental_def": 802,
+        "crit_technique": 882
+      },
+      "inheritance": "The First Push",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Kakania",
-      "afflatus": "star",
+      "afflatus": "plant",
       "rarity": 6,
-      "insight": 2,
+      "insight": 3,
       "level": 40,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Heal",
+        "Support"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 60,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1536,
+        "hp": 16165,
+        "reality_def": 832,
+        "mental_def": 864,
+        "crit_technique": 305
+      },
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Tooth Fairy",
       "afflatus": "star",
       "rarity": 6,
-      "insight": 2,
+      "insight": 3,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Support",
+        "Inspiration",
+        "Remove Debuffs",
+        "Eureka"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 60,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1879,
+        "hp": 11081,
+        "reality_def": 702,
+        "mental_def": 793,
+        "crit_technique": 436
+      },
+      "inheritance": "Baby Tooth Collector",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Jiu Niangzi",
@@ -126,16 +330,35 @@
     },
     {
       "name": "Spathodea",
-      "afflatus": "mineral",
+      "afflatus": "beast",
       "rarity": 6,
       "insight": 3,
-      "level": 1,
+      "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Support",
+        "DPS",
+        "Remove Debuffs",
+        "Eureka"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 50,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1564,
+        "hp": 9277,
+        "reality_def": 759,
+        "mental_def": 799,
+        "crit_technique": 420
+      },
+      "inheritance": "Advocator of Knowledge",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Getian",
-      "afflatus": "plant",
+      "afflatus": "beast",
       "rarity": 6,
       "insight": 3,
       "level": 1,
@@ -149,11 +372,26 @@
       "insight": 3,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS"
+      ],
+      "max_level": 30,
+      "bond_pct": 100,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 259,
+        "hp": 1331,
+        "reality_def": 123,
+        "mental_def": 99,
+        "crit_technique": 409
+      },
+      "inheritance": "Hot Sauce Expert",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Pickles",
-      "afflatus": "spirit",
+      "afflatus": "mineral",
       "rarity": 6,
       "insight": 3,
       "level": 1,
@@ -162,12 +400,30 @@
     },
     {
       "name": "Liang Yue",
-      "afflatus": "plant",
+      "afflatus": "star",
       "rarity": 6,
       "insight": 3,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Extra Action",
+        "Immunity"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 60,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1860,
+        "hp": 9853,
+        "reality_def": 745,
+        "mental_def": 745,
+        "crit_technique": 456
+      },
+      "inheritance": "Destined Inheritor",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Flutterpage",
@@ -176,25 +432,84 @@
       "insight": 3,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Support",
+        "Extra Action",
+        "DPS",
+        "Channel",
+        "Eureka"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 60,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1705,
+        "hp": 8174,
+        "reality_def": 706,
+        "mental_def": 706,
+        "crit_technique": 571
+      },
+      "inheritance": "I Can Fly",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Paper Heron",
+      "afflatus": "plant",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": [
+        "DPS",
+        "Inspiration",
+        "Support",
+        "Array",
+        "Eureka"
+      ],
+      "max_level": 60,
+      "bond_pct": 52,
+      "psychube_lv": 60,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1850,
+        "hp": 10096,
+        "reality_def": 724,
+        "mental_def": 714,
+        "crit_technique": 504
+      },
+      "inheritance": "Bend with the Wind",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
+    },
+    {
+      "name": "Marsha",
       "afflatus": "beast",
       "rarity": 6,
       "insight": 3,
       "level": 30,
       "portray": 0,
-      "roles": []
-    },
-    {
-      "name": "Marsha",
-      "afflatus": "mineral",
-      "rarity": 6,
-      "insight": 3,
-      "level": 30,
-      "portray": 0,
-      "roles": []
+      "roles": [
+        "Shield",
+        "Lingering Glow",
+        "Support",
+        "Remove Debuffs"
+      ],
+      "max_level": 60,
+      "bond_pct": 52,
+      "psychube_lv": 60,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1759,
+        "hp": 10584,
+        "reality_def": 839,
+        "mental_def": 827,
+        "crit_technique": 504
+      },
+      "inheritance": "Humanitarian Aid",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Recoleta",
@@ -203,16 +518,53 @@
       "insight": 3,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Ritual",
+        "Support"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 60,
+      "resonance_lv": 12,
+      "stats": {
+        "atk": 1793,
+        "hp": 8958,
+        "reality_def": 742,
+        "mental_def": 780,
+        "crit_technique": 456
+      },
+      "inheritance": "Spontaneous Writing",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Semmelweis",
-      "afflatus": "star",
+      "afflatus": "mineral",
       "rarity": 6,
       "insight": 3,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Support",
+        "Bloodtithe",
+        "DPS",
+        "Array"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 60,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1930,
+        "hp": 14071,
+        "reality_def": 845,
+        "mental_def": 845,
+        "crit_technique": 381
+      },
+      "inheritance": "Blood Thirst",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Isolde",
@@ -221,7 +573,25 @@
       "insight": 3,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Support",
+        "Lingering Glow",
+        "DPS"
+      ],
+      "max_level": 60,
+      "bond_pct": 88,
+      "psychube_lv": 60,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1839,
+        "hp": 10491,
+        "reality_def": 804,
+        "mental_def": 763,
+        "crit_technique": 381
+      },
+      "inheritance": "Seven Veils",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Marcus",
@@ -230,7 +600,25 @@
       "insight": 3,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Rank Up",
+        "Eureka"
+      ],
+      "max_level": 60,
+      "bond_pct": 87,
+      "psychube_lv": 60,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1919,
+        "hp": 10379,
+        "reality_def": 731,
+        "mental_def": 771,
+        "crit_technique": 305
+      },
+      "inheritance": "Read the Page",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Melania",
@@ -239,7 +627,25 @@
       "insight": 3,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Support",
+        "Ritual",
+        "DPS"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 50,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1818,
+        "hp": 9620,
+        "reality_def": 821,
+        "mental_def": 789,
+        "crit_technique": 341
+      },
+      "inheritance": "Top Student",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Medicine Pocket",
@@ -248,16 +654,50 @@
       "insight": 3,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Heal",
+        "HP Sacrifice",
+        "Support",
+        "Control"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 50,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1669,
+        "hp": 11073,
+        "reality_def": 829,
+        "mental_def": 829,
+        "crit_technique": 381
+      },
+      "inheritance": "Bell of the Forest",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Ms. Moissan",
       "afflatus": "mineral",
-      "rarity": 5,
+      "rarity": 4,
       "insight": 3,
       "level": 40,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Shield",
+        "Control"
+      ],
+      "max_level": 40,
+      "bond_pct": 7,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 598,
+        "hp": 3484,
+        "reality_def": 285,
+        "mental_def": 314,
+        "crit_technique": 141
+      },
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Dikke",
@@ -266,7 +706,22 @@
       "insight": 3,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Heal"
+      ],
+      "max_level": 30,
+      "bond_pct": 100,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 356,
+        "hp": 2097,
+        "reality_def": 161,
+        "mental_def": 188,
+        "crit_technique": 216
+      },
+      "inheritance": "Fairness",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Vila",
@@ -275,7 +730,26 @@
       "insight": 3,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Heal",
+        "Rank Up",
+        "Support",
+        "Remove Debuffs"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 40,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1678,
+        "hp": 9801,
+        "reality_def": 700,
+        "mental_def": 717,
+        "crit_technique": 381
+      },
+      "inheritance": "\"Us\"",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "37",
@@ -284,7 +758,26 @@
       "insight": 3,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Support",
+        "Pursuit",
+        "DPS",
+        "Eureka"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 50,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1865,
+        "hp": 8438,
+        "reality_def": 715,
+        "mental_def": 809,
+        "crit_technique": 436
+      },
+      "inheritance": "Calculation of Genesis",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Jessica",
@@ -293,7 +786,25 @@
       "insight": 3,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Poison",
+        "Control"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 50,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1713,
+        "hp": 10406,
+        "reality_def": 805,
+        "mental_def": 805,
+        "crit_technique": 285
+      },
+      "inheritance": "Changeling",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Ms. NewBabel",
@@ -302,7 +813,25 @@
       "insight": 3,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Shield",
+        "Extra Action",
+        "Riposte"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 60,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1611,
+        "hp": 12467,
+        "reality_def": 963,
+        "mental_def": 693,
+        "crit_technique": 305
+      },
+      "inheritance": "Visionary",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Sotheby",
@@ -311,7 +840,24 @@
       "insight": 3,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Heal",
+        "Poison"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 50,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1664,
+        "hp": 11313,
+        "reality_def": 778,
+        "mental_def": 762,
+        "crit_technique": 285
+      },
+      "inheritance": "Genius Lady",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "J",
@@ -320,115 +866,327 @@
       "insight": 2,
       "level": 10,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Shield",
+        "Burn",
+        "Support",
+        "Riposte"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 50,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1506,
+        "hp": 8664,
+        "reality_def": 740,
+        "mental_def": 732,
+        "crit_technique": 515
+      },
+      "inheritance": "Bodily Furnace",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Kanjira",
-      "afflatus": "star",
+      "afflatus": "plant",
       "rarity": 5,
       "insight": 0,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Poison",
+        "Support"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 237,
+        "hp": 1312,
+        "reality_def": 112,
+        "mental_def": 120,
+        "crit_technique": 196
+      },
+      "inheritance": "Seasoned Wanderer",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Sonetto",
       "afflatus": "mineral",
       "rarity": 5,
-      "insight": 0,
+      "insight": 1,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Support",
+        "Control"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 50,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1517,
+        "hp": 9317,
+        "reality_def": 789,
+        "mental_def": 688,
+        "crit_technique": 247
+      },
+      "inheritance": "Search the Poems",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Diggers",
-      "afflatus": "mineral",
+      "afflatus": "plant",
       "rarity": 5,
       "insight": 0,
       "level": 20,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Control"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 235,
+        "hp": 1381,
+        "reality_def": 110,
+        "mental_def": 122,
+        "crit_technique": 203
+      },
+      "inheritance": "Bubble Parade",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Click",
-      "afflatus": "mineral",
+      "afflatus": "spirit",
       "rarity": 5,
-      "insight": 0,
+      "insight": 1,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 248,
+        "hp": 1520,
+        "reality_def": 126,
+        "mental_def": 101,
+        "crit_technique": 203
+      },
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Regulus",
-      "afflatus": "beast",
+      "afflatus": "star",
       "rarity": 6,
       "insight": 3,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS"
+      ],
+      "max_level": 30,
+      "bond_pct": 45,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 266,
+        "hp": 1257,
+        "reality_def": 101,
+        "mental_def": 136,
+        "crit_technique": 368
+      },
+      "inheritance": "Listen to New Stuff",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Lorelei",
-      "afflatus": "spirit",
-      "rarity": 6,
+      "afflatus": "star",
+      "rarity": 5,
       "insight": 3,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Support",
+        "DPS"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 230,
+        "hp": 1312,
+        "reality_def": 108,
+        "mental_def": 108,
+        "crit_technique": 425
+      },
+      "inheritance": "Melody of Hearts",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Windsong",
       "afflatus": "star",
       "rarity": 6,
-      "insight": 0,
+      "insight": 1,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Extra Action",
+        "Eureka"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 50,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1549,
+        "hp": 8545,
+        "reality_def": 671,
+        "mental_def": 671,
+        "crit_technique": 535
+      },
+      "inheritance": "Interdisciplinary Re...",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Charlie",
       "afflatus": "star",
       "rarity": 5,
-      "insight": 0,
+      "insight": 2,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Remove Buffs"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1574,
+        "hp": 8040,
+        "reality_def": 664,
+        "mental_def": 582,
+        "crit_technique": 180
+      },
+      "inheritance": "Troupe Owner",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Name Day",
-      "afflatus": "star",
+      "afflatus": "mineral",
       "rarity": 5,
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Support",
+        "Ritual",
+        "Remove Buffs"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "psychube_lv": 50,
+      "resonance_lv": 10,
+      "stats": {
+        "atk": 1734,
+        "hp": 9520,
+        "reality_def": 705,
+        "mental_def": 775,
+        "crit_technique": 445
+      },
+      "inheritance": "Unforgettable Bonds",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Brimley",
-      "afflatus": "star",
+      "afflatus": "mineral",
       "rarity": 5,
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Support",
+        "Extra Action",
+        "Remove Debuffs"
+      ],
+      "max_level": 60,
+      "bond_pct": 100,
+      "resonance_lv": 2,
+      "stats": {
+        "atk": 860,
+        "hp": 6269,
+        "reality_def": 487,
+        "mental_def": 487,
+        "crit_technique": 284
+      },
+      "inheritance": "Hat-First Into Action",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "X",
       "afflatus": "intellect",
       "rarity": 5,
-      "insight": 0,
+      "insight": 2,
       "level": 40,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Remove Buffs",
+        "Control"
+      ],
+      "max_level": 40,
+      "bond_pct": 100,
+      "resonance_lv": 2,
+      "stats": {
+        "atk": 638,
+        "hp": 4170,
+        "reality_def": 322,
+        "mental_def": 322,
+        "crit_technique": 230
+      },
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Sweetheart",
       "afflatus": "beast",
       "rarity": 5,
-      "insight": 0,
+      "insight": 1,
       "level": 13,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Control"
+      ],
+      "max_level": 30,
+      "bond_pct": 100,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 241,
+        "hp": 1312,
+        "reality_def": 115,
+        "mental_def": 92,
+        "crit_technique": 356
+      },
+      "inheritance": "A Low Whisper",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "APPLe",
@@ -437,79 +1195,218 @@
       "insight": 1,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Heal"
+      ],
+      "max_level": 40,
+      "bond_pct": 11,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 396,
+        "hp": 2198,
+        "reality_def": 163,
+        "mental_def": 215,
+        "crit_technique": 226
+      },
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Pavia",
-      "afflatus": "plant",
+      "afflatus": "beast",
       "rarity": 4,
       "insight": 1,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS"
+      ],
+      "max_level": 30,
+      "bond_pct": 48,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 401,
+        "hp": 1615,
+        "reality_def": 150,
+        "mental_def": 125,
+        "crit_technique": 250
+      },
+      "inheritance": "A Great Thing",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Mr. Duncan",
-      "afflatus": "spirit",
+      "afflatus": "beast",
       "rarity": 5,
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Riposte",
+        "Bullet"
+      ],
+      "max_level": 30,
+      "stats": {
+        "atk": 235,
+        "hp": 1326,
+        "reality_def": 138,
+        "mental_def": 102,
+        "crit_technique": 305
+      },
+      "inheritance": "Military Experience",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "La Source",
-      "afflatus": "unknown",
-      "rarity": 4,
+      "afflatus": "plant",
+      "rarity": 3,
       "insight": 1,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Heal"
+      ],
+      "max_level": 40,
+      "bond_pct": 54,
+      "resonance_lv": 3,
+      "stats": {
+        "atk": 566,
+        "hp": 3066,
+        "reality_def": 239,
+        "mental_def": 255,
+        "crit_technique": 157
+      },
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Leilani",
-      "afflatus": "unknown",
-      "rarity": 4,
+      "afflatus": "beast",
+      "rarity": 3,
       "insight": 1,
       "level": 20,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Support"
+      ],
+      "max_level": 40,
+      "bond_pct": 41,
+      "resonance_lv": 2,
+      "stats": {
+        "atk": 510,
+        "hp": 2504,
+        "reality_def": 240,
+        "mental_def": 217,
+        "crit_technique": 199
+      },
+      "inheritance": "Born Socializer",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Bunny Bunny",
-      "afflatus": "unknown",
+      "afflatus": "beast",
       "rarity": 4,
       "insight": 1,
       "level": 13,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Heal",
+        "Remove Debuffs"
+      ],
+      "max_level": 40,
+      "bond_pct": 55,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 467,
+        "hp": 2648,
+        "reality_def": 216,
+        "mental_def": 181,
+        "crit_technique": 283
+      },
+      "inheritance": "Best Employee",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Eagle",
-      "afflatus": "unknown",
+      "afflatus": "plant",
       "rarity": 4,
       "insight": 1,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS"
+      ],
+      "max_level": 40,
+      "bond_pct": 59,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 416,
+        "hp": 2105,
+        "reality_def": 188,
+        "mental_def": 132,
+        "crit_technique": 398
+      },
+      "inheritance": "Trainee",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Pioneer",
-      "afflatus": "unknown",
+      "afflatus": "spirit",
       "rarity": 3,
       "insight": 1,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Shield",
+        "Shift",
+        "Support"
+      ],
+      "max_level": 40,
+      "psychube_lv": 50,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 671,
+        "hp": 5013,
+        "reality_def": 324,
+        "mental_def": 324,
+        "crit_technique": 226
+      },
+      "inheritance": "Roving Salesman",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": true
     },
     {
       "name": "Avgust",
       "afflatus": "plant",
       "rarity": 5,
-      "insight": 1,
+      "insight": 3,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Heal",
+        "Support",
+        "Remove Buffs"
+      ],
+      "max_level": 30,
+      "bond_pct": 60,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 342,
+        "hp": 1992,
+        "reality_def": 166,
+        "mental_def": 183,
+        "crit_technique": 254
+      },
+      "inheritance": "Sunflower Bodyguards",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Erick",
@@ -518,34 +1415,95 @@
       "insight": 1,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Remove Buffs"
+      ],
+      "max_level": 30,
+      "bond_pct": 24,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 368,
+        "hp": 1917,
+        "reality_def": 176,
+        "mental_def": 150,
+        "crit_technique": 200
+      },
+      "inheritance": "Rhyme of Victory",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "The Fool",
       "afflatus": "star",
-      "rarity": 4,
+      "rarity": 3,
       "insight": 1,
       "level": 30,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS"
+      ],
+      "max_level": 30,
+      "bond_pct": 11,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 301,
+        "hp": 2216,
+        "reality_def": 169,
+        "mental_def": 190,
+        "crit_technique": 151
+      },
+      "inheritance": "Before Curtains Are ...",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Twins Sleep",
       "afflatus": "spirit",
-      "rarity": 4,
+      "rarity": 3,
       "insight": 1,
       "level": 25,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Support",
+        "Control"
+      ],
+      "max_level": 30,
+      "bond_pct": 8,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 301,
+        "hp": 1995,
+        "reality_def": 163,
+        "mental_def": 186,
+        "crit_technique": 139
+      },
+      "inheritance": "Twins Hypnosis",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "ONiON",
       "afflatus": "mineral",
-      "rarity": 4,
+      "rarity": 3,
       "insight": 1,
       "level": 23,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 328,
+        "hp": 1697,
+        "reality_def": 137,
+        "mental_def": 116,
+        "crit_technique": 213
+      },
+      "inheritance": "The Sane",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Nick Bottom",
@@ -554,7 +1512,21 @@
       "insight": 1,
       "level": 22,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Support"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 275,
+        "hp": 2194,
+        "reality_def": 181,
+        "mental_def": 135,
+        "crit_technique": 175
+      },
+      "inheritance": "In the Dust",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Poltergeist",
@@ -563,97 +1535,271 @@
       "insight": 1,
       "level": 20,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Support"
+      ],
+      "max_level": 30,
+      "bond_pct": 2,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 327,
+        "hp": 1602,
+        "reality_def": 191,
+        "mental_def": 147,
+        "crit_technique": 175
+      },
+      "inheritance": "Good Girl",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "John Titor",
       "afflatus": "intellect",
-      "rarity": 4,
+      "rarity": 3,
       "insight": 1,
       "level": 20,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Shield",
+        "Remove Debuffs",
+        "Remove Buffs"
+      ],
+      "max_level": 30,
+      "bond_pct": 6,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 310,
+        "hp": 1683,
+        "reality_def": 132,
+        "mental_def": 153,
+        "crit_technique": 185
+      },
+      "inheritance": "Garbled Coding Log",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Lilya",
       "afflatus": "star",
       "rarity": 6,
-      "insight": 0,
+      "insight": 1,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Follow-Up"
+      ],
+      "max_level": 30,
+      "bond_pct": 100,
+      "psychube_lv": 50,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 509,
+        "hp": 3083,
+        "reality_def": 265,
+        "mental_def": 233,
+        "crit_technique": 368
+      },
+      "inheritance": "Vehicle Control",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Sputnik",
-      "afflatus": "plant",
-      "rarity": 4,
+      "afflatus": "star",
+      "rarity": 3,
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Control"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 200,
+        "hp": 1473,
+        "reality_def": 100,
+        "mental_def": 130,
+        "crit_technique": 162
+      },
+      "inheritance": "Returning Home",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Bkornblume",
+      "afflatus": "plant",
+      "rarity": 5,
+      "insight": 1,
+      "level": 1,
+      "portray": 0,
+      "roles": [
+        "DPS",
+        "Support",
+        "Control"
+      ],
+      "max_level": 30,
+      "bond_pct": 100,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 255,
+        "hp": 1326,
+        "reality_def": 100,
+        "mental_def": 115,
+        "crit_technique": 140
+      },
+      "inheritance": "Reverse Flow",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
+    },
+    {
+      "name": "Alexios",
+      "afflatus": "beast",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": [
+        "DPS",
+        "Ritual",
+        "Assassination"
+      ],
+      "max_level": 30,
+      "stats": {
+        "atk": 241,
+        "hp": 1381,
+        "reality_def": 92,
+        "mental_def": 92,
+        "crit_technique": 0
+      },
+      "inheritance": "Blood or Wail",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
+    },
+    {
+      "name": "Buddy Fairchild",
+      "afflatus": "plant",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": [
+        "DPS",
+        "Ritual"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 246,
+        "hp": 1552,
+        "reality_def": 123,
+        "mental_def": 116,
+        "crit_technique": 300
+      },
+      "inheritance": "Fluffy Sergeant",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
+    },
+    {
+      "name": "Loggerhead",
+      "afflatus": "plant",
+      "rarity": 5,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": [
+        "Heal"
+      ],
+      "max_level": 30,
+      "bond_pct": 100,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 230,
+        "hp": 1381,
+        "reality_def": 115,
+        "mental_def": 115,
+        "crit_technique": 254
+      },
+      "inheritance": "Keeper of Memories",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
+    },
+    {
+      "name": "Yenisei",
       "afflatus": "star",
       "rarity": 5,
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
-    },
-    {
-      "name": "Alexios",
-      "afflatus": "unknown",
-      "rarity": 5,
-      "insight": 0,
-      "level": 1,
-      "portray": 0,
-      "roles": []
-    },
-    {
-      "name": "Buddy Fairchild",
-      "afflatus": "unknown",
-      "rarity": 5,
-      "insight": 0,
-      "level": 1,
-      "portray": 0,
-      "roles": []
-    },
-    {
-      "name": "Loggerhead",
-      "afflatus": "unknown",
-      "rarity": 5,
-      "insight": 0,
-      "level": 1,
-      "portray": 0,
-      "roles": []
-    },
-    {
-      "name": "Yenisei",
-      "afflatus": "unknown",
-      "rarity": 5,
-      "insight": 0,
-      "level": 1,
-      "portray": 0,
-      "roles": []
+      "roles": [
+        "Heal",
+        "Immunity"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 207,
+        "hp": 1575,
+        "reality_def": 120,
+        "mental_def": 120,
+        "crit_technique": 275
+      },
+      "inheritance": "Overprotective",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Ulu",
-      "afflatus": "unknown",
+      "afflatus": "mineral",
       "rarity": 5,
-      "insight": 0,
+      "insight": 1,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Burn",
+        "Support"
+      ],
+      "max_level": 30,
+      "bond_pct": 57,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 241,
+        "hp": 1538,
+        "reality_def": 129,
+        "mental_def": 128,
+        "crit_technique": 248
+      },
+      "inheritance": "Fire Worship",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Blonney",
       "afflatus": "star",
       "rarity": 5,
-      "insight": 0,
+      "insight": 1,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Support"
+      ],
+      "max_level": 30,
+      "bond_pct": 100,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 235,
+        "hp": 1354,
+        "reality_def": 109,
+        "mental_def": 103,
+        "crit_technique": 331
+      },
+      "inheritance": "Monster Designer",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Tennant",
@@ -662,7 +1808,23 @@
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Shield",
+        "Support",
+        "Bullet"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 244,
+        "hp": 1257,
+        "reality_def": 135,
+        "mental_def": 92,
+        "crit_technique": 242
+      },
+      "inheritance": "Beautiful Lie",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Satsuki",
@@ -671,7 +1833,22 @@
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Control"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 244,
+        "hp": 1381,
+        "reality_def": 115,
+        "mental_def": 92,
+        "crit_technique": 254
+      },
+      "inheritance": "Taisho Maid",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Baby Blue",
@@ -680,7 +1857,24 @@
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Support",
+        "Control"
+      ],
+      "max_level": 30,
+      "bond_pct": 100,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 214,
+        "hp": 1603,
+        "reality_def": 112,
+        "mental_def": 138,
+        "crit_technique": 127
+      },
+      "inheritance": "Don't Touch Her",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Desert Flannel",
@@ -689,7 +1883,22 @@
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Support",
+        "DPS"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 230,
+        "hp": 1381,
+        "reality_def": 122,
+        "mental_def": 120,
+        "crit_technique": 231
+      },
+      "inheritance": "Digital Pet Owner",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Horropedia",
@@ -698,16 +1907,47 @@
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Support",
+        "Remove Debuffs"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 230,
+        "hp": 1451,
+        "reality_def": 103,
+        "mental_def": 115,
+        "crit_technique": 229
+      },
+      "inheritance": "Jump Scare",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Barbara",
       "afflatus": "spirit",
-      "rarity": 4,
-      "insight": 0,
+      "rarity": 5,
+      "insight": 1,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Shield",
+        "Support"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 230,
+        "hp": 1326,
+        "reality_def": 114,
+        "mental_def": 138,
+        "crit_technique": 203
+      },
+      "inheritance": "Germ-free Bedroom",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Matilda",
@@ -716,7 +1956,22 @@
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Support"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 235,
+        "hp": 1340,
+        "reality_def": 108,
+        "mental_def": 121,
+        "crit_technique": 254
+      },
+      "inheritance": "The Proud Star",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Necrologist",
@@ -725,7 +1980,22 @@
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Remove Buffs"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 244,
+        "hp": 1326,
+        "reality_def": 92,
+        "mental_def": 129,
+        "crit_technique": 254
+      },
+      "inheritance": "Black Iris",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Balloon Party",
@@ -734,16 +2004,45 @@
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Heal"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 218,
+        "hp": 1520,
+        "reality_def": 144,
+        "mental_def": 106,
+        "crit_technique": 170
+      },
+      "inheritance": "Bang Bang Balloons",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Mesmer Jr.",
-      "afflatus": "spirit",
-      "rarity": 5,
+      "afflatus": "intellect",
+      "rarity": 4,
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Control"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 245,
+        "hp": 1197,
+        "reality_def": 110,
+        "mental_def": 132,
+        "crit_technique": 276
+      },
+      "inheritance": "Blocking Agent",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "Rabies",
@@ -752,106 +2051,299 @@
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Poison"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 220,
+        "hp": 1529,
+        "reality_def": 99,
+        "mental_def": 99,
+        "crit_technique": 200
+      },
+      "inheritance": "Sequela",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
       "name": "TTT",
-      "afflatus": "unknown",
-      "rarity": 4,
-      "insight": 0,
-      "level": 1,
-      "portray": 0,
-      "roles": []
-    },
-    {
-      "name": "Cristallo",
-      "afflatus": "unknown",
-      "rarity": 4,
-      "insight": 0,
-      "level": 1,
-      "portray": 0,
-      "roles": []
-    },
-    {
-      "name": "Mondlicht",
-      "afflatus": "unknown",
-      "rarity": 4,
-      "insight": 0,
-      "level": 1,
-      "portray": 0,
-      "roles": []
-    },
-    {
-      "name": "Oliver Fog",
-      "afflatus": "unknown",
-      "rarity": 4,
-      "insight": 0,
-      "level": 1,
-      "portray": 0,
-      "roles": []
-    },
-    {
-      "name": "Зима",
-      "afflatus": "unknown",
-      "rarity": 4,
-      "insight": 0,
-      "level": 1,
-      "portray": 0,
-      "roles": []
-    },
-    {
-      "name": "White Rum",
-      "afflatus": "unknown",
-      "rarity": 4,
-      "insight": 0,
-      "level": 1,
-      "portray": 0,
-      "roles": []
-    },
-    {
-      "name": "Darley Clatter",
-      "afflatus": "beast",
-      "rarity": 4,
-      "insight": 0,
-      "level": 1,
-      "portray": 0,
-      "roles": []
-    },
-    {
-      "name": "Bette",
-      "afflatus": "mineral",
-      "rarity": 4,
-      "insight": 0,
-      "level": 1,
-      "portray": 0,
-      "roles": []
-    },
-    {
-      "name": "aliEn T",
       "afflatus": "star",
       "rarity": 4,
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Control",
+        "Remove Buffs"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 220,
+        "hp": 1330,
+        "reality_def": 110,
+        "mental_def": 121,
+        "crit_technique": 200
+      },
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
-      "name": "Door",
+      "name": "Cristallo",
+      "afflatus": "mineral",
+      "rarity": 4,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": [
+        "Support"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 231,
+        "hp": 1662,
+        "reality_def": 77,
+        "mental_def": 77,
+        "crit_technique": 150
+      },
+      "inheritance": "Page of Prayers",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
+    },
+    {
+      "name": "Mondlicht",
+      "afflatus": "mineral",
+      "rarity": 4,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": [
+        "DPS",
+        "Bullet"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 242,
+        "hp": 1237,
+        "reality_def": 99,
+        "mental_def": 121,
+        "crit_technique": 150
+      },
+      "inheritance": "Hunter Instinct",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
+    },
+    {
+      "name": "Oliver Fog",
+      "afflatus": "star",
+      "rarity": 4,
+      "insight": 1,
+      "level": 1,
+      "portray": 0,
+      "roles": [
+        "DPS",
+        "Support"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 242,
+        "hp": 1197,
+        "reality_def": 132,
+        "mental_def": 88,
+        "crit_technique": 150
+      },
+      "inheritance": "Home of the Fog",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
+    },
+    {
+      "name": "Зима",
       "afflatus": "plant",
       "rarity": 4,
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "Support",
+        "Control"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 242,
+        "hp": 1263,
+        "reality_def": 106,
+        "mental_def": 106,
+        "crit_technique": 175
+      },
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
     },
     {
-      "name": "Ms. Radio",
-      "afflatus": "spirit",
+      "name": "White Rum",
+      "afflatus": "intellect",
       "rarity": 4,
       "insight": 0,
       "level": 1,
       "portray": 0,
-      "roles": []
+      "roles": [
+        "DPS",
+        "Shift",
+        "Control",
+        "Channel"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 209,
+        "hp": 1330,
+        "reality_def": 128,
+        "mental_def": 121,
+        "crit_technique": 200
+      },
+      "inheritance": "Privateering License",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
+    },
+    {
+      "name": "Darley Clatter",
+      "afflatus": "beast",
+      "rarity": 3,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": [
+        "Support"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 221,
+        "hp": 1105,
+        "reality_def": 123,
+        "mental_def": 123,
+        "crit_technique": 139
+      },
+      "inheritance": "Glory Restored",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
+    },
+    {
+      "name": "Bette",
+      "afflatus": "mineral",
+      "rarity": 3,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": [
+        "Shield",
+        "Support"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 211,
+        "hp": 1244,
+        "reality_def": 130,
+        "mental_def": 99,
+        "crit_technique": 185
+      },
+      "inheritance": "Inspiring Story",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
+    },
+    {
+      "name": "aliEn T",
+      "afflatus": "star",
+      "rarity": 3,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": [
+        "DPS",
+        "Control"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 190,
+        "hp": 1562,
+        "reality_def": 125,
+        "mental_def": 94,
+        "crit_technique": 174
+      },
+      "inheritance": "Do Not Respond!",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
+    },
+    {
+      "name": "Door",
+      "afflatus": "intellect",
+      "rarity": 2,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": [
+        "DPS",
+        "Support"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 211,
+        "hp": 1270,
+        "reality_def": 110,
+        "mental_def": 110,
+        "crit_technique": 178
+      },
+      "inheritance": "Modesty",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
+    },
+    {
+      "name": "Ms. Radio",
+      "afflatus": "spirit",
+      "rarity": 2,
+      "insight": 0,
+      "level": 1,
+      "portray": 0,
+      "roles": [
+        "DPS",
+        "Control"
+      ],
+      "max_level": 30,
+      "resonance_lv": 1,
+      "stats": {
+        "atk": 217,
+        "hp": 1333,
+        "reality_def": 104,
+        "mental_def": 104,
+        "crit_technique": 223
+      },
+      "inheritance": "Darkest Hour",
+      "euphoria_unlocked": false,
+      "resonance_red_dot": false
+    },
+    {
+      "name": "Argus",
+      "afflatus": "plant",
+      "rarity": 6,
+      "insight": 3,
+      "level": 30,
+      "portray": 0,
+      "roles": [
+        "Support",
+        "DPS",
+        "Remove Debuffs",
+        "Eureka"
+      ]
     }
   ]
 }

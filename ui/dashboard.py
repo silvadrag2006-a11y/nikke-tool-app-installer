@@ -333,12 +333,17 @@ class DashboardApp:
 
         # Tab 1: Inline Auto-Explore (Reverse: 1999 focused!)
         tab_explore = tk.Frame(self.notebook, bg=COLORS["bg"])
-        self.notebook.add(tab_explore, text="🤖 Auto-Explore")
+        self.notebook.add(tab_explore, text="🤖 Explore")
         self._build_inline_explore_tab(tab_explore)
 
-        # Tab 2: Flow Rules + Live Logs
+        # Tab 2: Character Upgrade Planner (powered by Kornblume public JSON DB!)
+        tab_plan = tk.Frame(self.notebook, bg=COLORS["bg"])
+        self.notebook.add(tab_plan, text="🎯 Build Plan")
+        self._build_upgrade_planner_tab(tab_plan)
+
+        # Tab 3: Flow Rules + Live Logs
         tab_main = tk.Frame(self.notebook, bg=COLORS["bg"])
-        self.notebook.add(tab_main, text="📜 Rules & Logs")
+        self.notebook.add(tab_main, text="📜 Rules")
 
         rules_card = tk.Frame(tab_main, bg=COLORS["card"], padx=8, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
         rules_card.pack(fill=tk.BOTH, expand=True, pady=(4, 4))
@@ -671,6 +676,88 @@ class DashboardApp:
         if proc is not None and proc.poll() is None:
             proc.terminate()
             self._append_log("ERROR", "F8 EMERGENCY STOP: đã dừng Auto-Explore (không tắt game).")
+
+    def _build_upgrade_planner_tab(self, parent: tk.Frame) -> None:
+        """Pick any Reverse: 1999 character from Kornblume DB & compute optimal ML farm route."""
+        ctrl = tk.Frame(parent, bg=COLORS["card"], padx=8, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
+        ctrl.pack(fill=tk.X, pady=(4, 4))
+
+        row1 = tk.Frame(ctrl, bg=COLORS["card"])
+        row1.pack(fill=tk.X, pady=(0, 3))
+        tk.Label(row1, text="Arcanist:", bg=COLORS["card"], fg=COLORS["fg"]).pack(side=tk.LEFT)
+        char_var = tk.StringVar(value="6")
+        char_combo = ttk.Combobox(row1, textvariable=char_var, width=20)
+        char_combo.pack(side=tk.LEFT, padx=(4, 6), fill=tk.X, expand=True)
+
+        row2 = tk.Frame(ctrl, bg=COLORS["card"])
+        row2.pack(fill=tk.X, pady=(0, 3))
+        tk.Label(row2, text="Insight:", bg=COLORS["card"], fg=COLORS["fg"]).pack(side=tk.LEFT)
+        from_i = tk.StringVar(value="0")
+        to_i = tk.StringVar(value="3")
+        ttk.Entry(row2, textvariable=from_i, width=3).pack(side=tk.LEFT, padx=2)
+        tk.Label(row2, text="→", bg=COLORS["card"], fg=COLORS["muted"]).pack(side=tk.LEFT)
+        ttk.Entry(row2, textvariable=to_i, width=3).pack(side=tk.LEFT, padx=(2, 8))
+        tk.Label(row2, text="Res:", bg=COLORS["card"], fg=COLORS["fg"]).pack(side=tk.LEFT)
+        from_r = tk.StringVar(value="1")
+        to_r = tk.StringVar(value="10")
+        ttk.Entry(row2, textvariable=from_r, width=3).pack(side=tk.LEFT, padx=2)
+        tk.Label(row2, text="→", bg=COLORS["card"], fg=COLORS["muted"]).pack(side=tk.LEFT)
+        ttk.Entry(row2, textvariable=to_r, width=3).pack(side=tk.LEFT, padx=(2, 6))
+        euph_var = tk.BooleanVar(value=False)
+        tk.Checkbutton(
+            row2, text="Euphoria", variable=euph_var, bg=COLORS["card"], fg=COLORS["fg"],
+            selectcolor=COLORS["panel"], activebackground=COLORS["card"], activeforeground=COLORS["fg"],
+        ).pack(side=tk.LEFT)
+
+        out = tk.Text(parent, bg="#050810", fg="#E2E8F0", font=("Consolas", 8), wrap=tk.WORD, borderwidth=0)
+        out.pack(fill=tk.BOTH, expand=True)
+
+        def _load_names() -> None:
+            try:
+                from core.autonomous import KornblumeDB
+
+                db = KornblumeDB(ROOT_DIR / "games" / "reverse_1999" / "knowledge" / "kornblume")
+                names = db.list_arcanist_names()
+                if names:
+                    char_combo["values"] = names
+            except Exception:
+                pass
+
+        _load_names()
+
+        def _run_db_cli(extra: list[str], label: str) -> None:
+            script = ROOT_DIR / "tools" / "r1999_db_planner.py"
+            cmd = [sys.executable, "-u", str(script), "--game-id", self.game_var.get().strip() or "reverse_1999", *extra]
+            out.delete("1.0", tk.END)
+            out.insert(tk.END, f"=== {label} ===\n")
+
+            def _worker() -> None:
+                try:
+                    env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
+                    res = subprocess.run(cmd, cwd=str(ROOT_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+                    txt = (res.stdout or "") + (res.stderr or "")
+                    self.root.after(0, lambda: (out.insert(tk.END, txt), _load_names() if "--sync" in extra else None))
+                except Exception as exc:
+                    self.root.after(0, lambda: out.insert(tk.END, f"[ERROR] {exc}\n"))
+
+            threading.Thread(target=_worker, daemon=True).start()
+
+        def _plan_char() -> None:
+            args = [
+                "--char", char_var.get().strip() or "6",
+                "--from-insight", from_i.get().strip() or "0",
+                "--to-insight", to_i.get().strip() or "3",
+                "--from-res", from_r.get().strip() or "1",
+                "--to-res", to_r.get().strip() or "10",
+            ]
+            if euph_var.get():
+                args.append("--euphoria")
+            _run_db_cli(args, f"FARM PLAN: {char_var.get().strip()}")
+
+        btns = tk.Frame(ctrl, bg=COLORS["card"])
+        btns.pack(fill=tk.X)
+        self._make_btn(btns, "⚡ Plan Farm", COLORS["green"], "#052E16", _plan_char).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 3))
+        ttk.Button(btns, text="🔄 Sync Kornblume DB", command=lambda: _run_db_cli(["--sync", "--reconcile-roster"], "SYNC DB")).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(3, 0))
 
     def _build_inline_explore_tab(self, parent: tk.Frame) -> None:
         """Compact Reverse: 1999 Auto-Explore controls + live log directly inside right sidebar."""

@@ -22,6 +22,14 @@ from .card_battle_ai import CardBattleAI, IncantationCard, PlannedCardAction
 from .session_guard import SafeHotkeyRegistry, SessionGuard, SessionGuardConfig
 from .action_policy_nn import ActionPolicyNN, extract_hotspot_features
 from .frontier_tracker import CoverageReport, CoverageTracker, find_nearest_frontier
+from .kornblume_db import KornblumeDB, sync_kornblume_db
+from .upgrade_planner import (
+    CharacterUpgradePlan,
+    StageFarmStep,
+    compute_upgrade_materials,
+    optimize_stage_plan,
+    plan_character_upgrade,
+)
 
 __all__ = [
     "GraphEdge",
@@ -71,4 +79,11 @@ __all__ = [
     "CoverageReport",
     "CoverageTracker",
     "find_nearest_frontier",
+    "KornblumeDB",
+    "sync_kornblume_db",
+    "CharacterUpgradePlan",
+    "StageFarmStep",
+    "compute_upgrade_materials",
+    "optimize_stage_plan",
+    "plan_character_upgrade",
 ]
