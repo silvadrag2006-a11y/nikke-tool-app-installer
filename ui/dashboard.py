@@ -32,6 +32,7 @@ from core.input.controller import is_running_as_admin
 from core.paths import ensure_user_data_seeded, is_frozen
 from core.updater import check_for_update, download_and_launch_installer
 from core.version import APP_NAME, APP_VERSION
+from ui.db_viewer import build_database_viewer
 from ui.window_embedder import WindowEmbedder
 
 DATA_ROOT = ensure_user_data_seeded()
@@ -254,13 +255,23 @@ class DashboardApp:
         style.configure("Vertical.TScrollbar", background=COLORS["panel"], troughcolor=COLORS["card"], arrowcolor=COLORS["muted"])
 
     def _build_layout(self) -> None:
-        # Unified professional workspace: Left expandable Game Viewport + Right compact Sidebar.
+        # Unified professional workspace: Left tabbed Game Viewport / DB Viewer + Right compact Sidebar.
+        style = ttk.Style()
+        style.configure("Dark.TNotebook", background=COLORS["bg"], borderwidth=0)
+        style.configure("Dark.TNotebook.Tab", padding=(8, 4))
+
         shell = tk.Frame(self.root, bg=COLORS["bg"])
         shell.pack(fill=tk.BOTH, expand=True)
 
-        # LEFT: Embedded Game Viewport (auto-scales embedded window to 16:9 on resize)
-        self.viewport_host = tk.Frame(shell, bg="#03050A", highlightbackground=COLORS["border"], highlightthickness=1)
-        self.viewport_host.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(6, 3), pady=6)
+        # LEFT: Tabbed pane holding Live Embedded Game Viewport AND Interactive Database Viewer
+        self.left_notebook = ttk.Notebook(shell, style="Dark.TNotebook")
+        self.left_notebook.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(6, 3), pady=6)
+
+        tab_viewport = tk.Frame(self.left_notebook, bg="#03050A")
+        self.left_notebook.add(tab_viewport, text="🎮 Game Viewport")
+
+        self.viewport_host = tk.Frame(tab_viewport, bg="#03050A", highlightbackground=COLORS["border"], highlightthickness=1)
+        self.viewport_host.pack(fill=tk.BOTH, expand=True)
         self.viewport_placeholder = tk.Label(
             self.viewport_host,
             text="GAME VIEWPORT\n\nBấm '📌 Embed Game' ở bên phải\nđể nhúng trực tiếp cửa sổ game vào đây\n(tự scale chuẩn 16:9 khi kéo/phóng to cửa sổ)",
@@ -271,6 +282,11 @@ class DashboardApp:
         )
         self.viewport_placeholder.place(relx=0.5, rely=0.5, anchor=tk.CENTER)
         self.viewport_host.bind("<Configure>", self._on_viewport_resize)
+
+        tab_db = tk.Frame(self.left_notebook, bg=COLORS["bg"])
+        self.left_notebook.add(tab_db, text="📚 Database Viewer")
+        self.db_viewer = build_database_viewer(tab_db, ROOT_DIR / "games" / "reverse_1999", COLORS)
+        self.db_viewer.pack(fill=tk.BOTH, expand=True)
 
         # RIGHT: Compact Fixed-Width Control Sidebar (nothing clips, always readable)
         sidebar = tk.Frame(shell, bg=COLORS["bg"], width=470)
@@ -325,9 +341,6 @@ class DashboardApp:
         self.lbl_state_info.pack(anchor=tk.W)
 
         # 3. Main Body: Tabbed Notebook (Auto-Explore inline inside sidebar — zero popup covering the game!)
-        style = ttk.Style()
-        style.configure("Dark.TNotebook", background=COLORS["bg"], borderwidth=0)
-        style.configure("Dark.TNotebook.Tab", padding=(8, 4))
         self.notebook = ttk.Notebook(sidebar, style="Dark.TNotebook")
         self.notebook.pack(fill=tk.BOTH, expand=True, pady=(0, 4))
 
