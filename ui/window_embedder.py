@@ -138,6 +138,7 @@ class WindowEmbedder:
         user32.BringWindowToTop(hwnd)
         if user32.GetFocus() != hwnd:
             user32.SetFocus(hwnd)
+        user32.PostMessageW(hwnd, 0x0007, 0, 0)  # WM_SETFOCUS
 
     def resize_to_fit(self, container_w: int, container_h: int, aspect: float = 16.0 / 9.0) -> None:
         """Auto-scale and center the embedded window inside the viewport container."""

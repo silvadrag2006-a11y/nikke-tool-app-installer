@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ctypes
 import json
 import os
 import queue
@@ -80,6 +81,7 @@ class GameViewportHost(QFrame):
         self.embedder = embedder
         self.setObjectName("ViewportHost")
         self.setAttribute(Qt.WidgetAttribute.WA_NativeWindow, True)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
         layout = QVBoxLayout(self)
         layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -105,13 +107,24 @@ class GameViewportHost(QFrame):
         super().resizeEvent(event)
         self.sync_embedded_size()
 
+    def _focus_game_with_qt_clear(self) -> None:
+        fw = QApplication.focusWidget()
+        if fw is not None and fw is not self:
+            fw.clearFocus()
+        self.embedder.focus_embedded()
+
     def enterEvent(self, event: Any) -> None:
         super().enterEvent(event)
-        self.embedder.focus_embedded()
+        if self.window().isActiveWindow():
+            self._focus_game_with_qt_clear()
+
+    def focusInEvent(self, event: Any) -> None:
+        super().focusInEvent(event)
+        self._focus_game_with_qt_clear()
 
     def mousePressEvent(self, event: Any) -> None:
         super().mousePressEvent(event)
-        self.embedder.focus_embedded()
+        self._focus_game_with_qt_clear()
 
 
 class Reverse1999StudioWindow(QMainWindow):
@@ -157,6 +170,10 @@ class Reverse1999StudioWindow(QMainWindow):
         self._auto_embed_timer = QTimer(self)
         self._auto_embed_timer.timeout.connect(self._auto_embed_tick)
         self._auto_embed_timer.start(2200)
+
+        self._focus_guard_timer = QTimer(self)
+        self._focus_guard_timer.timeout.connect(self._sync_game_keyboard_focus)
+        self._focus_guard_timer.start(250)
 
     def _build_ui(self) -> None:
         central = QWidget()
@@ -576,12 +593,25 @@ class Reverse1999StudioWindow(QMainWindow):
     # ------------------------------------------------------------------
     def _on_left_tab_changed(self, idx: int) -> None:
         if idx == 0:
-            QTimer.singleShot(30, self.embedder.focus_embedded)
+            QTimer.singleShot(40, self.viewport_host._focus_game_with_qt_clear)
 
     def changeEvent(self, event: Any) -> None:
         super().changeEvent(event)
         if event.type() == QEvent.Type.WindowActivate and self.left_tabs.currentIndex() == 0:
-            QTimer.singleShot(30, self.embedder.focus_embedded)
+            QTimer.singleShot(40, self.viewport_host._focus_game_with_qt_clear)
+
+    def _sync_game_keyboard_focus(self) -> None:
+        """Keep Win32 keyboard focus on the embedded game whenever Live Game is active and user isn't typing in a sidebar field."""
+        if sys.platform != "win32" or not self.embedder.is_embedded:
+            return
+        if not self.isActiveWindow() or self.left_tabs.currentIndex() != 0:
+            return
+        fw = QApplication.focusWidget()
+        if not self.viewport_host.underMouse() and isinstance(fw, (QLineEdit, QTextEdit, QComboBox)):
+            return
+        hwnd = self.embedder.embedded_hwnd
+        if hwnd and int(ctypes.windll.user32.GetFocus() or 0) != hwnd:
+            self.viewport_host._focus_game_with_qt_clear()
 
     def _auto_embed_tick(self) -> None:
         if sys.platform == "win32" and not self.embedder.is_embedded:
