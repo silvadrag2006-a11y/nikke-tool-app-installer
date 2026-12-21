@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -31,6 +32,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMessageBox,
     QPushButton,
+    QScrollArea,
     QSplitter,
     QTableWidget,
     QTableWidgetItem,
@@ -71,6 +73,7 @@ class _Bridge(QObject):
     log_line = Signal(str)
     portrait_ready = Signal(int, object)  # req_id, QImage
     db_cli_done = Signal(str, bool)  # text, reload_names
+    item_icon_ready = Signal(str, object)  # cache_key, QImage
 
 
 class GameViewportHost(QFrame):
@@ -147,6 +150,7 @@ class Reverse1999StudioWindow(QMainWindow):
         self._explore_proc: subprocess.Popen[str] | None = None
         self._log_buffer: list[tuple[str, str, str]] = []
         self._portrait_req_id = 0
+        self._item_icon_labels: dict[str, list[QLabel]] = {}
         self._bridge = _Bridge()
 
         self._build_ui()
@@ -463,8 +467,24 @@ class Reverse1999StudioWindow(QMainWindow):
         cl.addLayout(r3)
         lay.addWidget(card)
 
+        self.plan_scroll = QScrollArea()
+        self.plan_scroll.setWidgetResizable(True)
+        self.plan_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self.plan_cards_host = QWidget()
+        self.plan_cards_lay = QVBoxLayout(self.plan_cards_host)
+        self.plan_cards_lay.setContentsMargins(0, 0, 4, 0)
+        self.plan_cards_lay.setSpacing(6)
+        hint_lbl = QLabel("Chọn Arcanist rồi bấm '⚡ Plan Farm' để xem\ncard nguyên liệu & lộ trình farm tối ưu.")
+        hint_lbl.setObjectName("MutedText")
+        hint_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.plan_cards_lay.addWidget(hint_lbl)
+        self.plan_cards_lay.addStretch(1)
+        self.plan_scroll.setWidget(self.plan_cards_host)
+        lay.addWidget(self.plan_scroll, 1)
+
         self.plan_out = QTextEdit()
         self.plan_out.setReadOnly(True)
+        self.plan_out.hide()
         lay.addWidget(self.plan_out, 1)
         self._load_planner_names()
         return tab
@@ -587,6 +607,7 @@ class Reverse1999StudioWindow(QMainWindow):
         self._bridge.log_line.connect(self._on_explore_line)
         self._bridge.portrait_ready.connect(self._on_portrait_ready)
         self._bridge.db_cli_done.connect(self._on_db_cli_done)
+        self._bridge.item_icon_ready.connect(self._on_item_icon_ready)
 
     # ------------------------------------------------------------------
     # Window Embedding & Auto-Embed
@@ -809,7 +830,10 @@ class Reverse1999StudioWindow(QMainWindow):
     def _run_db_cli(self, extra: list[str], label: str, reload_names: bool) -> None:
         script = ROOT_DIR / "tools" / "r1999_db_planner.py"
         cmd = [sys.executable, "-u", str(script), "--game-id", self.game_id, *extra]
-        self.plan_out.setPlainText(f"=== {label} ===\n")
+        if "--sync" in extra:
+            self.plan_scroll.hide()
+            self.plan_out.show()
+            self.plan_out.setPlainText(f"=== {label} ===\n")
 
         def _worker() -> None:
             try:
@@ -822,7 +846,163 @@ class Reverse1999StudioWindow(QMainWindow):
 
         threading.Thread(target=_worker, daemon=True).start()
 
+    def _clear_plan_cards(self) -> None:
+        self._item_icon_labels.clear()
+        while self.plan_cards_lay.count():
+            item = self.plan_cards_lay.takeAt(0)
+            w = item.widget()
+            if w is not None:
+                w.deleteLater()
+
+    def _load_item_icon_async(self, item_id: Any, lbl: QLabel) -> None:
+        if not item_id:
+            return
+        key = str(item_id)
+        cache_dir = ROOT_DIR / "logs" / "image_cache"
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        cache_file = cache_dir / f"item_{key}.webp"
+        if cache_file.exists():
+            try:
+                im = Image.open(cache_file).convert("RGBA")
+                im.thumbnail((36, 36), Image.Resampling.LANCZOS)
+                qimg = QImage(im.tobytes("raw", "RGBA"), im.width, im.height, im.width * 4, QImage.Format.Format_RGBA8888).copy()
+                lbl.setPixmap(QPixmap.fromImage(qimg))
+                return
+            except Exception:
+                pass
+        first_req = key not in self._item_icon_labels
+        self._item_icon_labels.setdefault(key, []).append(lbl)
+        if not first_req:
+            return
+
+        def _worker() -> None:
+            try:
+                url = f"{KORNBLUME_IMG_BASE}/items/{key}.webp"
+                req = urllib.request.Request(url, headers={"User-Agent": "r1999-studio"})
+                cache_file.write_bytes(urllib.request.urlopen(req, timeout=10).read())
+                im = Image.open(cache_file).convert("RGBA")
+                im.thumbnail((36, 36), Image.Resampling.LANCZOS)
+                qimg = QImage(im.tobytes("raw", "RGBA"), im.width, im.height, im.width * 4, QImage.Format.Format_RGBA8888).copy()
+                self._bridge.item_icon_ready.emit(key, qimg)
+            except Exception:
+                pass
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _on_item_icon_ready(self, key: str, qimg: Any) -> None:
+        pix = QPixmap.fromImage(qimg)
+        for lbl in self._item_icon_labels.get(key, []):
+            try:
+                lbl.setPixmap(pix)
+            except RuntimeError:
+                pass
+
+    def _render_plan_cards(self, plan: dict[str, Any]) -> None:
+        self._clear_plan_cards()
+        self.plan_out.hide()
+        self.plan_scroll.show()
+
+        # 1. Summary Header Card
+        hdr = QFrame()
+        hdr.setObjectName("CardFrame")
+        hl = QVBoxLayout(hdr)
+        hl.setContentsMargins(10, 8, 10, 8)
+        hl.setSpacing(3)
+        title = QLabel(f"✦ {plan.get('character', '?')}  ({plan.get('rarity', '?')}★ {plan.get('afflatus', '')})")
+        title.setObjectName("SectionTitle")
+        hl.addWidget(title)
+        meta = QLabel(f"{plan.get('goal_label', '')}  •  ⚡ {int(plan.get('total_stamina_needed', 0)):,} Activity")
+        meta.setStyleSheet("color: #E5C158; font-weight: bold;")
+        hl.addWidget(meta)
+        self.plan_cards_lay.addWidget(hdr)
+
+        # 2. Optimal Farm Stages
+        stages = plan.get("stage_plan") or []
+        if stages:
+            st_lbl = QLabel("🗺 LỘ TRÌNH FARM TỐI ƯU")
+            st_lbl.setObjectName("SectionTitle")
+            self.plan_cards_lay.addWidget(st_lbl)
+            for s in stages:
+                sc = QFrame()
+                sc.setObjectName("CardFrame")
+                sl = QVBoxLayout(sc)
+                sl.setContentsMargins(8, 6, 8, 6)
+                sl.setSpacing(2)
+                top_s = QLabel(f"{s.get('stage')} ({s.get('category', 'Story')})  —  x{s.get('runs', 0)} runs  •  ⚡ {s.get('total_stamina', 0)}")
+                top_s.setStyleSheet("color: #4ADE80; font-weight: bold;")
+                sl.addWidget(top_s)
+                drops = s.get("expected_drops") or {}
+                if drops:
+                    drop_str = ", ".join(f"{k} ~{v:.1f}" for k, v in list(drops.items())[:4])
+                    dl = QLabel(drop_str)
+                    dl.setObjectName("MutedText")
+                    dl.setWordWrap(True)
+                    sl.addWidget(dl)
+                self.plan_cards_lay.addWidget(sc)
+
+        # 3. Materials Grid with Icons
+        mats = plan.get("materials_required") or {}
+        non_stage = plan.get("non_stage_items") or {}
+        if mats:
+            m_lbl = QLabel(f"📦 NGUYÊN LIỆU CẦN ({len(mats)})")
+            m_lbl.setObjectName("SectionTitle")
+            self.plan_cards_lay.addWidget(m_lbl)
+
+            grid_host = QWidget()
+            grid = QGridLayout(grid_host)
+            grid.setContentsMargins(0, 0, 0, 0)
+            grid.setSpacing(6)
+            db = KornblumeDB(ROOT_DIR / "games" / "reverse_1999" / "knowledge" / "kornblume")
+
+            for idx, (m_name, qty) in enumerate(mats.items()):
+                mc = QFrame()
+                mc.setObjectName("CardFrame")
+                ml = QHBoxLayout(mc)
+                ml.setContentsMargins(6, 6, 6, 6)
+                ml.setSpacing(6)
+
+                icon_lbl = QLabel("◆")
+                icon_lbl.setFixedSize(36, 36)
+                icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                icon_lbl.setObjectName("MutedText")
+                it = db.get_item(str(m_name))
+                if it and it.get("Id"):
+                    self._load_item_icon_async(it["Id"], icon_lbl)
+                ml.addWidget(icon_lbl)
+
+                txt_col = QVBoxLayout()
+                txt_col.setSpacing(1)
+                nl = QLabel(str(m_name))
+                nl.setWordWrap(True)
+                nl.setStyleSheet("font-weight: 600;")
+                txt_col.addWidget(nl)
+                ql = QLabel(f"x{int(qty):,}")
+                ql.setStyleSheet("color: #E5C158; font-weight: bold;")
+                txt_col.addWidget(ql)
+                if m_name in non_stage:
+                    src = non_stage[m_name].get("source", "")
+                    if src:
+                        slbl = QLabel(str(src))
+                        slbl.setObjectName("MutedText")
+                        slbl.setWordWrap(True)
+                        txt_col.addWidget(slbl)
+                ml.addLayout(txt_col, 1)
+                grid.addWidget(mc, idx // 2, idx % 2)
+            self.plan_cards_lay.addWidget(grid_host)
+
+        self.plan_cards_lay.addStretch(1)
+
     def _on_db_cli_done(self, text: str, reload_names: bool) -> None:
+        if not reload_names:
+            try:
+                parsed = json.loads(text)
+                if isinstance(parsed, dict) and "materials_required" in parsed:
+                    self._render_plan_cards(parsed)
+                    return
+            except Exception:
+                pass
+        self.plan_scroll.hide()
+        self.plan_out.show()
         self.plan_out.append(text)
         if reload_names:
             self._load_planner_names()
