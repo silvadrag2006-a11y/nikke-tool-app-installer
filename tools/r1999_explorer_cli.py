@@ -457,18 +457,32 @@ def main() -> int:
                 print("  -> ESCAPE L1 (streak=3): ESC backtrack")
                 _send_input_key("esc")
                 time.sleep(args.settle_sec)
-            elif streak == 6:
+            elif streak == 5:
+                # Frameless modals (e.g. Dream Corridor Reward / Item Details) have no X button;
+                # clicking the blurred empty outer margin dismisses them cleanly.
+                print("  -> ESCAPE L2 (streak=5): click-outside modal margins (left/right/top)")
+                before = _grab_live_frame()
+                from core.autonomous.screen_prober import compute_frame_diff
+
+                for mx, my in ((0.03, 0.50), (0.97, 0.50), (0.50, 0.06)):
+                    _live_click(mx, my)
+                    time.sleep(max(0.5, args.settle_sec * 0.7))
+                    after = _grab_live_frame()
+                    if compute_frame_diff(before, after) >= 0.03:
+                        print(f"    -> dismissed via outside margin ({mx:.2f},{my:.2f})!")
+                        break
+            elif streak == 7:
                 esc_hs = _find_escape_hotspot(screen_id)
                 if esc_hs is not None:
                     cx, cy = esc_hs.center_norm()
-                    print(f"  -> ESCAPE L2 (streak=6): click '{esc_hs.label}' ({cx:.3f},{cy:.3f})")
+                    print(f"  -> ESCAPE L3 (streak=7): click '{esc_hs.label}' ({cx:.3f},{cy:.3f})")
                     _live_click(cx, cy)
                 else:
-                    print("  -> ESCAPE L2 (streak=6): click top-left Back area (0.045,0.065)")
+                    print("  -> ESCAPE L3 (streak=7): click top-left Back area (0.045,0.065)")
                     _live_click(0.045, 0.065)
                 time.sleep(args.settle_sec)
-            elif streak == 8:
-                print("  -> ESCAPE L3 (streak=8): reset pan + double ESC to parent screen")
+            elif streak == 9:
+                print("  -> ESCAPE L4 (streak=9): reset pan + double ESC to parent screen")
                 _live_swipe([0.24, 0.50], [0.78, 0.50])
                 time.sleep(0.4)
                 _send_input_key("esc")
@@ -617,7 +631,7 @@ def main() -> int:
                     no_new_streak = 0
                 else:
                     no_new_streak += 1
-                    if args.execute and no_new_streak in (3, 6, 8):
+                    if args.execute and no_new_streak in (3, 5, 7, 9):
                         escape_count += 1
                         _try_escape(rep.source_screen_id, no_new_streak)
                     if args.max_no_new > 0 and no_new_streak > args.max_no_new:
