@@ -11,13 +11,26 @@ import tempfile
 import threading
 import time
 import tkinter as tk
+import urllib.request
 import webbrowser
 from pathlib import Path
 from tkinter import ttk
 from typing import Any
 
+from PIL import Image, ImageTk
+
 from core.autonomous import KornblumeDB, TeamAdvisor
 from ui.window_embedder import WindowEmbedder
+
+KORNBLUME_IMG_BASE = "https://raw.githubusercontent.com/windbow27/kornblume/main/public/images"
+
+RARITY_COLORS: dict[str, str] = {
+    "6": "#FBBF24",  # Gold
+    "5": "#C084FC",  # Purple
+    "4": "#38BDF8",  # Sky
+    "3": "#94A3B8",  # Slate
+    "2": "#64748B",
+}
 
 WEB_HUB_LINKS: tuple[tuple[str, str], ...] = (
     ("🌟 Prydwen Characters", "https://www.prydwen.gg/re1999/characters"),
@@ -259,7 +272,7 @@ def build_database_viewer(
         activeforeground=colors["fg"],
     ).pack(side=tk.LEFT)
 
-    split = tk.PanedWindow(tab_arc, orient=tk.VERTICAL, bg=colors["bg"], sashwidth=5)
+    split = tk.PanedWindow(tab_arc, orient=tk.VERTICAL, bg=colors["bg"], sashwidth=6)
     split.pack(fill=tk.BOTH, expand=True)
 
     list_wrap = tk.Frame(split, bg=colors["card"])
@@ -267,25 +280,83 @@ def build_database_viewer(
         list_wrap,
         columns=("name", "rarity", "afflatus", "owned", "build"),
         show="headings",
-        height=12,
+        height=11,
     )
     for col, title, w in [
-        ("name", "Name", 170),
-        ("rarity", "★", 38),
-        ("afflatus", "Afflatus", 85),
-        ("owned", "Owned", 60),
-        ("build", "Insight/Lv", 110),
+        ("name", "Name", 180),
+        ("rarity", "★", 42),
+        ("afflatus", "Afflatus", 90),
+        ("owned", "Owned", 65),
+        ("build", "Insight/Lv", 120),
     ]:
         arc_tree.heading(col, text=title)
         arc_tree.column(col, width=w, anchor=tk.W)
+    for r_key, r_color in RARITY_COLORS.items():
+        arc_tree.tag_configure(f"r_{r_key}", foreground=r_color)
     a_scr = ttk.Scrollbar(list_wrap, orient=tk.VERTICAL, command=arc_tree.yview)
     arc_tree.configure(yscrollcommand=a_scr.set)
     arc_tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
     a_scr.pack(side=tk.RIGHT, fill=tk.Y)
     split.add(list_wrap)
 
-    detail_txt = tk.Text(split, bg="#050810", fg="#E2E8F0", font=("Consolas", 8), wrap=tk.WORD, height=12)
-    split.add(detail_txt)
+    # Bottom visual card: Portrait image on the left + structured details on the right
+    detail_card = tk.Frame(split, bg="#050810", padx=8, pady=8)
+    portrait_lbl = tk.Label(
+        detail_card,
+        text="No Image",
+        bg="#0B1120",
+        fg=colors["muted"],
+        width=18,
+        height=10,
+        highlightbackground=colors["border"],
+        highlightthickness=1,
+    )
+    portrait_lbl.pack(side=tk.LEFT, fill=tk.Y, padx=(0, 10))
+    detail_txt = tk.Text(detail_card, bg="#050810", fg="#E2E8F0", font=("Consolas", 10), wrap=tk.WORD, height=11, borderwidth=0)
+    detail_txt.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+    split.add(detail_card)
+
+    img_cache_dir = game_dir.parent.parent / "logs" / "image_cache"
+    img_cache_dir.mkdir(parents=True, exist_ok=True)
+    photo_holder: dict[str, Any] = {"photo": None, "req_id": 0}
+
+    def _load_portrait_async(arc_id: Any, name: str) -> None:
+        photo_holder["req_id"] += 1
+        cur_req = photo_holder["req_id"]
+        if not arc_id:
+            portrait_lbl.config(image="", text=name)
+            return
+        cache_file = img_cache_dir / f"arc_{arc_id}.webp"
+
+        def _worker() -> None:
+            try:
+                if not cache_file.exists():
+                    for folder in ("i2", "icon"):
+                        url = f"{KORNBLUME_IMG_BASE}/arcanists/{folder}/{arc_id}.webp"
+                        try:
+                            req = urllib.request.Request(url, headers={"User-Agent": "r1999-studio"})
+                            raw = urllib.request.urlopen(req, timeout=10).read()
+                            cache_file.write_bytes(raw)
+                            break
+                        except Exception:
+                            continue
+                if not cache_file.exists():
+                    return
+                im = Image.open(cache_file).convert("RGBA")
+                im.thumbnail((135, 185), Image.Resampling.LANCZOS)
+                tk_img = ImageTk.PhotoImage(im)
+
+                def _apply() -> None:
+                    if photo_holder["req_id"] != cur_req or not portrait_lbl.winfo_exists():
+                        return
+                    photo_holder["photo"] = tk_img
+                    portrait_lbl.config(image=tk_img, text="", width=140, height=190)
+
+                root.after(0, _apply)
+            except Exception:
+                pass
+
+        threading.Thread(target=_worker, daemon=True).start()
 
     def _refresh_arcanists(*_args: Any) -> None:
         arc_tree.delete(*arc_tree.get_children())
@@ -307,7 +378,8 @@ def build_database_viewer(
             if oo and own is None:
                 continue
             build_str = f"I{own.get('insight', 0)} Lv.{own.get('level', 1)}" if own else "-"
-            arc_tree.insert("", tk.END, values=(name, rar, aff, "YES" if own else "-", build_str))
+            tag = f"r_{rar}" if rar in RARITY_COLORS else ""
+            arc_tree.insert("", tk.END, values=(name, rar, aff, "YES" if own else "-", build_str), tags=(tag,) if tag else ())
 
     def _on_select_arc(_event: Any) -> None:
         sel = arc_tree.selection()
@@ -317,10 +389,11 @@ def build_database_viewer(
         arc = db.get_arcanist(name)
         if not arc:
             return
+        _load_portrait_async(arc.get("Id"), name)
         own = owned_by_name.get(name.lower())
         lines = [
-            f"=== {arc['Name']} ({arc.get('Rarity')}★ {arc.get('Afflatus')}) ===",
-            f"Released: {arc.get('IsReleased', True)} | Owned: {'YES' if own else 'NO'}",
+            f"{arc['Name']}  ({arc.get('Rarity')}★ {arc.get('Afflatus')})",
+            f"Released: {arc.get('IsReleased', True)}  |  Owned: {'YES' if own else 'NO'}",
         ]
         if own:
             lines.append(

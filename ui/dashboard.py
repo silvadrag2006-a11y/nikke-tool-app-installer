@@ -188,13 +188,16 @@ class DashboardApp:
         self.mini_photo: ImageTk.PhotoImage | None = None
         self.embedder = WindowEmbedder()
         self._explore_proc_holder: dict[str, subprocess.Popen[str] | None] = {"proc": None}
+        self._ui_zoom = 1.15  # slightly larger default for crisp readability
 
         self._apply_styles()
         self._build_layout()
+        self._apply_zoom(self._ui_zoom)
         self._refresh_games()
         self._refresh_incidents()
         self._check_target_badge()
         self.root.bind_all("<F8>", lambda _e: self._emergency_stop_all())
+        self.root.bind_all("<Control-MouseWheel>", self._on_ctrl_wheel)
         self.root.protocol("WM_DELETE_WINDOW", self._on_app_close)
         self.root.after(180, self._poll_telemetry)
 
@@ -326,6 +329,11 @@ class DashboardApp:
         self._make_btn(top_row3, "📌 Embed Game", COLORS["accent"], "#082F49", self._embed_game_window).pack(side=tk.LEFT, padx=(0, 3))
         self._make_btn(top_row3, "↩ Detach", COLORS["panel"], COLORS["fg"], self._detach_game_window).pack(side=tk.LEFT, padx=2)
         self._make_btn(top_row3, "🖥 Snap 1v1", COLORS["panel"], COLORS["fg"], self._snap_1v1_layout).pack(side=tk.LEFT, padx=2)
+
+        self.zoom_lbl = tk.Label(top_row3, text="115%", bg=COLORS["card"], fg=COLORS["muted"], font=("Segoe UI", 8, "bold"))
+        self.zoom_lbl.pack(side=tk.RIGHT, padx=(2, 0))
+        self._make_btn(top_row3, "A+", COLORS["panel"], COLORS["fg"], lambda: self._change_zoom(0.1)).pack(side=tk.RIGHT, padx=1)
+        self._make_btn(top_row3, "A-", COLORS["panel"], COLORS["fg"], lambda: self._change_zoom(-0.1)).pack(side=tk.RIGHT, padx=1)
 
         # 2. Compact Status Strip
         state_card = tk.Frame(sidebar, bg=COLORS["card"], padx=10, pady=6, highlightbackground=COLORS["border"], highlightthickness=1)
@@ -682,6 +690,31 @@ class DashboardApp:
             self.embedder.detach()
             self.viewport_placeholder.place(relx=0.5, rely=0.5, anchor=tk.CENTER)
             self._append_log("INFO", "Đã tách cửa sổ game trở về trạng thái độc lập.")
+
+    def _change_zoom(self, delta: float) -> None:
+        self._apply_zoom(max(0.85, min(1.60, self._ui_zoom + delta)))
+
+    def _on_ctrl_wheel(self, event: tk.Event) -> None:
+        self._change_zoom(0.08 if event.delta > 0 else -0.08)
+
+    def _apply_zoom(self, scale: float) -> None:
+        self._ui_zoom = round(scale, 2)
+        base_pt = max(8, int(round(9.5 * self._ui_zoom)))
+        row_h = max(20, int(round(24 * self._ui_zoom)))
+        style = ttk.Style()
+        style.configure(".", font=("Segoe UI", base_pt))
+        style.configure("Treeview", font=("Segoe UI", base_pt), rowheight=row_h)
+        style.configure("Treeview.Heading", font=("Segoe UI", base_pt, "bold"))
+
+        def _walk(widget: tk.Widget) -> None:
+            if isinstance(widget, tk.Text):
+                widget.configure(font=("Consolas", base_pt))
+            for child in widget.winfo_children():
+                _walk(child)
+
+        _walk(self.root)
+        if hasattr(self, "zoom_lbl"):
+            self.zoom_lbl.config(text=f"{int(round(self._ui_zoom * 100))}%")
 
     def _emergency_stop_all(self) -> None:
         self.cmd_queue.put("EMERGENCY_STOP")
