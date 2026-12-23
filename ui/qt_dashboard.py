@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
     QComboBox,
+    QFileDialog,
     QFrame,
     QGridLayout,
     QHBoxLayout,
@@ -54,6 +55,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from core.autonomous import KornblumeDB
+from core.capture.recorder import GameRecorder
 from core.capture.window_capture import WindowCapturer, find_window, get_window_geometry
 from core.config_loader import ConfigManager
 from core.game_manager import GameManager
@@ -147,6 +149,7 @@ class Reverse1999StudioWindow(QMainWindow):
         self.telemetry_queue: queue.Queue[TelemetryEvent] = queue.Queue()
         self.worker: BotWorker | None = None
         self.embedder = WindowEmbedder()
+        self.recorder = GameRecorder()
         self._explore_proc: subprocess.Popen[str] | None = None
         self._log_buffer: list[tuple[str, str, str]] = []
         self._portrait_req_id = 0
@@ -178,6 +181,10 @@ class Reverse1999StudioWindow(QMainWindow):
         self._focus_guard_timer = QTimer(self)
         self._focus_guard_timer.timeout.connect(self._sync_game_keyboard_focus)
         self._focus_guard_timer.start(250)
+
+        self._rec_timer = QTimer(self)
+        self._rec_timer.timeout.connect(self._update_rec_ui)
+        self._rec_timer.start(500)
 
     def _build_ui(self) -> None:
         central = QWidget()
@@ -219,6 +226,20 @@ class Reverse1999StudioWindow(QMainWindow):
         self.btn_detach = QPushButton("↩ Detach")
         self.btn_detach.clicked.connect(self._detach_game_window)
         rib_lay.addWidget(self.btn_detach)
+
+        self.btn_rec = QPushButton("⏺ Rec")
+        self.btn_rec.clicked.connect(self._toggle_recording)
+        rib_lay.addWidget(self.btn_rec)
+
+        self.btn_clips = QPushButton("📁 Clips")
+        self.btn_clips.setToolTip(f"Mở thư mục lưu video: {self._get_recordings_dir()}")
+        self.btn_clips.clicked.connect(self._open_recordings_dir)
+        rib_lay.addWidget(self.btn_clips)
+
+        self.btn_rec_dir = QPushButton("📂 Path")
+        self.btn_rec_dir.setToolTip("Chọn thư mục lưu file quay")
+        self.btn_rec_dir.clicked.connect(self._choose_recordings_dir)
+        rib_lay.addWidget(self.btn_rec_dir)
 
         self.btn_start = QPushButton("▶ Start")
         self.btn_start.setObjectName("GreenButton")
@@ -1154,7 +1175,83 @@ class Reverse1999StudioWindow(QMainWindow):
         self.badge_win.style().unpolish(self.badge_win)
         self.badge_win.style().polish(self.badge_win)
 
+    def _toggle_recording(self) -> None:
+        if self.recorder.is_recording:
+            out = self.recorder.stop()
+            self._update_rec_ui()
+            if out is not None:
+                self._append_log("INFO", f"Đã lưu video: {out}")
+            return
+
+        hwnd = self.embedder.embedded_hwnd
+        if not hwnd:
+            found = find_window(r"^Reverse:\s+1999$")
+            hwnd = found[0] if found else None
+        if not hwnd:
+            QMessageBox.warning(self, "Record", "Chưa tìm thấy cửa sổ 'Reverse: 1999' để quay.")
+            return
+        try:
+            geom = get_window_geometry(hwnd)
+            rect = (geom.client_left, geom.client_top, geom.client_width, geom.client_height)
+            out_dir = self._get_recordings_dir()
+            out_path, backend = self.recorder.start(rect, out_dir, fps=30, hwnd=hwnd)
+            self._update_rec_ui()
+            self._append_log("INFO", f"Bắt đầu quay [{backend}] -> {out_path.name}")
+        except Exception as exc:
+            QMessageBox.critical(self, "Record Error", str(exc))
+
+    def _update_rec_ui(self) -> None:
+        if self.recorder.is_recording:
+            sec = int(self.recorder.elapsed_sec)
+            mm, ss = divmod(sec, 60)
+            self.btn_rec.setText(f"⏹ Rec {mm:02d}:{ss:02d}")
+            if self.btn_rec.objectName() != "DangerButton":
+                self.btn_rec.setObjectName("DangerButton")
+                self.btn_rec.style().unpolish(self.btn_rec)
+                self.btn_rec.style().polish(self.btn_rec)
+        else:
+            if self.btn_rec.text() != "⏺ Rec":
+                self.btn_rec.setText("⏺ Rec")
+            if self.btn_rec.objectName():
+                self.btn_rec.setObjectName("")
+                self.btn_rec.style().unpolish(self.btn_rec)
+                self.btn_rec.style().polish(self.btn_rec)
+
+    def _recorder_prefs_path(self) -> Path:
+        return DATA_ROOT / "config" / "recorder_prefs.json"
+
+    def _get_recordings_dir(self) -> Path:
+        prefs = self._recorder_prefs_path()
+        if prefs.exists():
+            try:
+                raw = json.loads(prefs.read_text(encoding="utf-8-sig"))
+                custom = str(raw.get("output_dir", "")).strip()
+                if custom:
+                    return Path(custom)
+            except Exception:
+                pass
+        return DATA_ROOT / "logs" / "recordings"
+
+    def _choose_recordings_dir(self) -> None:
+        cur = str(self._get_recordings_dir())
+        chosen = QFileDialog.getExistingDirectory(self, "Chọn thư mục lưu video quay", cur)
+        if not chosen:
+            return
+        prefs = self._recorder_prefs_path()
+        prefs.parent.mkdir(parents=True, exist_ok=True)
+        prefs.write_text(json.dumps({"output_dir": chosen}, ensure_ascii=False, indent=2), encoding="utf-8")
+        self.btn_clips.setToolTip(f"Mở thư mục lưu video: {chosen}")
+        self._append_log("INFO", f"Đã đổi thư mục lưu video -> {chosen}")
+
+    def _open_recordings_dir(self) -> None:
+        rec_dir = self._get_recordings_dir()
+        rec_dir.mkdir(parents=True, exist_ok=True)
+        if sys.platform == "win32":
+            os.startfile(str(rec_dir))  # type: ignore[attr-defined]
+
     def closeEvent(self, event: Any) -> None:
+        if self.recorder.is_recording:
+            self.recorder.stop()
         if self._explore_proc is not None and self._explore_proc.poll() is None:
             self._explore_proc.terminate()
         self._detach_game_window()
