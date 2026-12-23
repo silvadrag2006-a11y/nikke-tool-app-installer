@@ -20,8 +20,8 @@ from pathlib import Path
 from typing import Any
 
 from PIL import Image
-from PySide6.QtCore import QEvent, Qt, QTimer, QUrl, Signal, QObject
-from PySide6.QtGui import QColor, QImage, QKeySequence, QPixmap, QShortcut
+from PySide6.QtCore import QEvent, QPoint, Qt, QTimer, QUrl, Signal, QObject
+from PySide6.QtGui import QColor, QImage, QKeySequence, QPainter, QPen, QPixmap, QPolygon, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -78,7 +78,7 @@ from core.version import APP_NAME, APP_VERSION
 from ui.dashboard import BotWorker, TelemetryEvent
 from ui.db_viewer import KORNBLUME_IMG_BASE, RARITY_COLORS, WEB_HUB_LINKS, open_web_app_window
 from ui.qt_theme import REVERSE_1999_QSS
-from ui.window_embedder import WindowEmbedder
+from ui.window_embedder import WindowEmbedder, compute_fit_rect
 
 DATA_ROOT = ensure_user_data_seeded()
 
@@ -93,6 +93,45 @@ class _Bridge(QObject):
     chat_reply_ready = Signal(str, object, str)  # session_id, ChatReply | None, err_msg
     roster_updated = Signal(str)  # summary
     autoplay_status = Signal(object)  # status dict
+    autoplay_cursor = Signal(int, int, str)  # nx, ny, label
+
+
+class VirtualCursorOverlay(QWidget):
+    """Click-through 2nd virtual mouse pointer rendered over the Studio game viewport."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            None,
+            Qt.WindowType.ToolTip
+            | Qt.WindowType.FramelessWindowHint
+            | Qt.WindowType.WindowTransparentForInput
+            | Qt.WindowType.WindowStaysOnTopHint,
+        )
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating, True)
+        self.setFixedSize(44, 44)
+        self._label = ""
+
+    def move_to_norm(self, host: QWidget, nx: int, ny: int, label: str = "") -> None:
+        if not host.isVisible():
+            return
+        self._label = label
+        x, y, w, h = compute_fit_rect(host.width(), host.height(), 16.0 / 9.0)
+        gx = host.mapToGlobal(QPoint(x + int(nx * w / 1280), y + int(ny * h / 720)))
+        self.move(gx.x() - 10, gx.y() - 10)
+        self.show()
+        self.update()
+
+    def paintEvent(self, _event: Any) -> None:
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(QPen(QColor("#E5C158"), 2))
+        p.setBrush(QColor(229, 193, 88, 65))
+        p.drawEllipse(2, 2, 20, 20)
+        poly = QPolygon([QPoint(10, 10), QPoint(10, 28), QPoint(16, 23), QPoint(23, 25)])
+        p.setBrush(QColor("#E5C158"))
+        p.setPen(QPen(QColor("#0B0D11"), 1.5))
+        p.drawPolygon(poly)
 
 
 class GameViewportHost(QFrame):
@@ -177,7 +216,9 @@ class Reverse1999StudioWindow(QMainWindow):
             hwnd_provider=lambda: self.embedder.embedded_hwnd,
             on_log=lambda lvl, msg: self._append_log(lvl, msg),
             on_status=lambda st: self._bridge.autoplay_status.emit(st),
+            on_cursor=lambda nx, ny, lbl: self._bridge.autoplay_cursor.emit(nx, ny, lbl),
         )
+        self._virtual_cursor = VirtualCursorOverlay()
         self._explore_proc: subprocess.Popen[str] | None = None
         self._log_buffer: list[tuple[str, str, str]] = []
         self._portrait_req_id = 0
@@ -788,11 +829,14 @@ class Reverse1999StudioWindow(QMainWindow):
         r3 = QHBoxLayout()
         self.ap_live_click = QCheckBox("Click thật (tắt = Dry-Run)")
         self.ap_live_click.setChecked(False)
-        self.ap_replay_cb = QCheckBox("Tự lặp lại ải (Replay)")
+        self.ap_bg_mouse = QCheckBox("Chuột nền (không chiếm chuột)")
+        self.ap_bg_mouse.setChecked(True)
+        self.ap_bg_mouse.setToolTip("Gửi click/kéo trực tiếp vào cửa sổ game, giữ nguyên chuột chính cho việc khác")
+        self.ap_replay_cb = QCheckBox("Tự lặp lại ải")
         self.ap_replay_cb.setChecked(True)
         self.ap_guard_cb = QCheckBox("Chặn Clear Drop")
         self.ap_guard_cb.setChecked(True)
-        for cb in (self.ap_live_click, self.ap_replay_cb, self.ap_guard_cb):
+        for cb in (self.ap_live_click, self.ap_bg_mouse, self.ap_replay_cb, self.ap_guard_cb):
             r3.addWidget(cb)
         cl.addLayout(r3)
 
@@ -844,6 +888,7 @@ class Reverse1999StudioWindow(QMainWindow):
             dry_run=not self.ap_live_click.isChecked(),
             auto_replay=self.ap_replay_cb.isChecked(),
             stop_on_currency_guard=self.ap_guard_cb.isChecked(),
+            background_input=self.ap_bg_mouse.isChecked(),
         )
         self.auto_player.start(cfg)
 
@@ -861,6 +906,14 @@ class Reverse1999StudioWindow(QMainWindow):
         self.badge_bot.setText(status)
         self.ap_status_lbl.setText(f"Trạng thái: {status}  |  Lượt: {runs_done}/{max_runs}  |  Màn hình: {screen}")
         self.lbl_state.setText(f"Auto Play: {status}  |  Lượt: {runs_done}/{max_runs}  |  Screen: {screen}")
+        if status in ("IDLE", "SAFE_HALTED"):
+            self._virtual_cursor.hide()
+
+    def _on_autoplay_cursor(self, nx: int, ny: int, label: str) -> None:
+        if self.left_tabs.currentIndex() == 0:
+            self._virtual_cursor.move_to_norm(self.viewport_host, nx, ny, label)
+        else:
+            self._virtual_cursor.hide()
 
     def _build_rules_tab(self) -> QWidget:
         tab = QWidget()
@@ -892,6 +945,7 @@ class Reverse1999StudioWindow(QMainWindow):
         self._bridge.chat_reply_ready.connect(self._on_chat_reply_ready)
         self._bridge.roster_updated.connect(self._on_roster_updated)
         self._bridge.autoplay_status.connect(self._on_autoplay_status)
+        self._bridge.autoplay_cursor.connect(self._on_autoplay_cursor)
 
     # ------------------------------------------------------------------
     # Window Embedding & Auto-Embed
@@ -1759,6 +1813,7 @@ class Reverse1999StudioWindow(QMainWindow):
         ):
             t.stop()
         self.observer.stop()
+        self._virtual_cursor.hide()
         if self.auto_player.is_running:
             self.auto_player.stop(emergency=False)
         if self.recorder.is_recording:

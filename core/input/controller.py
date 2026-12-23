@@ -11,6 +11,7 @@ from typing import Callable
 
 logger = logging.getLogger(__name__)
 
+WM_MOUSEMOVE = 0x0200
 WM_LBUTTONDOWN = 0x0201
 WM_LBUTTONUP = 0x0202
 WM_KEYDOWN = 0x0100
@@ -250,6 +251,7 @@ class InputController:
         y2: int,
         steps: int = 12,
         target: str = "camera_drag",
+        hwnd: int | None = None,
         client_origin: tuple[int, int] = (0, 0),
         client_size: tuple[int, int] | None = None,
     ) -> InputActionRecord:
@@ -272,6 +274,20 @@ class InputController:
         size = client_size or (self.target_width, self.target_height)
         cx1, cy1 = self._scale_to_client(x1, y1, size)
         cx2, cy2 = self._scale_to_client(x2, y2, size)
+
+        if self.allow_background_input and hwnd:
+            user32.PostMessageW(hwnd, WM_LBUTTONDOWN, MK_LBUTTON, _pack_lparam(cx1, cy1))
+            time.sleep(0.03)
+            for step in range(1, max(1, steps) + 1):
+                t = step / max(1, steps)
+                ix = round(cx1 + (cx2 - cx1) * t)
+                iy = round(cy1 + (cy2 - cy1) * t)
+                user32.PostMessageW(hwnd, WM_MOUSEMOVE, MK_LBUTTON, _pack_lparam(ix, iy))
+                time.sleep(0.015)
+            user32.PostMessageW(hwnd, WM_LBUTTONUP, 0, _pack_lparam(cx2, cy2))
+            self._random_delay()
+            return record
+
         sx1, sy1 = client_origin[0] + cx1, client_origin[1] + cy1
         sx2, sy2 = client_origin[0] + cx2, client_origin[1] + cy2
 

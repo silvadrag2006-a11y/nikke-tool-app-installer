@@ -29,8 +29,10 @@ DEFAULT_CARD_SLOTS_1280: tuple[tuple[int, int], ...] = (
     (920, 610),
 )
 ENEMY_TARGET_POINTS_1280: tuple[tuple[int, int], ...] = ((380, 320), (500, 300), (260, 340))
-ALLY_TARGET_POINTS_1280: tuple[tuple[int, int], ...] = ((860, 340), (980, 340), (740, 340))
+ALLY_TARGET_POINTS_1280: tuple[tuple[int, int], ...] = ((540, 365), (350, 365), (730, 365), (920, 365))
 TARGET_PROMPT_KEYWORDS = (
+    "select a skill target",
+    "skill target",
     "select a target",
     "choose a target",
     "select target",
@@ -59,6 +61,7 @@ class AutoPlayConfig:
     auto_replay: bool = True
     stop_on_defeat: bool = True
     stop_on_currency_guard: bool = True
+    background_input: bool = True
 
 
 @dataclass(frozen=True)
@@ -257,11 +260,13 @@ class Reverse1999AutoPlayer:
         hwnd_provider: Callable[[], int | None],
         on_log: Callable[[str, str], None] | None = None,
         on_status: Callable[[dict[str, Any]], None] | None = None,
+        on_cursor: Callable[[int, int, str], None] | None = None,
     ) -> None:
         self.game_dir = Path(game_dir)
         self.hwnd_provider = hwnd_provider
         self.on_log = on_log
         self.on_status = on_status
+        self.on_cursor = on_cursor
 
         self.config = AutoPlayConfig()
         self.safety_guard = SafetyGuard.from_file(self.game_dir / "safety_policy.json")
@@ -346,7 +351,12 @@ class Reverse1999AutoPlayer:
         from core.ocr.ocr_engine import OcrEngine
 
         ocr = OcrEngine()
-        ctrl = InputController(target_width=1280, target_height=720, dry_run=self.config.dry_run)
+        ctrl = InputController(
+            target_width=1280,
+            target_height=720,
+            allow_background_input=self.config.background_input,
+            dry_run=self.config.dry_run,
+        )
         prev_screen = ""
         last_click_ts = 0.0
         prev_hand_crop: np.ndarray | None = None
@@ -432,12 +442,15 @@ class Reverse1999AutoPlayer:
 
                         if decision.action == "drag" and decision.drag_to_xy is not None:
                             dx, dy = decision.drag_to_xy
+                            if self.on_cursor is not None:
+                                self.on_cursor(dx, dy, decision.label)
                             ctrl.drag(
                                 nx,
                                 ny,
                                 dx,
                                 dy,
                                 target=decision.label,
+                                hwnd=hwnd if not self.config.dry_run else None,
                                 client_origin=origin,
                                 client_size=csize,
                             )
@@ -446,6 +459,8 @@ class Reverse1999AutoPlayer:
                                 f"[{tag}] {decision.screen_state}: drag '{decision.label}' ({nx},{ny})->({dx},{dy}) — {decision.reason}",
                             )
                         else:
+                            if self.on_cursor is not None:
+                                self.on_cursor(nx, ny, decision.label)
                             ctrl.click(
                                 nx,
                                 ny,

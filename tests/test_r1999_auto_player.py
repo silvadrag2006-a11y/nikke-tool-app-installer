@@ -213,7 +213,12 @@ def test_combat_target_selection_prompt() -> None:
     assert d_enemy.action == "click"
     assert d_enemy.target_xy == ENEMY_TARGET_POINTS_1280[0]
 
-    d_ally = classify_screen_and_decide(boxes, cfg, runs_done=0, pending_target_side="ally")
+    d_ally = classify_screen_and_decide(
+        [((420, 210, 860, 250), "Select a skill target", 0.97)],
+        cfg,
+        runs_done=0,
+        pending_target_side="ally",
+    )
     assert d_ally.screen_state == "combat_target"
     assert d_ally.action == "click"
     assert d_ally.target_xy == ALLY_TARGET_POINTS_1280[0]
