@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ctypes
 import sys
+import time
 from ctypes import wintypes
 from dataclasses import dataclass
 
@@ -160,10 +161,22 @@ class WindowEmbedder:
                 user32.AttachThreadInput(st.child_tid, st.parent_tid, False)
             if user32.IsWindow(st.hwnd):
                 user32.SetParent(st.hwnd, st.parent)
-                user32.SetWindowLongW(st.hwnd, GWL_STYLE, st.style)
+                if self._container_hwnd and int(user32.GetParent(st.hwnd) or 0) == self._container_hwnd:
+                    time.sleep(0.03)
+                    user32.SetParent(st.hwnd, st.parent)
+                user32.SetWindowLongW(st.hwnd, GWL_STYLE, (st.style & ~WS_CHILD) | WS_VISIBLE)
                 user32.SetWindowLongW(st.hwnd, GWL_EXSTYLE, st.exstyle)
                 x, y, w, h = st.rect
-                user32.SetWindowPos(st.hwnd, 0, x, y, max(200, w), max(150, h), SWP_NOZORDER | SWP_FRAMECHANGED | SWP_SHOWWINDOW)
+                user32.SetWindowPos(
+                    st.hwnd,
+                    0,
+                    x,
+                    y,
+                    max(200, w),
+                    max(150, h),
+                    SWP_NOZORDER | SWP_FRAMECHANGED | SWP_SHOWWINDOW | 0x0010,
+                )
+                user32.PostMessageW(st.hwnd, 0x001C, 1, 0)  # WM_ACTIVATEAPP
         finally:
             self._saved = None
             self._container_hwnd = None

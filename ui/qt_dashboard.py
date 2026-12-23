@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import atexit
 import ctypes
 import html
 import json
@@ -212,6 +213,7 @@ class Reverse1999StudioWindow(QMainWindow):
         self._rec_timer.timeout.connect(self._update_rec_ui)
         self._rec_timer.start(500)
         self.observer.start()
+        atexit.register(self._detach_game_window)
 
     def _build_ui(self) -> None:
         central = QWidget()
@@ -1748,6 +1750,14 @@ class Reverse1999StudioWindow(QMainWindow):
             os.startfile(str(rec_dir))  # type: ignore[attr-defined]
 
     def closeEvent(self, event: Any) -> None:
+        for t in (
+            self._telemetry_timer,
+            self._badge_timer,
+            self._auto_embed_timer,
+            self._focus_guard_timer,
+            self._rec_timer,
+        ):
+            t.stop()
         self.observer.stop()
         if self.auto_player.is_running:
             self.auto_player.stop(emergency=False)
@@ -1756,6 +1766,8 @@ class Reverse1999StudioWindow(QMainWindow):
         if self._explore_proc is not None and self._explore_proc.poll() is None:
             self._explore_proc.terminate()
         self._detach_game_window()
+        QApplication.processEvents()
+        time.sleep(0.05)
         super().closeEvent(event)
 
 
