@@ -13,6 +13,7 @@ Key guarantees:
 from __future__ import annotations
 
 import ctypes
+import os
 import shutil
 import subprocess
 import sys
@@ -27,12 +28,44 @@ import numpy as np
 
 
 def _find_ffmpeg() -> str | None:
+    """Locate ffmpeg.exe across PATH, WinGet, Scoop, Chocolatey, common folders, and imageio-ffmpeg."""
+    for env_key in ("FFMPEG_EXE", "IMAGEIO_FFMPEG_EXE"):
+        val = os.environ.get(env_key, "").strip()
+        if val and Path(val).is_file():
+            return val
+
     exe = shutil.which("ffmpeg")
     if exe:
         return exe
-    winget_link = Path.home() / "AppData" / "Local" / "Microsoft" / "WinGet" / "Links" / "ffmpeg.exe"
-    if winget_link.exists():
-        return str(winget_link)
+
+    if sys.platform == "win32":
+        local_app = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
+        prog_files = Path(os.environ.get("ProgramFiles", r"C:\Program Files"))
+        prog_data = Path(os.environ.get("ProgramData", r"C:\ProgramData"))
+        repo_root = Path(__file__).resolve().parent.parent.parent
+
+        candidates: list[Path] = [
+            local_app / "Microsoft" / "WinGet" / "Links" / "ffmpeg.exe",
+            Path(r"C:\ffmpeg\bin\ffmpeg.exe"),
+            prog_files / "ffmpeg" / "bin" / "ffmpeg.exe",
+            prog_data / "chocolatey" / "bin" / "ffmpeg.exe",
+            Path.home() / "scoop" / "shims" / "ffmpeg.exe",
+            repo_root / "tools" / "ffmpeg.exe",
+            repo_root / "ffmpeg" / "bin" / "ffmpeg.exe",
+        ]
+        for c in candidates:
+            if c.is_file():
+                return str(c)
+
+        winget_pkgs = local_app / "Microsoft" / "WinGet" / "Packages"
+        if winget_pkgs.is_dir():
+            for match in winget_pkgs.glob("*FFmpeg*/*/bin/ffmpeg.exe"):
+                if match.is_file():
+                    return str(match)
+            for match in winget_pkgs.glob("*FFmpeg*/**/ffmpeg.exe"):
+                if match.is_file():
+                    return str(match)
+
     try:
         import imageio_ffmpeg  # type: ignore[import-not-found]
 
