@@ -75,7 +75,7 @@ def _find_ffmpeg() -> str | None:
 
 
 def _detect_hw_encoder(ffmpeg_exe: str) -> str:
-    """Probe available hardware H.264 encoders; fall back to ultrafast libx264."""
+    """Verify which hardware H.264 encoder actually initializes on this GPU; fallback to libx264."""
     try:
         res = subprocess.run(
             [ffmpeg_exe, "-hide_banner", "-encoders"],
@@ -86,7 +86,25 @@ def _detect_hw_encoder(ffmpeg_exe: str) -> str:
         )
         out = res.stdout or ""
         for enc in ("h264_nvenc", "h264_amf", "h264_qsv"):
-            if enc in out:
+            if enc not in out:
+                continue
+            probe = subprocess.run(
+                [
+                    ffmpeg_exe,
+                    "-hide_banner",
+                    "-loglevel", "error",
+                    "-f", "lavfi",
+                    "-i", "color=black:s=128x128:r=1",
+                    "-frames:v", "1",
+                    "-c:v", enc,
+                    "-f", "null",
+                    "-",
+                ],
+                capture_output=True,
+                timeout=4.0,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+            if probe.returncode == 0:
                 return enc
     except Exception:
         pass
@@ -291,9 +309,21 @@ class GameRecorder:
             cmd,
             stdin=subprocess.PIPE,
             stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
+        time.sleep(0.15)
+        if self._proc.poll() is not None:
+            err_msg = ""
+            try:
+                err_msg = (self._proc.stderr.read() if self._proc.stderr else b"").decode("utf-8", errors="replace").strip()
+            except Exception:
+                pass
+            if enc != "libx264":
+                # Hardware encoder failed at runtime -> retry cleanly with libx264
+                self._start_ffmpeg_pipe(ffmpeg_exe, out_path, hwnd, rect, out_w, out_h, fps, "libx264")
+                return
+            raise RuntimeError(f"FFmpeg exited immediately: {err_msg or 'unknown error'}")
         src_name = "hwnd-PrintWindow" if hwnd else "mss"
         self._backend_label = f"{src_name} + {enc} ({out_w}x{out_h}@{fps}fps)"
 
