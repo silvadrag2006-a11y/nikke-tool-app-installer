@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import ctypes
+import html
 import json
 import os
 import queue
+import re
 import subprocess
 import sys
 import threading
@@ -28,8 +30,11 @@ from PySide6.QtWidgets import (
     QGridLayout,
     QHBoxLayout,
     QHeaderView,
+    QInputDialog,
     QLabel,
     QLineEdit,
+    QListWidget,
+    QListWidgetItem,
     QMainWindow,
     QMessageBox,
     QPushButton,
@@ -38,15 +43,19 @@ from PySide6.QtWidgets import (
     QTableWidget,
     QTableWidgetItem,
     QTabWidget,
+    QTextBrowser,
     QTextEdit,
     QVBoxLayout,
     QWidget,
 )
 
 try:
+    from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile
     from PySide6.QtWebEngineWidgets import QWebEngineView
     HAS_WEBENGINE = True
 except Exception:
+    QWebEnginePage = None  # type: ignore[assignment,misc]
+    QWebEngineProfile = None  # type: ignore[assignment,misc]
     QWebEngineView = None  # type: ignore[assignment,misc]
     HAS_WEBENGINE = False
 
@@ -55,6 +64,8 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from core.autonomous import KornblumeDB
+from core.autonomous.gemini_chat import CHAT_MODEL_OPTIONS, ChatReply, GeminiChatStore, send_gemini_chat
+from core.autonomous.passive_observer import PassiveRosterObserver
 from core.capture.recorder import GameRecorder
 from core.capture.window_capture import WindowCapturer, find_window, get_window_geometry
 from core.config_loader import ConfigManager
@@ -76,6 +87,8 @@ class _Bridge(QObject):
     portrait_ready = Signal(int, object)  # req_id, QImage
     db_cli_done = Signal(str, bool)  # text, reload_names
     item_icon_ready = Signal(str, object)  # cache_key, QImage
+    chat_reply_ready = Signal(str, object, str)  # session_id, ChatReply | None, err_msg
+    roster_updated = Signal(str)  # summary
 
 
 class GameViewportHost(QFrame):
@@ -150,6 +163,11 @@ class Reverse1999StudioWindow(QMainWindow):
         self.worker: BotWorker | None = None
         self.embedder = WindowEmbedder()
         self.recorder = GameRecorder()
+        self.observer = PassiveRosterObserver(
+            game_dir=ROOT_DIR / "games" / "reverse_1999",
+            hwnd_provider=lambda: self.embedder.embedded_hwnd,
+            on_update=lambda summary: self._bridge.roster_updated.emit(summary),
+        )
         self._explore_proc: subprocess.Popen[str] | None = None
         self._log_buffer: list[tuple[str, str, str]] = []
         self._portrait_req_id = 0
@@ -158,7 +176,6 @@ class Reverse1999StudioWindow(QMainWindow):
 
         self._build_ui()
         self._connect_signals()
-        self._load_flow_rules()
         self._refresh_arcanists()
 
         # Global F8 emergency stop inside window
@@ -185,6 +202,7 @@ class Reverse1999StudioWindow(QMainWindow):
         self._rec_timer = QTimer(self)
         self._rec_timer.timeout.connect(self._update_rec_ui)
         self._rec_timer.start(500)
+        self.observer.start()
 
     def _build_ui(self) -> None:
         central = QWidget()
@@ -241,19 +259,6 @@ class Reverse1999StudioWindow(QMainWindow):
         self.btn_rec_dir.clicked.connect(self._choose_recordings_dir)
         rib_lay.addWidget(self.btn_rec_dir)
 
-        self.btn_start = QPushButton("▶ Start")
-        self.btn_start.setObjectName("GreenButton")
-        self.btn_start.clicked.connect(self._start_worker)
-        rib_lay.addWidget(self.btn_start)
-
-        self.btn_pause = QPushButton("⏸ Pause")
-        self.btn_pause.clicked.connect(self._toggle_pause)
-        rib_lay.addWidget(self.btn_pause)
-
-        self.btn_stop = QPushButton("⏹ Stop")
-        self.btn_stop.clicked.connect(lambda: self.cmd_queue.put("STOP_AFTER_STEP"))
-        rib_lay.addWidget(self.btn_stop)
-
         self.btn_f8 = QPushButton("⛔ F8 STOP")
         self.btn_f8.setObjectName("DangerButton")
         self.btn_f8.clicked.connect(self._emergency_stop_all)
@@ -270,6 +275,7 @@ class Reverse1999StudioWindow(QMainWindow):
         self.left_tabs.addTab(self.viewport_host, "🎮 Live Game")
         self.left_tabs.addTab(self._build_grimoire_tab(), "📖 Arcanist Grimoire")
         self.left_tabs.addTab(self._build_web_hub_tab(), "🌐 Web Hub")
+        self.left_tabs.addTab(self._build_gemini_tab(), "✨ Gemini AI")
         self.left_tabs.currentChanged.connect(self._on_left_tab_changed)
         splitter.addWidget(self.left_tabs)
 
@@ -292,8 +298,7 @@ class Reverse1999StudioWindow(QMainWindow):
 
         self.right_tabs = QTabWidget()
         self.right_tabs.addTab(self._build_planner_tab(), "🎯 Build Plan")
-        self.right_tabs.addTab(self._build_explore_tab(), "🤖 Explore")
-        self.right_tabs.addTab(self._build_rules_tab(), "📜 Rules & Logs")
+        self.right_tabs.addTab(self._build_rules_tab(), "📜 Logs")
         r_lay.addWidget(self.right_tabs, 1)
 
         splitter.addWidget(right_dock)
@@ -435,6 +440,132 @@ class Reverse1999StudioWindow(QMainWindow):
             lay.addWidget(fallback, 1)
         return tab
 
+    def _build_gemini_tab(self) -> QWidget:
+        self._chat_store = GeminiChatStore(DATA_ROOT / "logs" / "gemini_chats.json")
+        self._active_chat_id: str | None = None
+        self._chat_sending = False
+
+        tab = QWidget()
+        root_lay = QHBoxLayout(tab)
+        root_lay.setContentsMargins(8, 8, 8, 8)
+        root_lay.setSpacing(6)
+
+        # Left Session Sidebar (CRUD)
+        side = QFrame()
+        side.setObjectName("CardFrame")
+        side.setFixedWidth(220)
+        sl = QVBoxLayout(side)
+        sl.setContentsMargins(8, 8, 8, 8)
+        sl.setSpacing(6)
+
+        s_hdr = QLabel("✦ LỊCH SỬ CHAT")
+        s_hdr.setObjectName("SectionTitle")
+        sl.addWidget(s_hdr)
+
+        crud_row = QHBoxLayout()
+        btn_new = QPushButton("+ Mới")
+        btn_new.setObjectName("GoldButton")
+        btn_new.clicked.connect(self._chat_new_session)
+        crud_row.addWidget(btn_new)
+
+        btn_ren = QPushButton("✏️")
+        btn_ren.setToolTip("Đổi tên phiên chat")
+        btn_ren.clicked.connect(self._chat_rename_session)
+        crud_row.addWidget(btn_ren)
+
+        btn_del = QPushButton("🗑")
+        btn_del.setToolTip("Xóa phiên chat")
+        btn_del.clicked.connect(self._chat_delete_session)
+        crud_row.addWidget(btn_del)
+        sl.addLayout(crud_row)
+
+        self.chat_list = QListWidget()
+        self.chat_list.setStyleSheet(
+            "QListWidget { background: #0E1015; border: 1px solid #2E2B25; border-radius: 4px; }"
+            "QListWidget::item { padding: 6px 8px; border-bottom: 1px solid #1E2129; }"
+            "QListWidget::item:selected { background: #3D3320; color: #E5C158; font-weight: bold; }"
+        )
+        self.chat_list.currentItemChanged.connect(self._on_chat_session_selected)
+        sl.addWidget(self.chat_list, 1)
+        root_lay.addWidget(side)
+
+        # Right Chat Workspace
+        main_col = QVBoxLayout()
+        main_col.setSpacing(6)
+
+        top_bar = QFrame()
+        top_bar.setObjectName("CardFrame")
+        tl = QHBoxLayout(top_bar)
+        tl.setContentsMargins(8, 6, 8, 6)
+        tl.setSpacing(8)
+
+        tl.addWidget(QLabel("Model:"))
+        self.chat_model = QComboBox()
+        self.chat_model.setEditable(True)
+        self.chat_model.addItems(list(CHAT_MODEL_OPTIONS))
+        self.chat_model.currentTextChanged.connect(self._on_chat_model_changed)
+        tl.addWidget(self.chat_model)
+
+        self.chat_web_cb = QCheckBox("🌐 Web Search")
+        self.chat_web_cb.setChecked(True)
+        self.chat_web_cb.setToolTip("Cho phép Gemini tự tìm thêm trên mạng (Prydwen, Wiki, Patch mới)")
+        tl.addWidget(self.chat_web_cb)
+
+        self.chat_db_cb = QCheckBox("📚 DB 1999")
+        self.chat_db_cb.setChecked(True)
+        self.chat_db_cb.setToolTip("Tự nạp số liệu Kornblume DB & Roster khi hỏi về nhân vật/vật phẩm")
+        tl.addWidget(self.chat_db_cb)
+
+        tl.addStretch(1)
+        self.chat_usage_lbl = QLabel("Tokens: 0 in / 0 out  •  Total: 0")
+        self.chat_usage_lbl.setObjectName("BadgeNeutral")
+        tl.addWidget(self.chat_usage_lbl)
+        main_col.addWidget(top_bar)
+
+        self.chat_browser = QTextBrowser()
+        self.chat_browser.setOpenExternalLinks(True)
+        self.chat_browser.setStyleSheet(
+            "QTextBrowser { background-color: #0B0D11; border: 1px solid #3A362E; border-radius: 6px; padding: 10px; }"
+        )
+        main_col.addWidget(self.chat_browser, 1)
+
+        # Quick prompts + Input composer
+        chips_row = QHBoxLayout()
+        for label, prompt_txt in (
+            ("⚔ Gợi ý team Roster", "Dựa vào roster hiện có của tôi, gợi ý 2 đội hình mạnh nhất để đi Limbo / Reveries."),
+            ("✦ Build nhân vật 6", "Phân tích cách build, Resonance và Psychube tối ưu cho nhân vật 6 trong Reverse: 1999."),
+            ("💎 Cày Clear Drop", "Tổng hợp các nguồn kiếm Clear Drop hiệu quả nhất hàng tuần trong Reverse: 1999."),
+        ):
+            chip = QPushButton(label)
+            chip.clicked.connect(lambda _c=False, t=prompt_txt: self._chat_send_text(t))
+            chips_row.addWidget(chip)
+        chips_row.addStretch(1)
+        main_col.addLayout(chips_row)
+
+        comp = QFrame()
+        comp.setObjectName("CardFrame")
+        cl = QHBoxLayout(comp)
+        cl.setContentsMargins(8, 6, 8, 6)
+        cl.setSpacing(6)
+
+        self.chat_input = QTextEdit()
+        self.chat_input.setFixedHeight(68)
+        self.chat_input.setPlaceholderText("Hỏi mọi thứ về Reverse: 1999 (Enter để gửi, Shift+Enter xuống dòng)...")
+        self.chat_input.installEventFilter(self)
+        cl.addWidget(self.chat_input, 1)
+
+        self.btn_chat_send = QPushButton("➤ Gửi")
+        self.btn_chat_send.setObjectName("GoldButton")
+        self.btn_chat_send.setFixedHeight(68)
+        self.btn_chat_send.setFixedWidth(86)
+        self.btn_chat_send.clicked.connect(self._chat_send_from_input)
+        cl.addWidget(self.btn_chat_send)
+        main_col.addWidget(comp)
+
+        root_lay.addLayout(main_col, 1)
+        self._refresh_chat_list(select_first=True)
+        return tab
+
     def _build_planner_tab(self) -> QWidget:
         tab = QWidget()
         lay = QVBoxLayout(tab)
@@ -451,8 +582,18 @@ class Reverse1999StudioWindow(QMainWindow):
         r1.addWidget(QLabel("Arcanist:"))
         self.plan_char = QComboBox()
         self.plan_char.setEditable(True)
+        self.plan_char.currentTextChanged.connect(self._autofill_plan_from_roster)
         r1.addWidget(self.plan_char, 1)
+        self.obs_cb = QCheckBox("👁 Auto-Sync")
+        self.obs_cb.setChecked(True)
+        self.obs_cb.setToolTip("Tự động cập nhật roster.json khi bạn mở hồ sơ nhân vật trong game")
+        self.obs_cb.stateChanged.connect(lambda _s: self.observer.set_enabled(self.obs_cb.isChecked()))
+        r1.addWidget(self.obs_cb)
         cl.addLayout(r1)
+
+        self.plan_owned_lbl = QLabel("")
+        self.plan_owned_lbl.setObjectName("MutedText")
+        cl.addWidget(self.plan_owned_lbl)
 
         r2 = QHBoxLayout()
         r2.addWidget(QLabel("Insight:"))
@@ -598,16 +739,6 @@ class Reverse1999StudioWindow(QMainWindow):
         lay.setContentsMargins(6, 6, 6, 6)
         lay.setSpacing(6)
 
-        self.rules_table = QTableWidget(0, 4)
-        self.rules_table.setHorizontalHeaderLabels(["Prio", "Rule ID", "Description", "On"])
-        self.rules_table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
-        self.rules_table.setColumnWidth(0, 42)
-        self.rules_table.setColumnWidth(1, 130)
-        self.rules_table.setColumnWidth(3, 38)
-        self.rules_table.setAlternatingRowColors(True)
-        self.rules_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        lay.addWidget(self.rules_table, 2)
-
         log_hdr = QHBoxLayout()
         lbl = QLabel("LIVE LOG STREAM")
         lbl.setObjectName("SectionTitle")
@@ -629,6 +760,8 @@ class Reverse1999StudioWindow(QMainWindow):
         self._bridge.portrait_ready.connect(self._on_portrait_ready)
         self._bridge.db_cli_done.connect(self._on_db_cli_done)
         self._bridge.item_icon_ready.connect(self._on_item_icon_ready)
+        self._bridge.chat_reply_ready.connect(self._on_chat_reply_ready)
+        self._bridge.roster_updated.connect(self._on_roster_updated)
 
     # ------------------------------------------------------------------
     # Window Embedding & Auto-Embed
@@ -833,8 +966,34 @@ class Reverse1999StudioWindow(QMainWindow):
                 self.plan_char.clear()
                 self.plan_char.addItems(names)
                 self.plan_char.setCurrentText(cur)
+                self._autofill_plan_from_roster(cur)
         except Exception:
             pass
+
+    def _autofill_plan_from_roster(self, char_name: str) -> None:
+        name = (char_name or "").strip().lower()
+        if not name or not hasattr(self, "plan_owned_lbl"):
+            return
+        _, owned = self._load_db()
+        own = owned.get(name)
+        if own:
+            ins = int(own.get("insight", 0) or 0)
+            lv = int(own.get("level", 1) or 1)
+            res = max(1, int(own.get("resonance_lv", 1) or 1))
+            self.plan_fi.setText(str(ins))
+            self.plan_fr.setText(str(res))
+            self.plan_owned_lbl.setText(f"✓ Đang sở hữu: I{ins} Lv.{lv} • Res.{res} (tự điền mốc hiện tại)")
+            self.plan_owned_lbl.setStyleSheet("color: #4ADE80; font-size: 11px;")
+        else:
+            self.plan_fi.setText("0")
+            self.plan_fr.setText("1")
+            self.plan_owned_lbl.setText("Chưa có trong roster.json (tính từ I0 • Res.1)")
+            self.plan_owned_lbl.setStyleSheet("color: #9E9585; font-size: 11px;")
+
+    def _on_roster_updated(self, summary: str) -> None:
+        self._append_log("INFO", f"👁 Passive Sync: đã cập nhật {summary}")
+        self._refresh_arcanists()
+        self._autofill_plan_from_roster(self.plan_char.currentText())
 
     def _run_plan_char(self) -> None:
         args = [
@@ -1175,6 +1334,202 @@ class Reverse1999StudioWindow(QMainWindow):
         self.badge_win.style().unpolish(self.badge_win)
         self.badge_win.style().polish(self.badge_win)
 
+    # ------------------------------------------------------------------
+    # Native Gemini AI Chat Studio (CRUD, Usage, DB + Web Grounding)
+    # ------------------------------------------------------------------
+    def eventFilter(self, obj: Any, event: Any) -> bool:
+        if hasattr(self, "chat_input") and obj is self.chat_input and event.type() == QEvent.Type.KeyPress:
+            if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and not (
+                event.modifiers() & Qt.KeyboardModifier.ShiftModifier
+            ):
+                self._chat_send_from_input()
+                return True
+        return super().eventFilter(obj, event)
+
+    def _refresh_chat_list(self, select_first: bool = False, target_id: str | None = None) -> None:
+        sessions = self._chat_store.list_sessions()
+        if not sessions:
+            sess = self._chat_store.create_session(model=self.chat_model.currentText().strip() or "3.5-flash-lite")
+            sessions = [sess]
+        self.chat_list.blockSignals(True)
+        self.chat_list.clear()
+        chosen_row = 0
+        want_id = target_id or self._active_chat_id
+        for i, s in enumerate(sessions):
+            item = QListWidgetItem(str(s.get("title", "Chat")))
+            item.setData(Qt.ItemDataRole.UserRole, s["id"])
+            self.chat_list.addItem(item)
+            if want_id and s["id"] == want_id:
+                chosen_row = i
+        self.chat_list.blockSignals(False)
+        if select_first or want_id:
+            self.chat_list.setCurrentRow(chosen_row)
+            self._on_chat_session_selected(self.chat_list.item(chosen_row))
+
+    def _on_chat_session_selected(self, item: Any, _prev: Any = None) -> None:
+        if item is None:
+            return
+        sid = str(item.data(Qt.ItemDataRole.UserRole))
+        self._active_chat_id = sid
+        sess = self._chat_store.get_session(sid)
+        if sess:
+            self.chat_model.blockSignals(True)
+            self.chat_model.setCurrentText(str(sess.get("model", "3.5-flash-lite")))
+            self.chat_model.blockSignals(False)
+        self._render_chat_session()
+
+    def _on_chat_model_changed(self, model_name: str) -> None:
+        if self._active_chat_id:
+            self._chat_store.set_model(self._active_chat_id, model_name.strip())
+
+    def _chat_new_session(self) -> None:
+        sess = self._chat_store.create_session(model=self.chat_model.currentText().strip() or "3.5-flash-lite")
+        self._active_chat_id = sess["id"]
+        self._refresh_chat_list(target_id=sess["id"])
+
+    def _chat_rename_session(self) -> None:
+        if not self._active_chat_id:
+            return
+        sess = self._chat_store.get_session(self._active_chat_id)
+        cur = str(sess.get("title", "")) if sess else ""
+        new_name, ok = QInputDialog.getText(self, "Đổi tên phiên chat", "Tên mới:", text=cur)
+        if ok and new_name.strip():
+            self._chat_store.rename_session(self._active_chat_id, new_name)
+            self._refresh_chat_list(target_id=self._active_chat_id)
+
+    def _chat_delete_session(self) -> None:
+        if not self._active_chat_id:
+            return
+        self._chat_store.delete_session(self._active_chat_id)
+        self._active_chat_id = None
+        self._refresh_chat_list(select_first=True)
+
+    @staticmethod
+    def _md_to_html(text: str) -> str:
+        esc = html.escape(text)
+        esc = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc)
+        esc = re.sub(r"`([^`]+)`", r"<code style='background:#1E2129;color:#E5C158;padding:1px 4px;'>\1</code>", esc)
+        return esc.replace("\n", "<br>")
+
+    def _render_chat_session(self) -> None:
+        if not self._active_chat_id:
+            return
+        sess = self._chat_store.get_session(self._active_chat_id)
+        if not sess:
+            return
+        u = sess.get("usage") or {}
+        self.chat_usage_lbl.setText(
+            f"Tokens: {int(u.get('prompt_tokens', 0)):,} in / {int(u.get('output_tokens', 0)):,} out  •  Total: {int(u.get('total_tokens', 0)):,}"
+        )
+        msgs = sess.get("messages") or []
+        if not msgs:
+            self.chat_browser.setHtml(
+                "<div style='color:#9E9585;padding:18px;text-align:center;'>"
+                "<b style='color:#E5C158;font-size:14px;'>✦ St. Pavlov Gemini Assistant (Reverse: 1999)</b><br><br>"
+                "Đã kết nối trực tiếp tới <b>Kornblume DB + Roster</b> cục bộ và <b>Google Web Search</b>.<br>"
+                "Hãy hỏi về build nhân vật, đội hình Limbo/Reveries, cốt truyện hoặc mẹo cày ải!"
+                "</div>"
+            )
+            return
+
+        blocks: list[str] = []
+        for m in msgs:
+            is_user = m.get("role") == "user"
+            bg = "#232018" if is_user else "#171A21"
+            border = "#C5A059" if is_user else "#3A362E"
+            who = "Timekeeper" if is_user else "Gemini AI"
+            who_color = "#E5C158" if is_user else "#4ADE80"
+            body = self._md_to_html(str(m.get("text", "")))
+            meta_html = ""
+            if m.get("usage"):
+                mu = m["usage"]
+                meta_html += (
+                    f"<div style='color:#9E9585;font-size:10px;margin-top:6px;'>"
+                    f"Usage: {mu.get('prompt_tokens', 0)} in / {mu.get('output_tokens', 0)} out "
+                    f"(Total {mu.get('total_tokens', 0)})</div>"
+                )
+            if m.get("sources"):
+                links = " • ".join(
+                    f"<a href='{html.escape(u_url)}' style='color:#60A5FA;'>{html.escape(u_title)}</a>"
+                    for u_title, u_url in m["sources"]
+                )
+                meta_html += f"<div style='color:#9E9585;font-size:10px;margin-top:4px;'>🌐 Nguồn: {links}</div>"
+            blocks.append(
+                f"<div style='background:{bg};border:1px solid {border};border-radius:6px;"
+                f"padding:8px 10px;margin-bottom:8px;'>"
+                f"<div style='color:{who_color};font-weight:bold;font-size:11px;margin-bottom:4px;'>"
+                f"{who} <span style='color:#9E9585;font-weight:normal;'>({m.get('time', '')})</span></div>"
+                f"<div style='color:#E2DDD5;line-height:1.45;'>{body}</div>{meta_html}</div>"
+            )
+        if self._chat_sending:
+            blocks.append("<div style='color:#E5C158;padding:6px;'>⏳ Đang tra DB & hỏi Gemini...</div>")
+        self.chat_browser.setHtml("".join(blocks))
+        sb = self.chat_browser.verticalScrollBar()
+        sb.setValue(sb.maximum())
+
+    def _chat_send_from_input(self) -> None:
+        txt = self.chat_input.toPlainText().strip()
+        if not txt:
+            return
+        self.chat_input.clear()
+        self._chat_send_text(txt)
+
+    def _chat_send_text(self, text: str) -> None:
+        if self._chat_sending:
+            return
+        if not self._active_chat_id:
+            self._chat_new_session()
+        sid = self._active_chat_id
+        assert sid is not None
+        self._chat_store.append_message(sid, "user", text)
+        self._chat_sending = True
+        self.btn_chat_send.setEnabled(False)
+        self._refresh_chat_list(target_id=sid)
+        self._render_chat_session()
+
+        sess = self._chat_store.get_session(sid)
+        history = list(sess.get("messages", [])) if sess else [{"role": "user", "text": text}]
+        model = self.chat_model.currentText().strip() or "3.5-flash-lite"
+        use_db = self.chat_db_cb.isChecked()
+        use_web = self.chat_web_cb.isChecked()
+        game_dir = ROOT_DIR / "games" / "reverse_1999"
+
+        def _worker() -> None:
+            try:
+                reply = send_gemini_chat(
+                    history,
+                    model=model,
+                    game_dir=game_dir,
+                    use_db_context=use_db,
+                    use_web_search=use_web,
+                )
+                self._bridge.chat_reply_ready.emit(sid, reply, "")
+            except Exception as exc:
+                self._bridge.chat_reply_ready.emit(sid, None, str(exc))
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _on_chat_reply_ready(self, sid: str, reply: Any, err_msg: str) -> None:
+        self._chat_sending = False
+        self.btn_chat_send.setEnabled(True)
+        if err_msg or reply is None:
+            self._chat_store.append_message(sid, "model", f"[Lỗi Gemini API] {err_msg}")
+        else:
+            assert isinstance(reply, ChatReply)
+            self._chat_store.append_message(
+                sid,
+                "model",
+                reply.text,
+                usage={
+                    "prompt_tokens": reply.prompt_tokens,
+                    "output_tokens": reply.output_tokens,
+                    "total_tokens": reply.total_tokens,
+                },
+                sources=reply.sources,
+            )
+        if self._active_chat_id == sid:
+            self._render_chat_session()
+
     def _toggle_recording(self) -> None:
         if self.recorder.is_recording:
             out = self.recorder.stop()
@@ -1250,6 +1605,7 @@ class Reverse1999StudioWindow(QMainWindow):
             os.startfile(str(rec_dir))  # type: ignore[attr-defined]
 
     def closeEvent(self, event: Any) -> None:
+        self.observer.stop()
         if self.recorder.is_recording:
             self.recorder.stop()
         if self._explore_proc is not None and self._explore_proc.poll() is None:
