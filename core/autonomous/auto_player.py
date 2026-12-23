@@ -11,6 +11,8 @@ from typing import Any, Callable
 import cv2
 import numpy as np
 
+from core.vision.matcher import frame_diff_ratio
+
 from .card_battle_ai import CardBattleAI, IncantationCard
 from .card_vision import detect_hand_cards, estimate_team_hp_ratio, is_auto_active, slot_center_xy
 from .safety_guard import SafetyGuard
@@ -25,6 +27,15 @@ DEFAULT_CARD_SLOTS_1280: tuple[tuple[int, int], ...] = (
     (740, 610),
     (830, 610),
     (920, 610),
+)
+ENEMY_TARGET_POINTS_1280: tuple[tuple[int, int], ...] = ((380, 320), (500, 300), (260, 340))
+ALLY_TARGET_POINTS_1280: tuple[tuple[int, int], ...] = ((860, 340), (980, 340), (740, 340))
+TARGET_PROMPT_KEYWORDS = (
+    "select a target",
+    "choose a target",
+    "select target",
+    "choose target",
+    "tap to select",
 )
 
 GUARD_KEYWORDS = (
@@ -58,6 +69,7 @@ class AutoPlayDecision:
     label: str = ""
     reason: str = ""
     drag_to_xy: tuple[int, int] | None = None
+    target_hint: str = ""  # enemy | ally | ""
 
 
 def _box_center(bbox: tuple[int, int, int, int]) -> tuple[int, int] | None:
@@ -94,6 +106,7 @@ def classify_screen_and_decide(
     safety_guard: SafetyGuard | None = None,
     battle_ai: CardBattleAI | None = None,
     norm_bgr: np.ndarray | None = None,
+    pending_target_side: str | None = None,
 ) -> AutoPlayDecision:
     """Pure decision function: classify a 1280x720 OCR frame and pick the next safe action."""
     joined = " | ".join(t.strip().lower() for _, t, _ in boxes if t.strip())
@@ -166,7 +179,19 @@ def classify_screen_and_decide(
         if hit_start:
             return AutoPlayDecision("stage_prep", "click", hit_start[1], hit_start[0], "Bắt đầu trận")
 
-    # 5. Combat screen
+    # 5. Combat target-selection prompt (e.g. single-target buff/heal/attack)
+    if any(tp in joined for tp in TARGET_PROMPT_KEYWORDS):
+        side = pending_target_side or "enemy"
+        xy = ALLY_TARGET_POINTS_1280[0] if side == "ally" else ENEMY_TARGET_POINTS_1280[0]
+        return AutoPlayDecision(
+            "combat_target",
+            "click",
+            target_xy=xy,
+            label=f"Target-{side}",
+            reason=f"Chọn mục tiêu ({side}) cho chiêu vừa bấm",
+        )
+
+    # 6. Combat screen
     if any(k in joined for k in ("round", "auto", "moxie", "ap")):
         hit_auto = _find_keyword_box(boxes, ("auto",), max_y=140)
         if hit_auto and "manual" not in joined and hit_auto[1][0] >= 900:
@@ -202,6 +227,8 @@ def classify_screen_and_decide(
                         reason=act.reason,
                     )
                 slot = act.slots[0]
+                chosen_card = next((c for c in hand if c.slot_index == slot), None)
+                t_hint = "ally" if chosen_card and chosen_card.card_type in ("heal", "buff") else "enemy"
                 xy = slot_center_xy(slot) if norm_bgr is not None else DEFAULT_CARD_SLOTS_1280[min(slot, len(DEFAULT_CARD_SLOTS_1280) - 1)]
                 return AutoPlayDecision(
                     "combat",
@@ -209,6 +236,7 @@ def classify_screen_and_decide(
                     xy,
                     f"CardSlot-{slot + 1}",
                     act.reason,
+                    target_hint=t_hint,
                 )
         return AutoPlayDecision("combat", "wait", reason="Đang trong trận, chờ lượt kế")
 
@@ -321,6 +349,9 @@ class Reverse1999AutoPlayer:
         ctrl = InputController(target_width=1280, target_height=720, dry_run=self.config.dry_run)
         prev_screen = ""
         last_click_ts = 0.0
+        prev_hand_crop: np.ndarray | None = None
+        pending_target_side: str | None = None
+        target_retry_idx = 0
 
         while not self._stop_ev.is_set():
             if self._pause_ev.is_set():
@@ -348,7 +379,32 @@ class Reverse1999AutoPlayer:
                     safety_guard=self.safety_guard,
                     battle_ai=self.battle_ai,
                     norm_bgr=norm,
+                    pending_target_side=pending_target_side,
                 )
+
+                # If we just clicked a card and the hand bar didn't change, the game is likely waiting for a target click
+                cur_hand_crop = norm[550:690, 420:980]
+                if (
+                    pending_target_side is not None
+                    and decision.screen_state == "combat"
+                    and decision.label.startswith("CardSlot-")
+                    and prev_hand_crop is not None
+                    and frame_diff_ratio(prev_hand_crop, cur_hand_crop) < 0.025
+                ):
+                    use_ally = (pending_target_side == "ally") ^ (target_retry_idx >= 3)
+                    pts = ALLY_TARGET_POINTS_1280 if use_ally else ENEMY_TARGET_POINTS_1280
+                    txy = pts[target_retry_idx % len(pts)]
+                    side_lbl = "ally" if use_ally else "enemy"
+                    decision = AutoPlayDecision(
+                        "combat_target",
+                        "click",
+                        target_xy=txy,
+                        label=f"Target-{side_lbl}",
+                        reason="Thẻ chưa tiêu thụ — tự động chọn mục tiêu trên sân",
+                    )
+                    target_retry_idx += 1
+                elif decision.screen_state != "combat_target":
+                    target_retry_idx = 0
 
                 # Count a completed run once when entering victory from non-victory
                 if decision.screen_state == "victory" and prev_screen != "victory":
@@ -403,6 +459,12 @@ class Reverse1999AutoPlayer:
                                 f"[{tag}] {decision.screen_state}: click '{decision.label}' @ ({nx}, {ny}) — {decision.reason}",
                             )
                         last_click_ts = now
+                        if decision.label.startswith("CardSlot-"):
+                            pending_target_side = decision.target_hint or "enemy"
+                            prev_hand_crop = cur_hand_crop.copy()
+                        else:
+                            pending_target_side = None
+                            prev_hand_crop = None
 
                 self._emit_status()
             except Exception as exc:

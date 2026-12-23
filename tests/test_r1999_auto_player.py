@@ -200,3 +200,20 @@ def test_card_vision_auto_active_hp_and_merge_detection() -> None:
     assert d_merge.action == "drag"
     assert d_merge.target_xy == slot_center_xy(0)
     assert d_merge.drag_to_xy == slot_center_xy(1)
+
+
+def test_combat_target_selection_prompt() -> None:
+    from core.autonomous.auto_player import ALLY_TARGET_POINTS_1280, ENEMY_TARGET_POINTS_1280
+
+    cfg = AutoPlayConfig(mode="smart_battle")
+    boxes = [((480, 180, 800, 220), "Select a target", 0.95)]
+
+    d_enemy = classify_screen_and_decide(boxes, cfg, runs_done=0, pending_target_side="enemy")
+    assert d_enemy.screen_state == "combat_target"
+    assert d_enemy.action == "click"
+    assert d_enemy.target_xy == ENEMY_TARGET_POINTS_1280[0]
+
+    d_ally = classify_screen_and_decide(boxes, cfg, runs_done=0, pending_target_side="ally")
+    assert d_ally.screen_state == "combat_target"
+    assert d_ally.action == "click"
+    assert d_ally.target_xy == ALLY_TARGET_POINTS_1280[0]
