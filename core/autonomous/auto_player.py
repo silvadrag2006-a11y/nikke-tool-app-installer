@@ -62,9 +62,7 @@ class AutoPlayConfig:
     stop_on_defeat: bool = True
     stop_on_currency_guard: bool = True
     background_input: bool = False
-    restore_cursor: bool = True
-    backend: str = "pc"  # pc | adb
-    adb_serial: str = ""
+    restore_cursor: bool = False
 
 
 @dataclass(frozen=True)
@@ -348,24 +346,12 @@ class Reverse1999AutoPlayer:
             self._emit_log("INFO", "Đã dừng Auto Play.")
 
     def _loop(self) -> None:
-        from core.capture.adb_backend import AdbBackend
         from core.capture.recorder import _capture_hwnd_bgra
         from core.capture.window_capture import get_window_geometry
         from core.input.controller import InputController
         from core.ocr.ocr_engine import OcrEngine
 
         ocr = OcrEngine()
-        use_adb = self.config.backend == "adb"
-        adb = (
-            AdbBackend(
-                serial=self.config.adb_serial,
-                target_width=1280,
-                target_height=720,
-                dry_run=self.config.dry_run,
-            )
-            if use_adb
-            else None
-        )
         ctrl = InputController(
             target_width=1280,
             target_height=720,
@@ -384,36 +370,19 @@ class Reverse1999AutoPlayer:
                 self._stop_ev.wait(0.25)
                 continue
 
-            hwnd: int | None = None
-            if use_adb:
-                assert adb is not None
-                if not adb.serial:
-                    devs = adb.list_devices()
-                    if not devs:
-                        self._last_screen = "no_adb_device"
-                        self._emit_status()
-                        self._stop_ev.wait(self.config.interval_sec)
-                        continue
-                    adb.serial = devs[0]
-            else:
-                hwnd = self.hwnd_provider()
-                if not hwnd:
-                    self._last_screen = "no_window"
-                    self._emit_status()
-                    self._stop_ev.wait(self.config.interval_sec)
-                    continue
+            hwnd = self.hwnd_provider()
+            if not hwnd:
+                self._last_screen = "no_window"
+                self._emit_status()
+                self._stop_ev.wait(self.config.interval_sec)
+                continue
 
             try:
-                if use_adb:
-                    assert adb is not None
-                    norm = adb.grab_frame()
-                else:
-                    assert hwnd is not None
-                    bgra = _capture_hwnd_bgra(hwnd)
-                    if bgra is None:
-                        self._stop_ev.wait(self.config.interval_sec)
-                        continue
-                    norm = cv2.resize(bgra[:, :, :3], (1280, 720), interpolation=cv2.INTER_AREA)
+                bgra = _capture_hwnd_bgra(hwnd)
+                if bgra is None:
+                    self._stop_ev.wait(self.config.interval_sec)
+                    continue
+                norm = cv2.resize(bgra[:, :, :3], (1280, 720), interpolation=cv2.INTER_AREA)
                 boxes = ocr.read_boxes(norm)
                 decision = classify_screen_and_decide(
                     boxes,
@@ -468,65 +437,40 @@ class Reverse1999AutoPlayer:
                     now = time.monotonic()
                     if now - last_click_ts >= 1.4:
                         nx, ny = decision.target_xy
-                        tag = ("DRY-RUN ADB" if self.config.dry_run else "LIVE ADB") if use_adb else ("DRY-RUN" if self.config.dry_run else "LIVE")
+                        tag = "DRY-RUN" if self.config.dry_run else "LIVE"
+                        geom = get_window_geometry(hwnd) if not self.config.dry_run else None
+                        origin = (geom.client_left, geom.client_top) if geom else (0, 0)
+                        csize = (geom.client_width, geom.client_height) if geom else (1280, 720)
 
-                        if use_adb:
-                            assert adb is not None
-                            if decision.action == "drag" and decision.drag_to_xy is not None:
-                                dx, dy = decision.drag_to_xy
-                                if self.on_cursor is not None:
-                                    self.on_cursor(dx, dy, decision.label)
-                                adb.drag(nx, ny, dx, dy, target=decision.label)
-                                self._emit_log(
-                                    "INFO",
-                                    f"[{tag}] {decision.screen_state}: drag '{decision.label}' ({nx},{ny})->({dx},{dy}) — {decision.reason}",
-                                )
-                            else:
-                                if self.on_cursor is not None:
-                                    self.on_cursor(nx, ny, decision.label)
-                                adb.click(nx, ny, target=decision.label)
-                                self._emit_log(
-                                    "INFO",
-                                    f"[{tag}] {decision.screen_state}: click '{decision.label}' @ ({nx}, {ny}) — {decision.reason}",
-                                )
+                        if decision.action == "drag" and decision.drag_to_xy is not None:
+                            dx, dy = decision.drag_to_xy
+                            ctrl.drag(
+                                nx,
+                                ny,
+                                dx,
+                                dy,
+                                target=decision.label,
+                                hwnd=hwnd if not self.config.dry_run else None,
+                                client_origin=origin,
+                                client_size=csize,
+                            )
+                            self._emit_log(
+                                "INFO",
+                                f"[{tag}] {decision.screen_state}: drag '{decision.label}' ({nx},{ny})->({dx},{dy}) — {decision.reason}",
+                            )
                         else:
-                            geom = get_window_geometry(hwnd) if (not self.config.dry_run and hwnd) else None
-                            origin = (geom.client_left, geom.client_top) if geom else (0, 0)
-                            csize = (geom.client_width, geom.client_height) if geom else (1280, 720)
-
-                            if decision.action == "drag" and decision.drag_to_xy is not None:
-                                dx, dy = decision.drag_to_xy
-                                if self.on_cursor is not None:
-                                    self.on_cursor(dx, dy, decision.label)
-                                ctrl.drag(
-                                    nx,
-                                    ny,
-                                    dx,
-                                    dy,
-                                    target=decision.label,
-                                    hwnd=hwnd if not self.config.dry_run else None,
-                                    client_origin=origin,
-                                    client_size=csize,
-                                )
-                                self._emit_log(
-                                    "INFO",
-                                    f"[{tag}] {decision.screen_state}: drag '{decision.label}' ({nx},{ny})->({dx},{dy}) — {decision.reason}",
-                                )
-                            else:
-                                if self.on_cursor is not None:
-                                    self.on_cursor(nx, ny, decision.label)
-                                ctrl.click(
-                                    nx,
-                                    ny,
-                                    target=decision.label,
-                                    hwnd=hwnd if not self.config.dry_run else None,
-                                    client_origin=origin,
-                                    client_size=csize,
-                                )
-                                self._emit_log(
-                                    "INFO",
-                                    f"[{tag}] {decision.screen_state}: click '{decision.label}' @ ({nx}, {ny}) — {decision.reason}",
-                                )
+                            ctrl.click(
+                                nx,
+                                ny,
+                                target=decision.label,
+                                hwnd=hwnd if not self.config.dry_run else None,
+                                client_origin=origin,
+                                client_size=csize,
+                            )
+                            self._emit_log(
+                                "INFO",
+                                f"[{tag}] {decision.screen_state}: click '{decision.label}' @ ({nx}, {ny}) — {decision.reason}",
+                            )
                         last_click_ts = now
                         if decision.label.startswith("CardSlot-"):
                             pending_target_side = decision.target_hint or "enemy"

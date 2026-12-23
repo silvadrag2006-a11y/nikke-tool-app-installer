@@ -769,26 +769,6 @@ class Reverse1999StudioWindow(QMainWindow):
         r1.addWidget(self.ap_mode, 1)
         cl.addLayout(r1)
 
-        r_be = QHBoxLayout()
-        r_be.addWidget(QLabel("Nguồn:"))
-        self.ap_backend = QComboBox()
-        self.ap_backend.addItems(["PC Window (Windows)", "ADB Emulator (100% Ngầm)"])
-        self.ap_backend.currentIndexChanged.connect(self._on_ap_backend_changed)
-        r_be.addWidget(self.ap_backend, 1)
-        self.ap_adb_serial = QComboBox()
-        self.ap_adb_serial.setEditable(True)
-        if self.ap_adb_serial.lineEdit() is not None:
-            self.ap_adb_serial.lineEdit().setPlaceholderText("ADB serial (auto)")
-        self.ap_adb_serial.setEnabled(False)
-        r_be.addWidget(self.ap_adb_serial, 1)
-        self.btn_ap_adb_refresh = QPushButton("🔄")
-        self.btn_ap_adb_refresh.setFixedWidth(32)
-        self.btn_ap_adb_refresh.setToolTip("Quét thiết bị/giả lập ADB đang kết nối")
-        self.btn_ap_adb_refresh.setEnabled(False)
-        self.btn_ap_adb_refresh.clicked.connect(self._refresh_adb_devices)
-        r_be.addWidget(self.btn_ap_adb_refresh)
-        cl.addLayout(r_be)
-
         r2 = QHBoxLayout()
         r2.addWidget(QLabel("Số lượt tối đa:"))
         self.ap_max_runs = QSpinBox()
@@ -855,31 +835,9 @@ class Reverse1999StudioWindow(QMainWindow):
         self.right_tabs.setCurrentIndex(1)
         self._append_log("INFO", f"Auto Play: đã nạp mục tiêu '{stage_name}' (x{safe_runs} lượt) từ Build Plan.")
 
-    def _on_ap_backend_changed(self, idx: int) -> None:
-        is_adb = idx == 1
-        self.ap_adb_serial.setEnabled(is_adb)
-        self.btn_ap_adb_refresh.setEnabled(is_adb)
-        if is_adb:
-            self._refresh_adb_devices()
-
-    def _refresh_adb_devices(self) -> None:
-        try:
-            from core.capture.adb_backend import AdbBackend
-
-            devs = AdbBackend().list_devices()
-            cur = self.ap_adb_serial.currentText().strip()
-            self.ap_adb_serial.clear()
-            self.ap_adb_serial.addItems(devs)
-            if cur and cur in devs:
-                self.ap_adb_serial.setCurrentText(cur)
-            self._append_log("INFO", f"ADB: tìm thấy {len(devs)} thiết bị ({', '.join(devs) or 'không có'}).")
-        except Exception as exc:
-            self._append_log("WARN", f"ADB scan lỗi: {exc}")
-
     def _start_autoplay(self) -> None:
-        use_adb = self.ap_backend.currentIndex() == 1
-        if not use_adb and (not self.embedder.is_embedded or not self.embedder.embedded_hwnd):
-            self._append_log("WARN", "Chưa nhúng cửa sổ Reverse: 1999 (Auto Play PC cần cửa sổ game).")
+        if not self.embedder.is_embedded or not self.embedder.embedded_hwnd:
+            self._append_log("WARN", "Chưa nhúng cửa sổ Reverse: 1999 (Auto Play cần cửa sổ game).")
         cfg = AutoPlayConfig(
             mode=self.ap_mode.currentText(),
             max_runs=self.ap_max_runs.value(),
@@ -889,8 +847,6 @@ class Reverse1999StudioWindow(QMainWindow):
             stop_on_currency_guard=self.ap_guard_cb.isChecked(),
             background_input=False,
             restore_cursor=False,
-            backend="adb" if use_adb else "pc",
-            adb_serial=self.ap_adb_serial.currentText().strip(),
         )
         self.auto_player.start(cfg)
 
