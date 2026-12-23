@@ -1,0 +1,414 @@
+"""Live Auto-Play & Stage-Farming engine for Reverse: 1999."""
+
+from __future__ import annotations
+
+import threading
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable
+
+import cv2
+import numpy as np
+
+from .card_battle_ai import CardBattleAI, IncantationCard
+from .card_vision import detect_hand_cards, estimate_team_hp_ratio, is_auto_active, slot_center_xy
+from .safety_guard import SafetyGuard
+
+OcrBox = tuple[tuple[int, int, int, int], str, float]
+
+# Normalized 1280x720 fallback click points for Reverse: 1999 combat/result UI
+DEFAULT_CARD_SLOTS_1280: tuple[tuple[int, int], ...] = (
+    (470, 610),
+    (560, 610),
+    (650, 610),
+    (740, 610),
+    (830, 610),
+    (920, 610),
+)
+
+GUARD_KEYWORDS = (
+    "clear drop",
+    "unilog",
+    "purchase",
+    "top-up",
+    "top up",
+    "recharge",
+    "spend",
+    "replenish",
+)
+
+
+@dataclass
+class AutoPlayConfig:
+    mode: str = "smart_battle"  # smart_battle | auto_replay_only
+    max_runs: int = 5
+    interval_sec: float = 1.2
+    dry_run: bool = True
+    auto_replay: bool = True
+    stop_on_defeat: bool = True
+    stop_on_currency_guard: bool = True
+
+
+@dataclass(frozen=True)
+class AutoPlayDecision:
+    screen_state: str
+    action: str  # click | drag | wait | halt | done
+    target_xy: tuple[int, int] | None = None
+    label: str = ""
+    reason: str = ""
+    drag_to_xy: tuple[int, int] | None = None
+
+
+def _box_center(bbox: tuple[int, int, int, int]) -> tuple[int, int] | None:
+    x1, y1, x2, y2 = bbox
+    if x2 <= x1 or y2 <= y1:
+        return None
+    return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+def _find_keyword_box(
+    boxes: list[OcrBox],
+    keywords: tuple[str, ...],
+    min_y: int = 0,
+    max_y: int = 720,
+) -> tuple[str, tuple[int, int], tuple[int, int, int, int]] | None:
+    """Return ``(matched_text, (cx, cy), bbox)`` for the first OCR box matching any keyword."""
+    for bbox, txt, _score in boxes:
+        low = txt.strip().lower()
+        if not low:
+            continue
+        center = _box_center(bbox)
+        if center is None or not (min_y <= center[1] <= max_y):
+            continue
+        for kw in keywords:
+            if kw in low:
+                return txt.strip(), center, bbox
+    return None
+
+
+def classify_screen_and_decide(
+    boxes: list[OcrBox],
+    config: AutoPlayConfig,
+    runs_done: int,
+    safety_guard: SafetyGuard | None = None,
+    battle_ai: CardBattleAI | None = None,
+    norm_bgr: np.ndarray | None = None,
+) -> AutoPlayDecision:
+    """Pure decision function: classify a 1280x720 OCR frame and pick the next safe action."""
+    joined = " | ".join(t.strip().lower() for _, t, _ in boxes if t.strip())
+    if not joined:
+        return AutoPlayDecision("unknown", "wait", reason="Không đọc được chữ trên màn hình")
+
+    # 1. Currency / Clear Drop Guard (highest priority)
+    if config.stop_on_currency_guard:
+        if any(gk in joined for gk in GUARD_KEYWORDS):
+            return AutoPlayDecision(
+                "clear_drop_guard",
+                "halt",
+                reason="Phát hiện từ khóa Clear Drop / Nạp / Mua — dừng an toàn.",
+            )
+        if safety_guard is not None:
+            risk = safety_guard.assess(text=joined, screen_type="unknown")
+            if risk.level == "forbidden":
+                return AutoPlayDecision(
+                    "clear_drop_guard",
+                    "halt",
+                    reason=f"SafetyGuard chặn: {risk.reason}",
+                )
+
+    # 2. Defeat screen
+    if "defeat" in joined or "battle failed" in joined:
+        if config.stop_on_defeat:
+            return AutoPlayDecision("defeat", "halt", reason="Trận đấu thất bại (Defeat).")
+        hit = _find_keyword_box(boxes, ("tap to continue", "continue", "confirm", "return"))
+        if hit:
+            return AutoPlayDecision("defeat", "click", hit[1], hit[0], "Thoát màn hình Defeat")
+
+    # 3. Victory / Battle Result screen
+    if "victory" in joined or "battle again" in joined or "replay" in joined:
+        if not config.auto_replay or runs_done >= config.max_runs:
+            hit_done = _find_keyword_box(boxes, ("tap to continue", "confirm", "return", "back"))
+            if runs_done >= config.max_runs:
+                return AutoPlayDecision(
+                    "victory",
+                    "done",
+                    reason=f"Hoàn thành đủ {runs_done}/{config.max_runs} lượt farm.",
+                )
+            if hit_done:
+                return AutoPlayDecision("victory", "click", hit_done[1], hit_done[0], "Hoàn tất lượt đánh")
+            return AutoPlayDecision("victory", "done", reason="Đã xong trận (auto_replay tắt).")
+
+        hit_replay = _find_keyword_box(boxes, ("replay", "battle again", "try again"), min_y=450)
+        if hit_replay:
+            return AutoPlayDecision(
+                "victory",
+                "click",
+                hit_replay[1],
+                hit_replay[0],
+                f"Lặp lại ải ({runs_done}/{config.max_runs})",
+            )
+        hit_cont = _find_keyword_box(boxes, ("tap to continue", "continue", "confirm"))
+        if hit_cont:
+            return AutoPlayDecision("victory", "click", hit_cont[1], hit_cont[0], "Qua màn kết quả")
+
+    # 4. Stage Prep screen (Start / Action)
+    if any(k in joined for k in ("start", "enter", "action")) and any(
+        k in joined for k in ("cost", "recommend", "insight", "enemy", "episode", "stage")
+    ):
+        if runs_done >= config.max_runs:
+            return AutoPlayDecision(
+                "stage_prep",
+                "done",
+                reason=f"Đã đạt giới hạn {runs_done}/{config.max_runs} lượt.",
+            )
+        hit_start = _find_keyword_box(boxes, ("start", "action", "enter"), min_y=480)
+        if hit_start:
+            return AutoPlayDecision("stage_prep", "click", hit_start[1], hit_start[0], "Bắt đầu trận")
+
+    # 5. Combat screen
+    if any(k in joined for k in ("round", "auto", "moxie", "ap")):
+        hit_auto = _find_keyword_box(boxes, ("auto",), max_y=140)
+        if hit_auto and "manual" not in joined and hit_auto[1][0] >= 900:
+            if norm_bgr is not None and is_auto_active(norm_bgr, hit_auto[2]):
+                return AutoPlayDecision("combat", "wait", reason="Auto in-game đang BẬT — chờ hết lượt")
+            return AutoPlayDecision("combat", "click", hit_auto[1], "Auto", "Bật Auto in-game")
+
+        if config.mode == "smart_battle":
+            ai = battle_ai or CardBattleAI()
+            hand = detect_hand_cards(norm_bgr) if norm_bgr is not None else []
+            hp_ratio = estimate_team_hp_ratio(norm_bgr) if norm_bgr is not None else 1.0
+            if not hand:
+                hand = [
+                    IncantationCard(i, f"Slot{i}", f"s{i}", "attack", star_rank=1)
+                    for i in range(4)
+                ]
+            planned = ai.plan_turn(
+                hand,
+                action_points=3,
+                team_hp_ratio=hp_ratio,
+                prefer_merge=True,
+            )
+            if planned:
+                act = planned[0]
+                if act.action_type == "merge_cards" and len(act.slots) >= 2:
+                    s1, s2 = act.slots[0], act.slots[1]
+                    return AutoPlayDecision(
+                        "combat",
+                        "drag",
+                        target_xy=slot_center_xy(s1),
+                        drag_to_xy=slot_center_xy(s2),
+                        label=f"Merge-{s1 + 1}->{s2 + 1}",
+                        reason=act.reason,
+                    )
+                slot = act.slots[0]
+                xy = slot_center_xy(slot) if norm_bgr is not None else DEFAULT_CARD_SLOTS_1280[min(slot, len(DEFAULT_CARD_SLOTS_1280) - 1)]
+                return AutoPlayDecision(
+                    "combat",
+                    "click",
+                    xy,
+                    f"CardSlot-{slot + 1}",
+                    act.reason,
+                )
+        return AutoPlayDecision("combat", "wait", reason="Đang trong trận, chờ lượt kế")
+
+    # 6. Generic reward / continue popup
+    hit_popup = _find_keyword_box(boxes, ("tap to continue", "confirm", "claim", "obtain"))
+    if hit_popup:
+        return AutoPlayDecision("popup_reward", "click", hit_popup[1], hit_popup[0], "Đóng popup nhận thưởng")
+
+    return AutoPlayDecision("unknown", "wait", reason="Chưa nhận diện màn hình thao tác")
+
+
+class Reverse1999AutoPlayer:
+    """Background Auto-Play controller bound to an embedded or active Reverse: 1999 window."""
+
+    def __init__(
+        self,
+        game_dir: Path,
+        hwnd_provider: Callable[[], int | None],
+        on_log: Callable[[str, str], None] | None = None,
+        on_status: Callable[[dict[str, Any]], None] | None = None,
+    ) -> None:
+        self.game_dir = Path(game_dir)
+        self.hwnd_provider = hwnd_provider
+        self.on_log = on_log
+        self.on_status = on_status
+
+        self.config = AutoPlayConfig()
+        self.safety_guard = SafetyGuard.from_file(self.game_dir / "safety_policy.json")
+        self.battle_ai = CardBattleAI()
+
+        self._stop_ev = threading.Event()
+        self._pause_ev = threading.Event()
+        self._thread: threading.Thread | None = None
+        self._status = "IDLE"
+        self._runs_done = 0
+        self._last_screen = "-"
+
+    @property
+    def is_running(self) -> bool:
+        return self._thread is not None and self._thread.is_alive()
+
+    @property
+    def is_paused(self) -> bool:
+        return self._pause_ev.is_set()
+
+    def _emit_log(self, level: str, msg: str) -> None:
+        if self.on_log is not None:
+            self.on_log(level, msg)
+
+    def _emit_status(self, status: str | None = None) -> None:
+        if status is not None:
+            self._status = status
+        if self.on_status is not None:
+            self.on_status(
+                {
+                    "status": self._status,
+                    "runs_done": self._runs_done,
+                    "max_runs": self.config.max_runs,
+                    "screen": self._last_screen,
+                }
+            )
+
+    def start(self, config: AutoPlayConfig) -> None:
+        if self.is_running:
+            return
+        self.config = config
+        self._runs_done = 0
+        self._last_screen = "-"
+        self._stop_ev.clear()
+        self._pause_ev.clear()
+        self._emit_status("RUNNING")
+        self._emit_log(
+            "INFO",
+            f"Bắt đầu Auto Play (mode={config.mode}, max_runs={config.max_runs}, dry_run={config.dry_run}).",
+        )
+        self._thread = threading.Thread(target=self._loop, daemon=True)
+        self._thread.start()
+
+    def toggle_pause(self) -> None:
+        if not self.is_running:
+            return
+        if self._pause_ev.is_set():
+            self._pause_ev.clear()
+            self._emit_status("RUNNING")
+            self._emit_log("INFO", "Tiếp tục Auto Play.")
+        else:
+            self._pause_ev.set()
+            self._emit_status("PAUSED")
+            self._emit_log("WARN", "Đã tạm dừng Auto Play.")
+
+    def stop(self, emergency: bool = False) -> None:
+        self._stop_ev.set()
+        self._pause_ev.clear()
+        if self._thread is not None and self._thread.is_alive():
+            self._thread.join(timeout=2.0)
+        self._thread = None
+        self._emit_status("SAFE_HALTED" if emergency else "IDLE")
+        if emergency:
+            self._emit_log("ERROR", "F8 EMERGENCY STOP: Đã dừng Auto Play ngay lập tức.")
+        else:
+            self._emit_log("INFO", "Đã dừng Auto Play.")
+
+    def _loop(self) -> None:
+        from core.capture.recorder import _capture_hwnd_bgra
+        from core.capture.window_capture import get_window_geometry
+        from core.input.controller import InputController
+        from core.ocr.ocr_engine import OcrEngine
+
+        ocr = OcrEngine()
+        ctrl = InputController(target_width=1280, target_height=720, dry_run=self.config.dry_run)
+        prev_screen = ""
+        last_click_ts = 0.0
+
+        while not self._stop_ev.is_set():
+            if self._pause_ev.is_set():
+                self._stop_ev.wait(0.25)
+                continue
+
+            hwnd = self.hwnd_provider()
+            if not hwnd:
+                self._last_screen = "no_window"
+                self._emit_status()
+                self._stop_ev.wait(self.config.interval_sec)
+                continue
+
+            try:
+                bgra = _capture_hwnd_bgra(hwnd)
+                if bgra is None:
+                    self._stop_ev.wait(self.config.interval_sec)
+                    continue
+                norm = cv2.resize(bgra[:, :, :3], (1280, 720), interpolation=cv2.INTER_AREA)
+                boxes = ocr.read_boxes(norm)
+                decision = classify_screen_and_decide(
+                    boxes,
+                    self.config,
+                    self._runs_done,
+                    safety_guard=self.safety_guard,
+                    battle_ai=self.battle_ai,
+                    norm_bgr=norm,
+                )
+
+                # Count a completed run once when entering victory from non-victory
+                if decision.screen_state == "victory" and prev_screen != "victory":
+                    self._runs_done += 1
+                prev_screen = decision.screen_state
+                self._last_screen = decision.screen_state
+
+                if decision.action == "halt":
+                    self._emit_status("SAFE_HALTED")
+                    self._emit_log("ERROR", decision.reason)
+                    break
+                if decision.action == "done":
+                    self._emit_status("IDLE")
+                    self._emit_log("INFO", decision.reason)
+                    break
+
+                if decision.action in ("click", "drag") and decision.target_xy is not None:
+                    now = time.monotonic()
+                    if now - last_click_ts >= 1.4:
+                        nx, ny = decision.target_xy
+                        geom = get_window_geometry(hwnd) if not self.config.dry_run else None
+                        origin = (geom.client_left, geom.client_top) if geom else (0, 0)
+                        csize = (geom.client_width, geom.client_height) if geom else (1280, 720)
+                        tag = "DRY-RUN" if self.config.dry_run else "LIVE"
+
+                        if decision.action == "drag" and decision.drag_to_xy is not None:
+                            dx, dy = decision.drag_to_xy
+                            ctrl.drag(
+                                nx,
+                                ny,
+                                dx,
+                                dy,
+                                target=decision.label,
+                                client_origin=origin,
+                                client_size=csize,
+                            )
+                            self._emit_log(
+                                "INFO",
+                                f"[{tag}] {decision.screen_state}: drag '{decision.label}' ({nx},{ny})->({dx},{dy}) — {decision.reason}",
+                            )
+                        else:
+                            ctrl.click(
+                                nx,
+                                ny,
+                                target=decision.label,
+                                hwnd=hwnd if not self.config.dry_run else None,
+                                client_origin=origin,
+                                client_size=csize,
+                            )
+                            self._emit_log(
+                                "INFO",
+                                f"[{tag}] {decision.screen_state}: click '{decision.label}' @ ({nx}, {ny}) — {decision.reason}",
+                            )
+                        last_click_ts = now
+
+                self._emit_status()
+            except Exception as exc:
+                self._emit_log("WARN", f"Auto Play tick error: {exc}")
+
+            self._stop_ev.wait(self.config.interval_sec)
+
+        if self._status == "RUNNING":
+            self._emit_status("IDLE")

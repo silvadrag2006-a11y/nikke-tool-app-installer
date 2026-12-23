@@ -168,6 +168,60 @@ class OcrEngine:
             self._cache[cache_key] = (roi_bgr.copy(), result)
         return result
 
+    def read_boxes(self, bgr: np.ndarray) -> list[tuple[tuple[int, int, int, int], str, float]]:
+        """Read full-frame OCR returning bounding boxes ``((x1, y1, x2, y2), text, score)``."""
+        if bgr.size == 0:
+            return []
+        raw_out = self._get_engine()(bgr)
+        if raw_out is None:
+            return []
+
+        results: list[tuple[tuple[int, int, int, int], str, float]] = []
+        txts = getattr(raw_out, "txts", None)
+        scores = getattr(raw_out, "scores", None)
+        boxes = getattr(raw_out, "boxes", None)
+        if txts is not None:
+            score_list = list(scores) if scores is not None else [1.0] * len(txts)
+            box_list = list(boxes) if boxes is not None else [None] * len(txts)
+            for box, txt, sc in zip(box_list, txts, score_list):
+                if not txt:
+                    continue
+                if box is not None and len(box) >= 4:
+                    xs = [int(p[0]) for p in box]
+                    ys = [int(p[1]) for p in box]
+                    bbox = (min(xs), min(ys), max(xs), max(ys))
+                else:
+                    bbox = (0, 0, 0, 0)
+                results.append((bbox, str(txt), float(sc)))
+            return results
+
+        items = raw_out[0] if isinstance(raw_out, tuple) else raw_out
+        if not items:
+            return []
+        for item in items:
+            if len(item) < 3:
+                continue
+            box, txt, sc = item[0], item[1], item[2]
+            if not txt:
+                continue
+            if box and len(box) >= 4:
+                xs = [int(p[0]) for p in box]
+                ys = [int(p[1]) for p in box]
+                bbox = (min(xs), min(ys), max(xs), max(ys))
+            else:
+                bbox = (0, 0, 0, 0)
+            results.append((bbox, str(txt), float(sc)))
+        return results
+
+    def read_text(self, bgr: np.ndarray) -> OcrResult:
+        """Read full-frame OCR and join detected lines with newlines."""
+        boxes = self.read_boxes(bgr)
+        if not boxes:
+            return OcrResult("", 0.0, False)
+        texts = [t for _, t, _ in boxes]
+        avg_conf = sum(s for _, _, s in boxes) / len(boxes)
+        return OcrResult(text="\n".join(texts), confidence=avg_conf, from_cache=False)
+
     def clear_cache(self, cache_key: str | None = None) -> None:
         """Clear one or all cached ROI results."""
         if cache_key is None:

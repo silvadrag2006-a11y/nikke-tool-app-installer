@@ -64,6 +64,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from core.autonomous import KornblumeDB
+from core.autonomous.auto_player import AutoPlayConfig, Reverse1999AutoPlayer
 from core.autonomous.gemini_chat import CHAT_MODEL_OPTIONS, ChatReply, GeminiChatStore, send_gemini_chat
 from core.autonomous.passive_observer import PassiveRosterObserver
 from core.capture.recorder import GameRecorder
@@ -89,6 +90,7 @@ class _Bridge(QObject):
     item_icon_ready = Signal(str, object)  # cache_key, QImage
     chat_reply_ready = Signal(str, object, str)  # session_id, ChatReply | None, err_msg
     roster_updated = Signal(str)  # summary
+    autoplay_status = Signal(object)  # status dict
 
 
 class GameViewportHost(QFrame):
@@ -167,6 +169,12 @@ class Reverse1999StudioWindow(QMainWindow):
             game_dir=ROOT_DIR / "games" / "reverse_1999",
             hwnd_provider=lambda: self.embedder.embedded_hwnd,
             on_update=lambda summary: self._bridge.roster_updated.emit(summary),
+        )
+        self.auto_player = Reverse1999AutoPlayer(
+            game_dir=ROOT_DIR / "games" / "reverse_1999",
+            hwnd_provider=lambda: self.embedder.embedded_hwnd,
+            on_log=lambda lvl, msg: self._append_log(lvl, msg),
+            on_status=lambda st: self._bridge.autoplay_status.emit(st),
         )
         self._explore_proc: subprocess.Popen[str] | None = None
         self._log_buffer: list[tuple[str, str, str]] = []
@@ -298,6 +306,7 @@ class Reverse1999StudioWindow(QMainWindow):
 
         self.right_tabs = QTabWidget()
         self.right_tabs.addTab(self._build_planner_tab(), "🎯 Build Plan")
+        self.right_tabs.addTab(self._build_autoplay_tab(), "🤖 Auto Play")
         self.right_tabs.addTab(self._build_rules_tab(), "📜 Logs")
         r_lay.addWidget(self.right_tabs, 1)
 
@@ -733,6 +742,123 @@ class Reverse1999StudioWindow(QMainWindow):
         lay.addWidget(self.exp_out, 1)
         return tab
 
+    def _build_autoplay_tab(self) -> QWidget:
+        tab = QWidget()
+        lay = QVBoxLayout(tab)
+        lay.setContentsMargins(6, 6, 6, 6)
+        lay.setSpacing(6)
+
+        card = QFrame()
+        card.setObjectName("CardFrame")
+        cl = QVBoxLayout(card)
+        cl.setContentsMargins(10, 8, 10, 8)
+        cl.setSpacing(6)
+
+        hdr = QLabel("✦ TỰ ĐỘNG CHƠI & FARM ẢI (AUTO PLAY)")
+        hdr.setObjectName("SectionTitle")
+        cl.addWidget(hdr)
+
+        r1 = QHBoxLayout()
+        r1.addWidget(QLabel("Chế độ:"))
+        self.ap_mode = QComboBox()
+        self.ap_mode.addItems(["smart_battle", "auto_replay_only"])
+        self.ap_mode.setToolTip("smart_battle: tự đánh thẻ + bật Auto + lặp ải; auto_replay_only: chỉ lặp ải & đóng kết quả")
+        r1.addWidget(self.ap_mode, 1)
+        cl.addLayout(r1)
+
+        r2 = QHBoxLayout()
+        r2.addWidget(QLabel("Số lượt tối đa:"))
+        self.ap_max_runs = QSpinBox()
+        self.ap_max_runs.setRange(1, 99)
+        self.ap_max_runs.setValue(5)
+        r2.addWidget(self.ap_max_runs)
+
+        r2.addWidget(QLabel("Chu kỳ (ms):"))
+        self.ap_interval = QSpinBox()
+        self.ap_interval.setRange(500, 5000)
+        self.ap_interval.setSingleStep(100)
+        self.ap_interval.setValue(1200)
+        r2.addWidget(self.ap_interval)
+        r2.addStretch(1)
+        cl.addLayout(r2)
+
+        r3 = QHBoxLayout()
+        self.ap_live_click = QCheckBox("Click thật (tắt = Dry-Run)")
+        self.ap_live_click.setChecked(False)
+        self.ap_replay_cb = QCheckBox("Tự lặp lại ải (Replay)")
+        self.ap_replay_cb.setChecked(True)
+        self.ap_guard_cb = QCheckBox("Chặn Clear Drop")
+        self.ap_guard_cb.setChecked(True)
+        for cb in (self.ap_live_click, self.ap_replay_cb, self.ap_guard_cb):
+            r3.addWidget(cb)
+        cl.addLayout(r3)
+
+        b_row = QHBoxLayout()
+        self.btn_ap_start = QPushButton("▶ Start Auto Play")
+        self.btn_ap_start.setObjectName("GreenButton")
+        self.btn_ap_start.clicked.connect(self._start_autoplay)
+        b_row.addWidget(self.btn_ap_start)
+
+        self.btn_ap_pause = QPushButton("⏸ Pause")
+        self.btn_ap_pause.clicked.connect(self._pause_autoplay)
+        b_row.addWidget(self.btn_ap_pause)
+
+        self.btn_ap_stop = QPushButton("⏹ Stop")
+        self.btn_ap_stop.setObjectName("DangerButton")
+        self.btn_ap_stop.clicked.connect(self._stop_autoplay)
+        b_row.addWidget(self.btn_ap_stop)
+        cl.addLayout(b_row)
+
+        self.ap_status_lbl = QLabel("Trạng thái: IDLE  |  Lượt: 0/5  |  Màn hình: -")
+        self.ap_status_lbl.setObjectName("MutedText")
+        cl.addWidget(self.ap_status_lbl)
+
+        self.ap_target_lbl = QLabel("Mục tiêu: (map đang mở trong game)")
+        self.ap_target_lbl.setStyleSheet("color: #E5C158;")
+        cl.addWidget(self.ap_target_lbl)
+        lay.addWidget(card)
+
+        self.ap_log = QTextEdit()
+        self.ap_log.setReadOnly(True)
+        self.ap_log.setPlaceholderText("Nhật ký Auto Play sẽ hiển thị ở đây...")
+        lay.addWidget(self.ap_log, 1)
+        return tab
+
+    def _send_stage_to_autoplay(self, stage_name: str, runs: int) -> None:
+        safe_runs = max(1, min(99, int(runs or 1)))
+        self.ap_max_runs.setValue(safe_runs)
+        self.ap_target_lbl.setText(f"Mục tiêu: {stage_name}  •  x{safe_runs} lượt (từ Build Plan)")
+        self.right_tabs.setCurrentIndex(1)
+        self._append_log("INFO", f"Auto Play: đã nạp mục tiêu '{stage_name}' (x{safe_runs} lượt) từ Build Plan.")
+
+    def _start_autoplay(self) -> None:
+        if not self.embedder.is_embedded or not self.embedder.embedded_hwnd:
+            self._append_log("WARN", "Chưa nhúng cửa sổ Reverse: 1999 (Auto Play cần cửa sổ game).")
+        cfg = AutoPlayConfig(
+            mode=self.ap_mode.currentText(),
+            max_runs=self.ap_max_runs.value(),
+            interval_sec=self.ap_interval.value() / 1000.0,
+            dry_run=not self.ap_live_click.isChecked(),
+            auto_replay=self.ap_replay_cb.isChecked(),
+            stop_on_currency_guard=self.ap_guard_cb.isChecked(),
+        )
+        self.auto_player.start(cfg)
+
+    def _pause_autoplay(self) -> None:
+        self.auto_player.toggle_pause()
+
+    def _stop_autoplay(self) -> None:
+        self.auto_player.stop(emergency=False)
+
+    def _on_autoplay_status(self, st: dict[str, Any]) -> None:
+        status = str(st.get("status", "IDLE"))
+        runs_done = int(st.get("runs_done", 0))
+        max_runs = int(st.get("max_runs", 5))
+        screen = str(st.get("screen", "-"))
+        self.badge_bot.setText(status)
+        self.ap_status_lbl.setText(f"Trạng thái: {status}  |  Lượt: {runs_done}/{max_runs}  |  Màn hình: {screen}")
+        self.lbl_state.setText(f"Auto Play: {status}  |  Lượt: {runs_done}/{max_runs}  |  Screen: {screen}")
+
     def _build_rules_tab(self) -> QWidget:
         tab = QWidget()
         lay = QVBoxLayout(tab)
@@ -762,6 +888,7 @@ class Reverse1999StudioWindow(QMainWindow):
         self._bridge.item_icon_ready.connect(self._on_item_icon_ready)
         self._bridge.chat_reply_ready.connect(self._on_chat_reply_ready)
         self._bridge.roster_updated.connect(self._on_roster_updated)
+        self._bridge.autoplay_status.connect(self._on_autoplay_status)
 
     # ------------------------------------------------------------------
     # Window Embedding & Auto-Embed
@@ -1108,9 +1235,19 @@ class Reverse1999StudioWindow(QMainWindow):
                 sl = QVBoxLayout(sc)
                 sl.setContentsMargins(8, 6, 8, 6)
                 sl.setSpacing(2)
-                top_s = QLabel(f"{s.get('stage')} ({s.get('category', 'Story')})  —  x{s.get('runs', 0)} runs  •  ⚡ {s.get('total_stamina', 0)}")
+                s_row = QHBoxLayout()
+                s_name = str(s.get("stage", "?"))
+                s_runs = int(s.get("runs", 0) or 0)
+                top_s = QLabel(f"{s_name} ({s.get('category', 'Story')})  —  x{s_runs} runs  •  ⚡ {s.get('total_stamina', 0)}")
                 top_s.setStyleSheet("color: #4ADE80; font-weight: bold;")
-                sl.addWidget(top_s)
+                s_row.addWidget(top_s, 1)
+                btn_farm = QPushButton("▶ Farm")
+                btn_farm.setObjectName("GoldButton")
+                btn_farm.setFixedWidth(68)
+                btn_farm.setToolTip("Nạp số lượt của ải này sang tab Auto Play")
+                btn_farm.clicked.connect(lambda _c=False, st=s_name, rn=s_runs: self._send_stage_to_autoplay(st, rn))
+                s_row.addWidget(btn_farm)
+                sl.addLayout(s_row)
                 drops = s.get("expected_drops") or {}
                 if drops:
                     drop_str = ", ".join(f"{k} ~{v:.1f}" for k, v in list(drops.items())[:4])
@@ -1280,6 +1417,8 @@ class Reverse1999StudioWindow(QMainWindow):
 
     def _emergency_stop_all(self) -> None:
         self.cmd_queue.put("EMERGENCY_STOP")
+        if self.auto_player.is_running:
+            self.auto_player.stop(emergency=True)
         if self._explore_proc is not None and self._explore_proc.poll() is None:
             self._explore_proc.terminate()
             self._append_log("ERROR", "F8 EMERGENCY STOP: đã dừng Auto-Explore (không tắt game).")
@@ -1309,8 +1448,11 @@ class Reverse1999StudioWindow(QMainWindow):
                 )
             elif ev.kind == "LOG":
                 p = ev.payload
+                line_txt = f"[{p.get('time', '')}] [{p.get('level', 'INFO')}] {p.get('message', '')}"
                 self._log_buffer.append((str(p.get("time", "")), str(p.get("level", "INFO")), str(p.get("message", ""))))
                 self._log_buffer = self._log_buffer[-400:]
+                if hasattr(self, "ap_log") and ("Auto Play" in line_txt or "[DRY-RUN]" in line_txt or "[LIVE]" in line_txt):
+                    self.ap_log.append(line_txt)
                 updated = True
         if updated:
             self._render_logs()
@@ -1606,6 +1748,8 @@ class Reverse1999StudioWindow(QMainWindow):
 
     def closeEvent(self, event: Any) -> None:
         self.observer.stop()
+        if self.auto_player.is_running:
+            self.auto_player.stop(emergency=False)
         if self.recorder.is_recording:
             self.recorder.stop()
         if self._explore_proc is not None and self._explore_proc.poll() is None:
