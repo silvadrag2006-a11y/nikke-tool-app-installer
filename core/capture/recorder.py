@@ -30,6 +30,9 @@ def _find_ffmpeg() -> str | None:
     exe = shutil.which("ffmpeg")
     if exe:
         return exe
+    winget_link = Path.home() / "AppData" / "Local" / "Microsoft" / "WinGet" / "Links" / "ffmpeg.exe"
+    if winget_link.exists():
+        return str(winget_link)
     try:
         import imageio_ffmpeg  # type: ignore[import-not-found]
 
