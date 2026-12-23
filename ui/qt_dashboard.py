@@ -99,9 +99,9 @@ class _Bridge(QObject):
 class VirtualCursorOverlay(QWidget):
     """Click-through 2nd virtual mouse pointer rendered over the Studio game viewport."""
 
-    def __init__(self) -> None:
+    def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(
-            None,
+            parent,
             Qt.WindowType.ToolTip
             | Qt.WindowType.FramelessWindowHint
             | Qt.WindowType.WindowTransparentForInput
@@ -116,8 +116,12 @@ class VirtualCursorOverlay(QWidget):
         if not host.isVisible():
             return
         self._label = label
-        x, y, w, h = compute_fit_rect(host.width(), host.height(), 16.0 / 9.0)
-        gx = host.mapToGlobal(QPoint(x + int(nx * w / 1280), y + int(ny * h / 720)))
+        hw = max(1, host.width())
+        hh = max(1, host.height())
+        x, y, w, h = compute_fit_rect(hw, hh, 16.0 / 9.0)
+        lx = max(0, min(hw - 1, x + int(nx * w / 1280)))
+        ly = max(0, min(hh - 1, y + int(ny * h / 720)))
+        gx = host.mapToGlobal(QPoint(lx, ly))
         self.move(gx.x() - 10, gx.y() - 10)
         self.show()
         self.update()
@@ -218,7 +222,7 @@ class Reverse1999StudioWindow(QMainWindow):
             on_status=lambda st: self._bridge.autoplay_status.emit(st),
             on_cursor=lambda nx, ny, lbl: self._bridge.autoplay_cursor.emit(nx, ny, lbl),
         )
-        self._virtual_cursor = VirtualCursorOverlay()
+        self._virtual_cursor = VirtualCursorOverlay(self)
         self._explore_proc: subprocess.Popen[str] | None = None
         self._log_buffer: list[tuple[str, str, str]] = []
         self._portrait_req_id = 0
@@ -829,9 +833,9 @@ class Reverse1999StudioWindow(QMainWindow):
         r3 = QHBoxLayout()
         self.ap_live_click = QCheckBox("Click thật (tắt = Dry-Run)")
         self.ap_live_click.setChecked(False)
-        self.ap_bg_mouse = QCheckBox("Chuột nền (không chiếm chuột)")
+        self.ap_bg_mouse = QCheckBox("Trả chuột về chỗ cũ")
         self.ap_bg_mouse.setChecked(True)
-        self.ap_bg_mouse.setToolTip("Gửi click/kéo trực tiếp vào cửa sổ game, giữ nguyên chuột chính cho việc khác")
+        self.ap_bg_mouse.setToolTip("Click thật vào game Unity rồi lập tức trả chuột chính về vị trí cũ")
         self.ap_replay_cb = QCheckBox("Tự lặp lại ải")
         self.ap_replay_cb.setChecked(True)
         self.ap_guard_cb = QCheckBox("Chặn Clear Drop")
@@ -888,7 +892,8 @@ class Reverse1999StudioWindow(QMainWindow):
             dry_run=not self.ap_live_click.isChecked(),
             auto_replay=self.ap_replay_cb.isChecked(),
             stop_on_currency_guard=self.ap_guard_cb.isChecked(),
-            background_input=self.ap_bg_mouse.isChecked(),
+            background_input=False,
+            restore_cursor=self.ap_bg_mouse.isChecked(),
         )
         self.auto_player.start(cfg)
 

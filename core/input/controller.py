@@ -6,6 +6,7 @@ import ctypes
 import logging
 import random
 import time
+from ctypes import wintypes
 from dataclasses import dataclass
 from typing import Callable
 
@@ -140,12 +141,14 @@ class InputController:
         target_height: int = 720,
         click_delay_range_ms: tuple[int, int] = (80, 180),
         allow_background_input: bool = False,
+        restore_cursor: bool = False,
         dry_run: bool = True,
     ) -> None:
         self.target_width = target_width
         self.target_height = target_height
         self.click_delay_range_ms = click_delay_range_ms
         self.allow_background_input = allow_background_input
+        self.restore_cursor = restore_cursor
         self.dry_run = dry_run
         self.history: list[InputActionRecord] = []
 
@@ -199,10 +202,17 @@ class InputController:
             time.sleep(random.uniform(0.03, 0.07))
             user32.PostMessageW(hwnd, WM_LBUTTONUP, 0, lparam)
         else:
+            prev_pt = None
+            if self.restore_cursor:
+                pt = wintypes.POINT()
+                if ctypes.windll.user32.GetCursorPos(ctypes.byref(pt)):
+                    prev_pt = (pt.x, pt.y)
             ensure_foreground(hwnd)
             sx = client_origin[0] + cx
             sy = client_origin[1] + cy
             _send_input_click(sx, sy)
+            if prev_pt is not None:
+                ctypes.windll.user32.SetCursorPos(prev_pt[0], prev_pt[1])
 
         self._random_delay()
         return record
@@ -290,6 +300,11 @@ class InputController:
 
         sx1, sy1 = client_origin[0] + cx1, client_origin[1] + cy1
         sx2, sy2 = client_origin[0] + cx2, client_origin[1] + cy2
+        prev_pt = None
+        if self.restore_cursor:
+            pt = wintypes.POINT()
+            if user32.GetCursorPos(ctypes.byref(pt)):
+                prev_pt = (pt.x, pt.y)
 
         user32.SetCursorPos(sx1, sy1)
         time.sleep(0.03)
@@ -301,6 +316,8 @@ class InputController:
             user32.SetCursorPos(ix, iy)
             time.sleep(0.015)
         user32.mouse_event(0x0004, 0, 0, 0, 0)
+        if prev_pt is not None:
+            user32.SetCursorPos(prev_pt[0], prev_pt[1])
         self._random_delay()
         return record
 

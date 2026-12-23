@@ -61,7 +61,8 @@ class AutoPlayConfig:
     auto_replay: bool = True
     stop_on_defeat: bool = True
     stop_on_currency_guard: bool = True
-    background_input: bool = True
+    background_input: bool = False
+    restore_cursor: bool = True
 
 
 @dataclass(frozen=True)
@@ -355,6 +356,7 @@ class Reverse1999AutoPlayer:
             target_width=1280,
             target_height=720,
             allow_background_input=self.config.background_input,
+            restore_cursor=self.config.restore_cursor,
             dry_run=self.config.dry_run,
         )
         prev_screen = ""
