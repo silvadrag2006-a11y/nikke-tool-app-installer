@@ -222,3 +222,43 @@ def test_combat_target_selection_prompt() -> None:
     assert d_ally.screen_state == "combat_target"
     assert d_ally.action == "click"
     assert d_ally.target_xy == ALLY_TARGET_POINTS_1280[0]
+
+
+def test_auto_player_adb_backend_mocked(monkeypatch, tmp_path) -> None:
+    import time as _time
+
+    clicks: list[tuple[int, int, str]] = []
+    frame = np.zeros((720, 1280, 3), dtype=np.uint8)
+
+    class FakeAdb:
+        def __init__(self, serial="", target_width=1280, target_height=720, dry_run=True):
+            self.serial = serial
+
+        def list_devices(self):
+            return ["emulator-5554"]
+
+        def grab_frame(self):
+            return frame
+
+        def click(self, x, y, target=""):
+            clicks.append((x, y, target))
+
+        def drag(self, x1, y1, x2, y2, target=""):
+            clicks.append((x2, y2, target))
+
+    class FakeOcr:
+        def read_boxes(self, _img):
+            return [((980, 600, 1160, 660), "Start", 0.96), ((100, 80, 350, 120), "Episode 1-1 Cost 18", 0.95)]
+
+    monkeypatch.setattr("core.capture.adb_backend.AdbBackend", FakeAdb)
+    monkeypatch.setattr("core.ocr.ocr_engine.OcrEngine", FakeOcr)
+
+    ap = Reverse1999AutoPlayer(game_dir=tmp_path, hwnd_provider=lambda: None)
+    ap.start(AutoPlayConfig(backend="adb", interval_sec=0.05, dry_run=False))
+    deadline = _time.monotonic() + 2.0
+    while _time.monotonic() < deadline and not clicks:
+        _time.sleep(0.05)
+    ap.stop(emergency=False)
+
+    assert len(clicks) >= 1
+    assert clicks[0] == (1070, 630, "Start")
