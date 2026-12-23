@@ -827,7 +827,8 @@ class Reverse1999StudioWindow(QMainWindow):
         r_be.addWidget(self.ap_backend, 1)
         self.ap_adb_serial = QComboBox()
         self.ap_adb_serial.setEditable(True)
-        self.ap_adb_serial.setPlaceholderText("Auto ADB serial")
+        if self.ap_adb_serial.lineEdit() is not None:
+            self.ap_adb_serial.lineEdit().setPlaceholderText("ADB serial (auto)")
         self.ap_adb_serial.setEnabled(False)
         r_be.addWidget(self.ap_adb_serial, 1)
         self.btn_ap_adb_refresh = QPushButton("🔄")
@@ -854,9 +855,12 @@ class Reverse1999StudioWindow(QMainWindow):
         r2.addStretch(1)
         cl.addLayout(r2)
 
-        r3 = QHBoxLayout()
-        self.ap_live_click = QCheckBox("Click thật (tắt = Dry-Run)")
-        self.ap_live_click.setChecked(False)
+        r3 = QGridLayout()
+        r3.setHorizontalSpacing(10)
+        r3.setVerticalSpacing(4)
+        self.ap_live_click = QCheckBox("Click thật (Live)")
+        self.ap_live_click.setChecked(True)
+        self.ap_live_click.setToolTip("Tắt để chạy thử Dry-Run (chỉ ghi log tọa độ, không click)")
         self.ap_bg_mouse = QCheckBox("Trả chuột về chỗ cũ")
         self.ap_bg_mouse.setChecked(False)
         self.ap_bg_mouse.setToolTip("Bật nếu muốn tự động trả chuột chính về vị trí cũ sau mỗi click (có thể làm giật chuột)")
@@ -864,8 +868,10 @@ class Reverse1999StudioWindow(QMainWindow):
         self.ap_replay_cb.setChecked(True)
         self.ap_guard_cb = QCheckBox("Chặn Clear Drop")
         self.ap_guard_cb.setChecked(True)
-        for cb in (self.ap_live_click, self.ap_bg_mouse, self.ap_replay_cb, self.ap_guard_cb):
-            r3.addWidget(cb)
+        r3.addWidget(self.ap_live_click, 0, 0)
+        r3.addWidget(self.ap_replay_cb, 0, 1)
+        r3.addWidget(self.ap_guard_cb, 1, 0)
+        r3.addWidget(self.ap_bg_mouse, 1, 1)
         cl.addLayout(r3)
 
         b_row = QHBoxLayout()
