@@ -4,10 +4,13 @@ Google Search grounding, session CRUD persistence, and token usage tracking.
 
 from __future__ import annotations
 
+import base64
 import json
+import mimetypes
 import os
 import re
 import time
+import urllib.error
 import urllib.request
 import uuid
 from dataclasses import dataclass, field
@@ -31,6 +34,7 @@ R1999_SYSTEM_INSTRUCTION = (
 )
 
 CHAT_MODEL_OPTIONS: tuple[str, ...] = (
+    "gemini-2.5-flash",
     "3.5-flash-lite",
     "3.6-flash",
     "3.8-flash",
@@ -38,9 +42,19 @@ CHAT_MODEL_OPTIONS: tuple[str, ...] = (
     "neon",
     "argon",
     "carbon",
-    "gemini-2.5-flash",
     "gemini-2.5-pro",
 )
+
+FALLBACK_CHAT_MODELS: tuple[str, ...] = (
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
+)
+
+MAX_INLINE_BYTES = 18 * 1024 * 1024
+TEXT_ATTACHMENT_EXTS = {
+    ".txt", ".md", ".json", ".csv", ".tsv", ".log", ".py", ".yaml", ".yml", ".xml", ".ini", ".cfg",
+}
 
 
 @dataclass
@@ -137,6 +151,7 @@ class GeminiChatStore:
         text: str,
         usage: dict[str, int] | None = None,
         sources: list[tuple[str, str]] | None = None,
+        attachments: list[dict[str, str]] | None = None,
     ) -> dict[str, Any] | None:
         sess = self.get_session(session_id)
         if not sess:
@@ -146,6 +161,15 @@ class GeminiChatStore:
             "text": text,
             "time": datetime.now().strftime("%H:%M"),
         }
+        if attachments:
+            msg["attachments"] = [
+                {
+                    "name": str(a.get("name", "")),
+                    "mime": str(a.get("mime", "")),
+                    "path": str(a.get("path", "")),
+                }
+                for a in attachments
+            ]
         if usage:
             msg["usage"] = usage
             u_tot = sess.setdefault("usage", {"prompt_tokens": 0, "output_tokens": 0, "total_tokens": 0})
@@ -245,21 +269,60 @@ def build_r1999_context(prompt: str, game_dir: Path) -> str:
     return "[LOCAL KORNBLUME DB & ROSTER]\n" + "\n".join(chunks)
 
 
+def _encode_attachment_part(att: dict[str, Any]) -> dict[str, Any] | None:
+    """Convert a local image/clip/file attachment dict into a Gemini content part."""
+    raw_path = str(att.get("path", "")).strip()
+    if not raw_path:
+        return None
+    p = Path(raw_path)
+    if not p.exists() or not p.is_file():
+        return {"text": f"[Không tìm thấy tệp đính kèm: {p.name}]"}
+
+    ext = p.suffix.lower()
+    mime = str(att.get("mime", "")).strip() or mimetypes.guess_type(str(p))[0] or "application/octet-stream"
+    if ext in TEXT_ATTACHMENT_EXTS or mime.startswith("text/"):
+        try:
+            content = p.read_text(encoding="utf-8-sig", errors="replace")[:60000]
+            return {"text": f"[TỆP ĐÍNH KÈM: {p.name}]\n{content}"}
+        except Exception as exc:
+            return {"text": f"[Không đọc được tệp {p.name}: {exc}]"}
+
+    size = p.stat().st_size
+    if size > MAX_INLINE_BYTES:
+        raise RuntimeError(f"Tệp '{p.name}' ({size // (1024 * 1024)} MB) vượt quá giới hạn 18 MB gửi trực tiếp.")
+
+    b64 = base64.b64encode(p.read_bytes()).decode("ascii")
+    return {"inlineData": {"mimeType": mime, "data": b64}}
+
+
+def _extract_http_error_detail(exc: urllib.error.HTTPError) -> str:
+    try:
+        raw = exc.read().decode("utf-8", errors="replace")
+        data = json.loads(raw)
+        err = data.get("error") or {}
+        msg = str(err.get("message", "")).strip()
+        if msg:
+            return f"HTTP {exc.code}: {msg}"
+    except Exception:
+        pass
+    return f"HTTP {exc.code}: {exc.reason}"
+
+
 def send_gemini_chat(
     messages: list[dict[str, Any]],
-    model: str = "3.5-flash-lite",
+    model: str = "gemini-2.5-flash",
     game_dir: Path | None = None,
     use_db_context: bool = True,
     use_web_search: bool = True,
-    timeout_sec: float = 45.0,
+    timeout_sec: float = 60.0,
 ) -> ChatReply:
-    """Send multi-turn chat history to Gemini API and return text, usage & web sources."""
+    """Send multi-turn chat history (with optional image/clip/file attachments) to Gemini API."""
     load_dotenv_if_present()
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("Thiếu GEMINI_API_KEY trong file .env")
 
-    model_id = resolve_gemini_model(model)
+    primary_model = resolve_gemini_model(model)
     contents: list[dict[str, Any]] = []
 
     recent = messages[-16:]
@@ -270,24 +333,60 @@ def send_gemini_chat(
             ctx = build_r1999_context(txt, game_dir)
             if ctx:
                 txt = f"{ctx}\n\n[CÂU HỎI]\n{txt}"
-        contents.append({"role": role, "parts": [{"text": txt}]})
+        parts: list[dict[str, Any]] = []
+        if txt:
+            parts.append({"text": txt})
+        for att in m.get("attachments") or []:
+            # Only inline binary media on the latest 2 turns to avoid bloated payloads
+            if idx >= len(recent) - 2:
+                part = _encode_attachment_part(att)
+                if part is not None:
+                    parts.append(part)
+            else:
+                parts.append({"text": f"[Đã đính kèm trước đó: {att.get('name', 'file')}]"})
+        if not parts:
+            parts.append({"text": "Phân tích tệp đính kèm này."})
+        contents.append({"role": role, "parts": parts})
 
-    payload: dict[str, Any] = {
-        "systemInstruction": {"parts": [{"text": R1999_SYSTEM_INSTRUCTION}]},
-        "contents": contents,
-        "generationConfig": {"temperature": 0.6},
-    }
-    if use_web_search:
-        payload["tools"] = [{"google_search": {}}]
+    candidate_models = [primary_model] + [m for m in FALLBACK_CHAT_MODELS if m != primary_model]
+    search_modes = [True, False] if use_web_search else [False]
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={api_key}"
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    resp = urlopen_json_with_retry(req, timeout_sec=timeout_sec)
+    resp: dict[str, Any] | None = None
+    used_model = primary_model
+    last_err = ""
+
+    for search_on in search_modes:
+        payload: dict[str, Any] = {
+            "systemInstruction": {"parts": [{"text": R1999_SYSTEM_INSTRUCTION}]},
+            "contents": contents,
+            "generationConfig": {"temperature": 0.6},
+        }
+        if search_on:
+            payload["tools"] = [{"google_search": {}}]
+        body_bytes = json.dumps(payload).encode("utf-8")
+
+        for mid in candidate_models:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{mid}:generateContent?key={api_key}"
+            req = urllib.request.Request(
+                url,
+                data=body_bytes,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                resp = urlopen_json_with_retry(req, timeout_sec=timeout_sec)
+                used_model = mid
+                break
+            except urllib.error.HTTPError as exc:
+                last_err = _extract_http_error_detail(exc)
+                if exc.code in (429, 404):
+                    continue
+                raise RuntimeError(last_err) from exc
+        if resp is not None:
+            break
+
+    if resp is None:
+        raise RuntimeError(last_err or "Không thể kết nối Gemini API (429/Quota).")
 
     candidates = resp.get("candidates") or []
     if not candidates:
@@ -311,7 +410,7 @@ def send_gemini_chat(
 
     return ChatReply(
         text=reply_text,
-        model_id=model_id,
+        model_id=used_model,
         prompt_tokens=int(um.get("promptTokenCount", 0) or 0),
         output_tokens=int(um.get("candidatesTokenCount", 0) or 0),
         total_tokens=int(um.get("totalTokenCount", 0) or 0),

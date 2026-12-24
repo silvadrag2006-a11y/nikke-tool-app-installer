@@ -208,3 +208,58 @@ def test_extract_character_from_ocr_and_upsert(tmp_path: Path) -> None:
     data = json.loads(roster_path.read_text(encoding="utf-8"))
     assert data["characters"][0]["level"] == 40
     assert data["characters"][0]["resonance_lv"] == 10
+
+
+def test_send_gemini_chat_attachments_and_429_fallback(monkeypatch, tmp_path: Path) -> None:
+    import io
+    import urllib.error
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
+    img_path = tmp_path / "shot.png"
+    img_path.write_bytes(b"\x89PNG\r\n\x1a\nfake")
+    txt_path = tmp_path / "notes.txt"
+    txt_path.write_text("Team Bloodtithe notes", encoding="utf-8")
+
+    called_urls: list[str] = []
+    captured_bodies: list[dict] = []
+
+    def fake_urlopen(req, timeout_sec=60.0, max_retries=2, base_delay_sec=1.5):
+        called_urls.append(req.full_url)
+        captured_bodies.append(json.loads(req.data.decode("utf-8")))
+        if "gemini-3.5-flash-lite" in req.full_url:
+            raise urllib.error.HTTPError(
+                req.full_url,
+                429,
+                "Too Many Requests",
+                {},
+                io.BytesIO(b'{"error":{"message":"Quota exceeded for 3.5-flash-lite"}}'),
+            )
+        return {
+            "candidates": [{"content": {"parts": [{"text": "Đã nhận ảnh và ghi chú."}]}}],
+            "usageMetadata": {"promptTokenCount": 10, "candidatesTokenCount": 8, "totalTokenCount": 18},
+        }
+
+    monkeypatch.setattr("core.autonomous.gemini_chat.urlopen_json_with_retry", fake_urlopen)
+
+    reply = send_gemini_chat(
+        [
+            {
+                "role": "user",
+                "text": "Xem ảnh và file này",
+                "attachments": [
+                    {"path": str(img_path), "name": "shot.png", "mime": "image/png"},
+                    {"path": str(txt_path), "name": "notes.txt", "mime": "text/plain"},
+                ],
+            }
+        ],
+        model="3.5-flash-lite",
+        use_db_context=False,
+        use_web_search=True,
+    )
+    assert len(called_urls) == 2
+    assert "gemini-2.5-flash" in called_urls[1]
+    assert reply.model_id == "gemini-2.5-flash"
+    assert reply.text == "Đã nhận ảnh và ghi chú."
+    parts = captured_bodies[1]["contents"][0]["parts"]
+    assert any("inlineData" in p and p["inlineData"]["mimeType"] == "image/png" for p in parts)
+    assert any("Team Bloodtithe notes" in p.get("text", "") for p in parts)

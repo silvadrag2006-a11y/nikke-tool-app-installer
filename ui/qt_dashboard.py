@@ -52,12 +52,13 @@ from PySide6.QtWidgets import (
 )
 
 try:
-    from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile
+    from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineSettings
     from PySide6.QtWebEngineWidgets import QWebEngineView
     HAS_WEBENGINE = True
 except Exception:
     QWebEnginePage = None  # type: ignore[assignment,misc]
     QWebEngineProfile = None  # type: ignore[assignment,misc]
+    QWebEngineSettings = None  # type: ignore[assignment,misc]
     QWebEngineView = None  # type: ignore[assignment,misc]
     HAS_WEBENGINE = False
 
@@ -419,6 +420,22 @@ class Reverse1999StudioWindow(QMainWindow):
         bl.addLayout(quick_row)
 
         url_row = QHBoxLayout()
+        btn_back = QPushButton("◀")
+        btn_back.setFixedWidth(30)
+        btn_back.setToolTip("Quay lại")
+        btn_back.clicked.connect(lambda: self.web_view.back() if self.web_view is not None else None)
+        url_row.addWidget(btn_back)
+        btn_fwd = QPushButton("▶")
+        btn_fwd.setFixedWidth(30)
+        btn_fwd.setToolTip("Đi tiếp")
+        btn_fwd.clicked.connect(lambda: self.web_view.forward() if self.web_view is not None else None)
+        url_row.addWidget(btn_fwd)
+        btn_rel = QPushButton("⟳")
+        btn_rel.setFixedWidth(30)
+        btn_rel.setToolTip("Tải lại trang")
+        btn_rel.clicked.connect(lambda: self.web_view.reload() if self.web_view is not None else None)
+        url_row.addWidget(btn_rel)
+
         self.web_url_edit = QLineEdit("https://www.prydwen.gg/re1999/characters")
         url_row.addWidget(self.web_url_edit, 1)
         btn_go = QPushButton("Go")
@@ -433,6 +450,20 @@ class Reverse1999StudioWindow(QMainWindow):
 
         if HAS_WEBENGINE and QWebEngineView is not None:
             self.web_view = QWebEngineView()
+            self.web_view.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+            if QWebEngineSettings is not None:
+                ws = self.web_view.settings()
+                for attr_name in (
+                    "JavascriptCanAccessClipboard",
+                    "JavascriptCanPaste",
+                    "LocalStorageEnabled",
+                    "FocusOnNavigationEnabled",
+                    "AllowRunningInsecureContent",
+                ):
+                    attr = getattr(QWebEngineSettings.WebAttribute, attr_name, None)
+                    if attr is not None:
+                        ws.setAttribute(attr, True)
+            self.web_view.urlChanged.connect(lambda u: self.web_url_edit.setText(u.toString()))
             self.web_view.setUrl(QUrl("https://www.prydwen.gg/re1999/characters"))
             lay.addWidget(self.web_view, 1)
         else:
@@ -456,6 +487,7 @@ class Reverse1999StudioWindow(QMainWindow):
         self._chat_store = GeminiChatStore(DATA_ROOT / "logs" / "gemini_chats.json")
         self._active_chat_id: str | None = None
         self._chat_sending = False
+        self._pending_attachments: list[dict[str, str]] = []
 
         tab = QWidget()
         root_lay = QHBoxLayout(tab)
@@ -536,12 +568,18 @@ class Reverse1999StudioWindow(QMainWindow):
 
         self.chat_browser = QTextBrowser()
         self.chat_browser.setOpenExternalLinks(True)
+        self.chat_browser.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.chat_browser.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextSelectableByMouse
+            | Qt.TextInteractionFlag.TextSelectableByKeyboard
+            | Qt.TextInteractionFlag.LinksAccessibleByMouse
+        )
         self.chat_browser.setStyleSheet(
-            "QTextBrowser { background-color: #0B0D11; border: 1px solid #3A362E; border-radius: 6px; padding: 10px; }"
+            "QTextBrowser { background-color: #0B0D11; border: 1px solid #3A362E; border-radius: 6px; padding: 10px; selection-background-color: #C5A059; selection-color: #0B0D11; }"
         )
         main_col.addWidget(self.chat_browser, 1)
 
-        # Quick prompts + Input composer
+        # Quick prompts + Attachment bar + Input composer
         chips_row = QHBoxLayout()
         for label, prompt_txt in (
             ("⚔ Gợi ý team Roster", "Dựa vào roster hiện có của tôi, gợi ý 2 đội hình mạnh nhất để đi Limbo / Reveries."),
@@ -551,8 +589,40 @@ class Reverse1999StudioWindow(QMainWindow):
             chip = QPushButton(label)
             chip.clicked.connect(lambda _c=False, t=prompt_txt: self._chat_send_text(t))
             chips_row.addWidget(chip)
+        btn_copy_last = QPushButton("📋 Copy cuối")
+        btn_copy_last.setToolTip("Copy câu trả lời mới nhất của Gemini")
+        btn_copy_last.clicked.connect(self._chat_copy_last_reply)
+        chips_row.addWidget(btn_copy_last)
         chips_row.addStretch(1)
         main_col.addLayout(chips_row)
+
+        att_row = QHBoxLayout()
+        btn_att_img = QPushButton("🖼 Ảnh")
+        btn_att_img.setToolTip("Đính kèm ảnh (.png, .jpg, .webp) hoặc dán trực tiếp Ctrl+V")
+        btn_att_img.clicked.connect(lambda: self._chat_pick_files("Images (*.png *.jpg *.jpeg *.webp *.gif)"))
+        att_row.addWidget(btn_att_img)
+
+        btn_att_clip = QPushButton("🎬 Clip")
+        btn_att_clip.setToolTip("Đính kèm video clip (.mp4, .webm <= 18MB)")
+        btn_att_clip.clicked.connect(lambda: self._chat_pick_files("Videos (*.mp4 *.webm *.mov)"))
+        att_row.addWidget(btn_att_clip)
+
+        btn_att_file = QPushButton("📎 Tệp")
+        btn_att_file.setToolTip("Đính kèm tệp (.txt, .json, .csv, .pdf, .md...)")
+        btn_att_file.clicked.connect(lambda: self._chat_pick_files("All Files (*.*)"))
+        att_row.addWidget(btn_att_file)
+
+        self.chat_attach_lbl = QLabel("")
+        self.chat_attach_lbl.setStyleSheet("color: #E5C158;")
+        att_row.addWidget(self.chat_attach_lbl, 1)
+
+        self.btn_att_clear = QPushButton("✕")
+        self.btn_att_clear.setFixedWidth(28)
+        self.btn_att_clear.setToolTip("Xóa toàn bộ tệp đính kèm")
+        self.btn_att_clear.setVisible(False)
+        self.btn_att_clear.clicked.connect(self._chat_clear_attachments)
+        att_row.addWidget(self.btn_att_clear)
+        main_col.addLayout(att_row)
 
         comp = QFrame()
         comp.setObjectName("CardFrame")
@@ -562,7 +632,7 @@ class Reverse1999StudioWindow(QMainWindow):
 
         self.chat_input = QTextEdit()
         self.chat_input.setFixedHeight(68)
-        self.chat_input.setPlaceholderText("Hỏi mọi thứ về Reverse: 1999 (Enter để gửi, Shift+Enter xuống dòng)...")
+        self.chat_input.setPlaceholderText("Hỏi mọi thứ về Reverse: 1999 (Enter gửi, Shift+Enter xuống dòng, Ctrl+V dán ảnh)...")
         self.chat_input.installEventFilter(self)
         cl.addWidget(self.chat_input, 1)
 
@@ -902,6 +972,8 @@ class Reverse1999StudioWindow(QMainWindow):
     def _on_left_tab_changed(self, idx: int) -> None:
         if idx == 0:
             QTimer.singleShot(40, self.viewport_host._focus_game_with_qt_clear)
+        elif idx == 2 and self.web_view is not None:
+            QTimer.singleShot(40, self.web_view.setFocus)
 
     def changeEvent(self, event: Any) -> None:
         super().changeEvent(event)
@@ -1487,12 +1559,80 @@ class Reverse1999StudioWindow(QMainWindow):
     # ------------------------------------------------------------------
     def eventFilter(self, obj: Any, event: Any) -> bool:
         if hasattr(self, "chat_input") and obj is self.chat_input and event.type() == QEvent.Type.KeyPress:
+            if event.matches(QKeySequence.StandardKey.Paste):
+                if self._chat_try_paste_clipboard():
+                    return True
             if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and not (
                 event.modifiers() & Qt.KeyboardModifier.ShiftModifier
             ):
                 self._chat_send_from_input()
                 return True
         return super().eventFilter(obj, event)
+
+    def _chat_try_paste_clipboard(self) -> bool:
+        cb = QApplication.clipboard()
+        md = cb.mimeData()
+        if md is None:
+            return False
+        if md.hasImage():
+            img = cb.image()
+            if not img.isNull():
+                up_dir = DATA_ROOT / "logs" / "chat_uploads"
+                up_dir.mkdir(parents=True, exist_ok=True)
+                out = up_dir / f"paste_{int(time.time() * 1000)}.png"
+                img.save(str(out), "PNG")
+                self._chat_add_attachment(out)
+                return True
+        if md.hasUrls():
+            added = False
+            for u in md.urls():
+                if u.isLocalFile():
+                    p = Path(u.toLocalFile())
+                    if p.exists() and p.is_file():
+                        self._chat_add_attachment(p)
+                        added = True
+            if added:
+                return True
+        return False
+
+    def _chat_add_attachment(self, path: Path) -> None:
+        import mimetypes
+
+        mime = mimetypes.guess_type(str(path))[0] or "application/octet-stream"
+        self._pending_attachments.append({"path": str(path), "name": path.name, "mime": mime})
+        self._refresh_attachment_bar()
+
+    def _chat_pick_files(self, file_filter: str) -> None:
+        files, _ = QFileDialog.getOpenFileNames(self, "Chọn tệp đính kèm cho Gemini AI", str(ROOT_DIR), file_filter)
+        for f in files:
+            self._chat_add_attachment(Path(f))
+
+    def _chat_clear_attachments(self) -> None:
+        self._pending_attachments.clear()
+        self._refresh_attachment_bar()
+
+    def _refresh_attachment_bar(self) -> None:
+        n = len(self._pending_attachments)
+        if n == 0:
+            self.chat_attach_lbl.setText("")
+            self.btn_att_clear.setVisible(False)
+        else:
+            names = ", ".join(a["name"] for a in self._pending_attachments[:3])
+            extra = f" (+{n - 3})" if n > 3 else ""
+            self.chat_attach_lbl.setText(f"📎 Đính kèm ({n}): {names}{extra}")
+            self.btn_att_clear.setVisible(True)
+
+    def _chat_copy_last_reply(self) -> None:
+        if not self._active_chat_id:
+            return
+        sess = self._chat_store.get_session(self._active_chat_id)
+        if not sess:
+            return
+        for m in reversed(sess.get("messages") or []):
+            if m.get("role") == "model" and m.get("text"):
+                QApplication.clipboard().setText(str(m["text"]))
+                self._append_log("INFO", "Gemini AI: đã copy câu trả lời mới nhất vào clipboard.")
+                return
 
     def _refresh_chat_list(self, select_first: bool = False, target_id: str | None = None) -> None:
         sessions = self._chat_store.list_sessions()
@@ -1588,6 +1728,14 @@ class Reverse1999StudioWindow(QMainWindow):
             who = "Timekeeper" if is_user else "Gemini AI"
             who_color = "#E5C158" if is_user else "#4ADE80"
             body = self._md_to_html(str(m.get("text", "")))
+            att_html = ""
+            if m.get("attachments"):
+                att_badges = " ".join(
+                    f"<span style='background:#1E2129;color:#E5C158;padding:1px 6px;border-radius:4px;font-size:10px;'>"
+                    f"📎 {html.escape(str(a.get('name', 'file')))}</span>"
+                    for a in m["attachments"]
+                )
+                att_html = f"<div style='margin-bottom:4px;'>{att_badges}</div>"
             meta_html = ""
             if m.get("usage"):
                 mu = m["usage"]
@@ -1607,7 +1755,7 @@ class Reverse1999StudioWindow(QMainWindow):
                 f"padding:8px 10px;margin-bottom:8px;'>"
                 f"<div style='color:{who_color};font-weight:bold;font-size:11px;margin-bottom:4px;'>"
                 f"{who} <span style='color:#9E9585;font-weight:normal;'>({m.get('time', '')})</span></div>"
-                f"<div style='color:#E2DDD5;line-height:1.45;'>{body}</div>{meta_html}</div>"
+                f"{att_html}<div style='color:#E2DDD5;line-height:1.45;'>{body}</div>{meta_html}</div>"
             )
         if self._chat_sending:
             blocks.append("<div style='color:#E5C158;padding:6px;'>⏳ Đang tra DB & hỏi Gemini...</div>")
@@ -1617,8 +1765,10 @@ class Reverse1999StudioWindow(QMainWindow):
 
     def _chat_send_from_input(self) -> None:
         txt = self.chat_input.toPlainText().strip()
-        if not txt:
+        if not txt and not self._pending_attachments:
             return
+        if not txt:
+            txt = "Phân tích nội dung đính kèm này."
         self.chat_input.clear()
         self._chat_send_text(txt)
 
@@ -1629,15 +1779,18 @@ class Reverse1999StudioWindow(QMainWindow):
             self._chat_new_session()
         sid = self._active_chat_id
         assert sid is not None
-        self._chat_store.append_message(sid, "user", text)
+        atts = list(self._pending_attachments)
+        self._pending_attachments.clear()
+        self._refresh_attachment_bar()
+        self._chat_store.append_message(sid, "user", text, attachments=atts)
         self._chat_sending = True
         self.btn_chat_send.setEnabled(False)
         self._refresh_chat_list(target_id=sid)
         self._render_chat_session()
 
         sess = self._chat_store.get_session(sid)
-        history = list(sess.get("messages", [])) if sess else [{"role": "user", "text": text}]
-        model = self.chat_model.currentText().strip() or "3.5-flash-lite"
+        history = list(sess.get("messages", [])) if sess else [{"role": "user", "text": text, "attachments": atts}]
+        model = self.chat_model.currentText().strip() or "gemini-2.5-flash"
         use_db = self.chat_db_cb.isChecked()
         use_web = self.chat_web_cb.isChecked()
         game_dir = ROOT_DIR / "games" / "reverse_1999"
