@@ -43,7 +43,7 @@ def _launch_studio(dashboard_path: Path) -> subprocess.Popen[bytes] | None:
 
 
 def watch_loop(interval: float = 2.5, cooldown: float = 15.0, once: bool = False) -> int:
-    dashboard_path = ROOT_DIR / "ui" / "dashboard.py"
+    dashboard_path = ROOT_DIR / "ui" / "qt_dashboard.py"
     last_launch = 0.0
     was_game_open = False
 

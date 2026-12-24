@@ -83,3 +83,18 @@ def test_prefilter_and_batch_clean_and_sft_export(tmp_path: Path) -> None:
     line = json.loads(sft_path.read_text(encoding="utf-8").splitlines()[0])
     assert len(line["messages"]) == 3
     assert "Limbo" in line["messages"][2]["content"]
+
+
+def test_parse_vtt_text_strips_timestamps_and_duplicates() -> None:
+    from tools.r1999_data_pipeline import _parse_vtt_text
+
+    raw_vtt = (
+        "WEBVTT\nKind: captions\nLanguage: en\n\n"
+        "1\n00:00:01.000 --> 00:00:03.000\n"
+        "<c>In this Limbo run</c>\n"
+        "00:00:03.000 --> 00:00:05.000\n"
+        "In this Limbo run\n"
+        "00:00:05.000 --> 00:00:08.000\n"
+        "we use Nautika Bloodtithe.\n"
+    )
+    assert _parse_vtt_text(raw_vtt) == "In this Limbo run we use Nautika Bloodtithe."

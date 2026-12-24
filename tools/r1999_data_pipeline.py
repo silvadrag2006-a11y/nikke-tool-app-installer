@@ -6,7 +6,9 @@ import argparse
 import csv
 import json
 import os
+import re
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -59,6 +61,85 @@ def search_youtube_links(
                     if len(unique) >= max_total:
                         return list(unique.values())
     return list(unique.values())
+
+
+def _parse_vtt_text(raw_vtt: str) -> str:
+    """Convert WebVTT subtitle content into clean single-paragraph plain text."""
+    lines: list[str] = []
+    seen_last = ""
+    for raw in (raw_vtt or "").splitlines():
+        s = raw.strip()
+        if not s or s.startswith("WEBVTT") or s.startswith("Kind:") or s.startswith("Language:"):
+            continue
+        if "-->" in s or re.fullmatch(r"\d+", s):
+            continue
+        clean = re.sub(r"<[^>]+>", "", s)
+        clean = re.sub(r"\s+", " ", clean).strip()
+        if clean and clean != seen_last:
+            lines.append(clean)
+            seen_last = clean
+    return " ".join(lines)
+
+
+def fetch_youtube_transcripts(
+    csv_path: Path,
+    limit: int = 100,
+) -> tuple[int, int]:
+    """Download English subtitles/auto-captions via yt-dlp into the CSV `transcript` column."""
+    try:
+        import yt_dlp  # type: ignore[import-not-found]
+    except ImportError as exc:
+        raise RuntimeError("Thiếu thư viện yt-dlp. Chạy: pip install yt-dlp") from exc
+
+    csv_path = Path(csv_path)
+    with csv_path.open(mode="r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        fieldnames = list(reader.fieldnames or ["title", "url", "channel", "duration", "transcript"])
+        rows = list(reader)
+    if "transcript" not in fieldnames:
+        fieldnames.append("transcript")
+
+    fetched = 0
+    attempted = 0
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        tmp = Path(tmp_dir)
+        ydl_opts = {
+            "skip_download": True,
+            "writesubtitles": True,
+            "writeautomaticsub": True,
+            "subtitleslangs": ["en", "en-US", "en-GB"],
+            "subtitlesformat": "vtt",
+            "outtmpl": str(tmp / "%(id)s.%(ext)s"),
+            "quiet": True,
+            "no_warnings": True,
+        }
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            for row in rows:
+                if (row.get("transcript") or "").strip():
+                    continue
+                if attempted >= limit:
+                    break
+                url = (row.get("url") or "").strip()
+                if not url:
+                    continue
+                attempted += 1
+                try:
+                    info = ydl.extract_info(url, download=True)
+                    vid = str((info or {}).get("id", "")).strip()
+                    vtts = sorted(tmp.glob(f"{vid}*.vtt")) if vid else []
+                    if vtts:
+                        txt = _parse_vtt_text(vtts[0].read_text(encoding="utf-8", errors="ignore"))
+                        if txt:
+                            row["transcript"] = txt
+                            fetched += 1
+                except Exception:
+                    continue
+
+    with csv_path.open(mode="w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fieldnames)
+        w.writeheader()
+        w.writerows(rows)
+    return fetched, attempted
 
 
 def export_sft_jsonl(
@@ -114,6 +195,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--game-id", default="reverse_1999")
     parser.add_argument("--search-youtube", action="store_true", help="Tìm tối đa 1000 link gameplay YouTube")
     parser.add_argument("--max-videos", type=int, default=1000)
+    parser.add_argument("--fetch-transcripts", action="store_true", help="Tải phụ đề tiếng Anh từ CSV YouTube bằng yt-dlp")
+    parser.add_argument("--limit", type=int, default=100, help="Số video tối đa tải phụ đề mỗi lượt")
     parser.add_argument("--clean-csv", default="", help="Đường dẫn CSV cần tiền lọc + fuzzy clean")
     parser.add_argument("--threshold", type=int, default=85)
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) // 2))
@@ -131,6 +214,11 @@ def main(argv: list[str] | None = None) -> int:
             w.writeheader()
             w.writerows(videos)
         print(f"Đã lưu {len(videos)} video -> {out_csv}")
+
+    if args.fetch_transcripts:
+        target_csv = Path(args.clean_csv) if args.clean_csv else (kb_dir / "re1999_1000_videos.csv")
+        fetched, attempted = fetch_youtube_transcripts(target_csv, limit=args.limit)
+        print(f"Đã tải transcript cho {fetched}/{attempted} video -> {target_csv}")
 
     if args.clean_csv:
         summary = process_csv_batch(

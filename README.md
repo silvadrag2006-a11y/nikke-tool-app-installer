@@ -11,7 +11,7 @@ Trình đồng hành chuyên biệt cho **Reverse: 1999 (PC Global)** đặt t�
 
 ```powershell
 Set-Location E:\reverse1999_studio
-python ui\dashboard.py
+python ui\qt_dashboard.py
 ```
 
 ### Tự động bật Studio khi mở game từ Bluepoch Launcher
