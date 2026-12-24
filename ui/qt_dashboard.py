@@ -962,7 +962,7 @@ class Reverse1999StudioWindow(QMainWindow):
             return
 
         js = """
-        (async () => {
+        (() => {
             const out = {dom_characters: [], url: location.href};
             try {
                 const links = Array.from(document.querySelectorAll('a[href*="/re1999/characters/"]'));
@@ -979,9 +979,11 @@ class Reverse1999StudioWindow(QMainWindow):
                 }
             } catch (_) {}
             try {
-                const r = await fetch('/page-data/re1999/characters/page-data.json');
-                if (r.ok) {
-                    const pd = await r.json();
+                const xhr = new XMLHttpRequest();
+                xhr.open('GET', '/page-data/re1999/characters/page-data.json', false);
+                xhr.send(null);
+                if (xhr.status === 200) {
+                    const pd = JSON.parse(xhr.responseText);
                     pd.dom_characters = out.dom_characters;
                     return JSON.stringify(pd);
                 }
