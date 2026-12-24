@@ -120,6 +120,8 @@ def fetch_youtube_transcripts(
         }
         if cookies_from_browser.strip():
             ydl_opts["cookiesfrombrowser"] = (cookies_from_browser.strip(),)
+        else:
+            ydl_opts["extractor_args"] = {"youtube": {"player_client": ["android_vr", "web"]}}
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             for row in rows:
                 if (row.get("transcript") or "").strip():
