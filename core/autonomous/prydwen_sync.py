@@ -40,14 +40,25 @@ def _extract_rich_text(node: Any) -> str:
 
 
 def parse_prydwen_characters_page_data(page_data: dict[str, Any]) -> list[dict[str, Any]]:
-    """Parse Prydwen `/page-data/re1999/characters/page-data.json` into normalized entries."""
+    """Parse Prydwen `/page-data/re1999/characters/page-data.json` (or DOM fallback) into normalized entries."""
     result = page_data.get("result") or {}
     data = result.get("data") or {}
     nodes: list[dict[str, Any]] = []
-    for key, val in data.items():
-        if isinstance(val, dict) and isinstance(val.get("nodes"), list):
-            nodes = val["nodes"]
-            break
+    for _key, val in data.items():
+        if not isinstance(val, dict):
+            continue
+        cand: list[dict[str, Any]] = []
+        if isinstance(val.get("nodes"), list):
+            cand = [x for x in val["nodes"] if isinstance(x, dict)]
+        elif isinstance(val.get("edges"), list):
+            cand = [e["node"] for e in val["edges"] if isinstance(e, dict) and isinstance(e.get("node"), dict)]
+        if cand and any(c.get("name") or c.get("Name") or c.get("slug") for c in cand):
+            nodes = cand
+            if len(cand) >= 10:
+                break
+
+    if not nodes and isinstance(page_data.get("dom_characters"), list):
+        nodes = [x for x in page_data["dom_characters"] if isinstance(x, dict)]
 
     parsed: list[dict[str, Any]] = []
     for n in nodes:

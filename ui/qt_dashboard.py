@@ -963,13 +963,28 @@ class Reverse1999StudioWindow(QMainWindow):
 
         js = """
         (async () => {
+            const out = {dom_characters: []};
+            try {
+                const links = Array.from(document.querySelectorAll('a[href*="/re1999/characters/"]'));
+                const seen = new Set();
+                for (const a of links) {
+                    const href = a.getAttribute('href') || '';
+                    const slug = href.split('/re1999/characters/')[1]?.replace(/\\/+$/, '') || '';
+                    if (!slug || seen.has(slug)) continue;
+                    seen.add(slug);
+                    const name = (a.innerText || slug).trim().split('\\n')[0].trim();
+                    if (name) out.dom_characters.push({name, slug, url: a.href});
+                }
+            } catch (_) {}
             try {
                 const r = await fetch('/page-data/re1999/characters/page-data.json');
-                if (!r.ok) return JSON.stringify({error: 'HTTP ' + r.status});
-                return await r.text();
-            } catch (e) {
-                return JSON.stringify({error: String(e)});
-            }
+                if (r.ok) {
+                    const pd = await r.json();
+                    pd.dom_characters = out.dom_characters;
+                    return JSON.stringify(pd);
+                }
+            } catch (_) {}
+            return JSON.stringify(out);
         })();
         """
 
@@ -984,7 +999,11 @@ class Reverse1999StudioWindow(QMainWindow):
                 entries = parse_prydwen_characters_page_data(data)
                 store = PrydwenKnowledgeStore(ROOT_DIR / "games" / "reverse_1999" / "knowledge" / "prydwen_skills.json")
                 cnt = store.save_characters(entries)
-                self._append_log("INFO", f"Prydwen Sync: đã lưu {cnt} nhân vật vào prydwen_skills.json!")
+                if cnt == 0:
+                    keys = list((data.get("result") or {}).get("data", {}).keys())
+                    self._append_log("WARN", f"Prydwen Sync: 0 nhân vật (keys={keys}). Hãy cuộn trang nhân vật rồi thử lại.")
+                else:
+                    self._append_log("INFO", f"Prydwen Sync: đã lưu {cnt} nhân vật vào prydwen_skills.json!")
             except Exception as exc:
                 self._append_log("WARN", f"Sync Prydwen lỗi: {exc}")
 
