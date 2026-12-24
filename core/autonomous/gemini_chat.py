@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from .kornblume_db import KornblumeDB
+from .prydwen_sync import PrydwenKnowledgeStore
 from .vlm_providers import load_dotenv_if_present, resolve_gemini_model, urlopen_json_with_retry
 
 R1999_SYSTEM_INSTRUCTION = (
@@ -254,6 +255,14 @@ def build_r1999_context(prompt: str, game_dir: Path) -> str:
                     f"[Arcanist] {a.get('Name')} ({a.get('Rarity')}★ {a.get('Afflatus')}) | "
                     + " ; ".join(ins_summary)
                 )
+
+            prydwen_path = game_dir / "knowledge" / "prydwen_skills.json"
+            if prydwen_path.exists():
+                pstore = PrydwenKnowledgeStore(prydwen_path)
+                for a in matched_arcs:
+                    ps = pstore.format_for_prompt(str(a.get("Name", "")))
+                    if ps:
+                        chunks.append(ps)
 
             matched_psy = [
                 p for p in db.psychubes if p.get("Name") and str(p["Name"]).lower() in low

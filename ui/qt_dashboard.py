@@ -451,6 +451,11 @@ class Reverse1999StudioWindow(QMainWindow):
         btn_pop = QPushButton("↗ Pop-out")
         btn_pop.clicked.connect(lambda: open_web_app_window(self.web_url_edit.text()))
         url_row.addWidget(btn_pop)
+        btn_sync_pw = QPushButton("📥 Sync Prydwen")
+        btn_sync_pw.setObjectName("GoldButton")
+        btn_sync_pw.setToolTip("Cào dữ liệu nhân vật & skill mới nhất từ Prydwen.gg đang mở vào DB cục bộ")
+        btn_sync_pw.clicked.connect(self._sync_prydwen_from_webview)
+        url_row.addWidget(btn_sync_pw)
         bl.addLayout(url_row)
         lay.addWidget(bar)
 
@@ -880,7 +885,10 @@ class Reverse1999StudioWindow(QMainWindow):
         self.ap_replay_cb.setChecked(True)
         self.ap_guard_cb = QCheckBox("Chặn Clear Drop")
         self.ap_guard_cb.setChecked(True)
-        for cb in (self.ap_live_click, self.ap_replay_cb, self.ap_guard_cb):
+        self.ap_vlm_cb = QCheckBox("VLM Gỡ Kẹt")
+        self.ap_vlm_cb.setChecked(True)
+        self.ap_vlm_cb.setToolTip("Tự hỏi Gemini Vision nếu kẹt ở màn hình lạ >= 3 nhịp")
+        for cb in (self.ap_live_click, self.ap_replay_cb, self.ap_guard_cb, self.ap_vlm_cb):
             r3.addWidget(cb)
         cl.addLayout(r3)
 
@@ -899,6 +907,11 @@ class Reverse1999StudioWindow(QMainWindow):
         self.btn_ap_stop.clicked.connect(self._stop_autoplay)
         b_row.addWidget(self.btn_ap_stop)
         cl.addLayout(b_row)
+
+        btn_learn_vid = QPushButton("🎬 Học Dataset từ Video / YouTube & Train Policy")
+        btn_learn_vid.setToolTip("Phân tích clip .mp4 hoặc link YouTube Reverse: 1999 để tạo dataset & train ActionPolicyNN")
+        btn_learn_vid.clicked.connect(self._learn_from_video_or_youtube)
+        cl.addWidget(btn_learn_vid)
 
         self.ap_status_lbl = QLabel("Trạng thái: IDLE  |  Lượt: 0/5  |  Màn hình: -")
         self.ap_status_lbl.setObjectName("MutedText")
@@ -932,10 +945,101 @@ class Reverse1999StudioWindow(QMainWindow):
             dry_run=not self.ap_live_click.isChecked(),
             auto_replay=self.ap_replay_cb.isChecked(),
             stop_on_currency_guard=self.ap_guard_cb.isChecked(),
+            use_vlm_fallback=self.ap_vlm_cb.isChecked(),
             background_input=False,
             restore_cursor=False,
         )
         self.auto_player.start(cfg)
+
+    def _sync_prydwen_from_webview(self) -> None:
+        if self.web_view is None:
+            self._append_log("WARN", "Cần PySide6 WebEngine để Sync Prydwen trực tiếp.")
+            return
+        cur_url = self.web_view.url().toString()
+        if "prydwen.gg" not in cur_url:
+            self.web_view.setUrl(QUrl("https://www.prydwen.gg/re1999/characters"))
+            self._append_log("INFO", "Đang mở Prydwen.gg... hãy bấm lại '📥 Sync Prydwen' sau khi trang tải xong.")
+            return
+
+        js = """
+        (async () => {
+            try {
+                const r = await fetch('/page-data/re1999/characters/page-data.json');
+                if (!r.ok) return JSON.stringify({error: 'HTTP ' + r.status});
+                return await r.text();
+            } catch (e) {
+                return JSON.stringify({error: String(e)});
+            }
+        })();
+        """
+
+        def _on_js_done(raw: Any) -> None:
+            try:
+                from core.autonomous.prydwen_sync import PrydwenKnowledgeStore, parse_prydwen_characters_page_data
+
+                data = json.loads(str(raw or "{}"))
+                if data.get("error"):
+                    self._append_log("WARN", f"Sync Prydwen lỗi: {data['error']}")
+                    return
+                entries = parse_prydwen_characters_page_data(data)
+                store = PrydwenKnowledgeStore(ROOT_DIR / "games" / "reverse_1999" / "knowledge" / "prydwen_skills.json")
+                cnt = store.save_characters(entries)
+                self._append_log("INFO", f"Prydwen Sync: đã lưu {cnt} nhân vật vào prydwen_skills.json!")
+            except Exception as exc:
+                self._append_log("WARN", f"Sync Prydwen lỗi: {exc}")
+
+        self.web_view.page().runJavaScript(js, _on_js_done)
+
+    def _learn_from_video_or_youtube(self) -> None:
+        choice, ok = QInputDialog.getItem(
+            self,
+            "Học Dataset Gameplay",
+            "Chọn nguồn video để phân tích & train ActionPolicyNN:",
+            ["YouTube URL (Gemini phân tích)", "File Video (.mp4 / .webm) trên máy"],
+            0,
+            False,
+        )
+        if not ok:
+            return
+        ds_path = ROOT_DIR / "games" / "reverse_1999" / "knowledge" / "combat_dataset.jsonl"
+        nn_path = ROOT_DIR / "games" / "reverse_1999" / "knowledge" / "action_policy_nn.json"
+
+        if choice.startswith("YouTube"):
+            url, ok_u = QInputDialog.getText(self, "YouTube URL", "Dán link YouTube gameplay Reverse: 1999:")
+            if not ok_u or not url.strip():
+                return
+
+            def _yt_worker() -> None:
+                try:
+                    from core.autonomous.video_dataset import analyze_youtube_url_with_gemini, train_policy_from_dataset
+
+                    self._append_log("INFO", f"Đang phân tích video YouTube qua Gemini: {url.strip()} ...")
+                    added = analyze_youtube_url_with_gemini(url.strip(), ds_path)
+                    trained, _ = train_policy_from_dataset(ds_path, nn_path)
+                    self._append_log("INFO", f"Hoàn tất YouTube! Thêm {added} mẫu, đã train {trained} bước vào action_policy_nn.json.")
+                except Exception as exc:
+                    self._append_log("ERROR", f"Lỗi phân tích YouTube: {exc}")
+
+            threading.Thread(target=_yt_worker, daemon=True).start()
+        else:
+            f_path, _ = QFileDialog.getOpenFileName(
+                self, "Chọn video gameplay Reverse: 1999", str(self._get_recordings_dir()), "Videos (*.mp4 *.webm *.mkv)"
+            )
+            if not f_path:
+                return
+
+            def _vid_worker() -> None:
+                try:
+                    from core.autonomous.video_dataset import analyze_local_video, train_policy_from_dataset
+
+                    self._append_log("INFO", f"Đang trích xuất frame & OCR từ {Path(f_path).name} ...")
+                    added = analyze_local_video(Path(f_path), ds_path)
+                    trained, _ = train_policy_from_dataset(ds_path, nn_path)
+                    self._append_log("INFO", f"Hoàn tất Video! Thêm {added} mẫu, đã train {trained} bước vào action_policy_nn.json.")
+                except Exception as exc:
+                    self._append_log("ERROR", f"Lỗi phân tích Video: {exc}")
+
+            threading.Thread(target=_vid_worker, daemon=True).start()
 
     def _pause_autoplay(self) -> None:
         self.auto_player.toggle_pause()

@@ -294,3 +294,79 @@ def test_skill_rotation_solver_same_turn_charge_to_burst_and_rng_merge() -> None
     plan_b = solve_bloodtithe_rotation(hand_b, action_points=2, team_hp_ratio=0.85, state=st_b)
     assert all(a.slots != (0,) for a in plan_b)  # Carry Ult strictly held
     assert any(a.action_type == "merge_cards" and a.slots == (1, 2) for a in plan_b)
+
+
+def test_combat_choice_modal_prydwen_store_and_video_training(monkeypatch, tmp_path) -> None:
+    import json as _json
+    from core.autonomous.prydwen_sync import PrydwenKnowledgeStore, parse_prydwen_characters_page_data
+    from core.autonomous.video_dataset import analyze_youtube_url_with_gemini, train_policy_from_dataset
+
+    # 1. Versatile / Choice modal handling
+    cfg = AutoPlayConfig(mode="bloodtithe")
+    d_choice = classify_screen_and_decide(
+        [((420, 200, 860, 240), "Select an option", 0.96)],
+        cfg,
+        runs_done=0,
+    )
+    assert d_choice.screen_state == "combat_choice"
+    assert d_choice.action == "click"
+
+    # 2. Prydwen page-data parser & store
+    fake_page_data = {
+        "result": {
+            "data": {
+                "allContentfulCharacter": {
+                    "nodes": [
+                        {
+                            "name": "Nautika",
+                            "rarity": 6,
+                            "afflatus": "Spirit",
+                            "role": ["DPS", "Bloodtithe"],
+                            "skill1": {"name": "HP Strike", "type": "Attack", "description": "Sacrifices HP for Spirit DMG."},
+                        }
+                    ]
+                }
+            }
+        }
+    }
+    entries = parse_prydwen_characters_page_data(fake_page_data)
+    assert len(entries) == 1
+    store = PrydwenKnowledgeStore(tmp_path / "prydwen_skills.json")
+    assert store.save_characters(entries) == 1
+    assert "Sacrifices HP" in store.format_for_prompt("Nautika")
+
+    # 3. YouTube Gemini analyzer (mocked) + ActionPolicyNN training
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
+    monkeypatch.setattr(
+        "core.autonomous.video_dataset.urlopen_json_with_retry",
+        lambda req, timeout_sec=90.0: {
+            "candidates": [
+                {
+                    "content": {
+                        "parts": [
+                            {
+                                "text": _json.dumps(
+                                    [
+                                        {
+                                            "screen_state": "combat",
+                                            "action": "click",
+                                            "target_xy": [540, 620],
+                                            "label": "Semmelweis-S2",
+                                            "reason": "Buff before burst",
+                                        }
+                                    ]
+                                )
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+    )
+    ds_path = tmp_path / "combat_dataset.jsonl"
+    nn_path = tmp_path / "action_policy_nn.json"
+    added = analyze_youtube_url_with_gemini("https://www.youtube.com/watch?v=dQw4w9WgXcQ", ds_path)
+    assert added == 1
+    trained, out_model = train_policy_from_dataset(ds_path, nn_path, epochs=2)
+    assert trained == 2
+    assert out_model.exists()

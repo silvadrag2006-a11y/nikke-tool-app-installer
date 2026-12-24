@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import threading
 import time
@@ -40,6 +41,16 @@ TARGET_PROMPT_KEYWORDS = (
     "choose target",
     "tap to select",
 )
+CHOICE_MODAL_KEYWORDS = (
+    "select an option",
+    "choose an option",
+    "select an incantation",
+    "choose an incantation",
+    "versatile",
+    "choose one",
+    "confirm selection",
+)
+CHOICE_POINTS_1280: tuple[tuple[int, int], ...] = ((460, 360), (820, 360))
 
 GUARD_KEYWORDS = (
     "clear drop",
@@ -62,6 +73,7 @@ class AutoPlayConfig:
     auto_replay: bool = True
     stop_on_defeat: bool = True
     stop_on_currency_guard: bool = True
+    use_vlm_fallback: bool = True
     background_input: bool = False
     restore_cursor: bool = False
 
@@ -223,6 +235,26 @@ def classify_screen_and_decide(
             target_xy=xy,
             label=f"Target-{side}",
             reason=f"Chọn mục tiêu ({side}) cho chiêu vừa bấm",
+        )
+
+    # 5b. Versatile Incantation / Skill Mode Choice Modal
+    if any(ck in joined for ck in CHOICE_MODAL_KEYWORDS):
+        hit_confirm = _find_keyword_box(boxes, ("confirm", "ok", "select"))
+        if hit_confirm and hit_confirm[1][1] >= 480:
+            return AutoPlayDecision(
+                "combat_choice",
+                "click",
+                target_xy=hit_confirm[1],
+                label="Confirm-Choice",
+                reason="Xác nhận lựa chọn kiểu đánh / Versatile",
+            )
+        idx = 1 if (bloodtithe_state is not None and bloodtithe_state.ratio >= 0.85) else 0
+        return AutoPlayDecision(
+            "combat_choice",
+            "click",
+            target_xy=CHOICE_POINTS_1280[idx],
+            label=f"Choice-{idx + 1}",
+            reason="Chọn nhánh kỹ năng (Versatile / Channel)",
         )
 
     # 6. Combat screen
@@ -415,6 +447,8 @@ class Reverse1999AutoPlayer:
         prev_hand_crop: np.ndarray | None = None
         pending_target_side: str | None = None
         target_retry_idx = 0
+        unknown_streak = 0
+        vlm_provider: Any = None
         bt_state = BloodtitheState()
 
         while not self._stop_ev.is_set():
@@ -476,8 +510,55 @@ class Reverse1999AutoPlayer:
                 # Count a completed run once when entering victory from non-victory
                 if decision.screen_state == "victory" and prev_screen != "victory":
                     self._runs_done += 1
+                    bt_state = BloodtitheState()
                 prev_screen = decision.screen_state
                 self._last_screen = decision.screen_state
+
+                if decision.screen_state == "unknown":
+                    unknown_streak += 1
+                else:
+                    unknown_streak = 0
+
+                # Gemini Vision Fallback when stuck on an unrecognized modal/screen >= 3 ticks
+                if (
+                    decision.screen_state == "unknown"
+                    and unknown_streak >= 3
+                    and self.config.use_vlm_fallback
+                    and os.environ.get("GEMINI_API_KEY", "").strip()
+                ):
+                    try:
+                        from .vlm_providers import GeminiVisionProvider, load_dotenv_if_present
+
+                        load_dotenv_if_present()
+                        if vlm_provider is None:
+                            vlm_provider = GeminiVisionProvider()
+                        analysis = vlm_provider.analyze_screen(norm, [t for _, t, _ in boxes], [])
+                        safe_hs = [
+                            hs
+                            for hs in analysis.hotspots
+                            if self.safety_guard.assess(
+                                text=hs.label,
+                                semantic_role=hs.semantic_role,
+                                screen_type=analysis.screen_type,
+                                box_norm=list(hs.box_norm),
+                                analyzer_risk=hs.risk_level,
+                            ).level
+                            == "safe"
+                        ]
+                        if safe_hs:
+                            hs = safe_hs[0]
+                            cx = int(((hs.box_norm[0] + hs.box_norm[2]) / 2.0) * 1280)
+                            cy = int(((hs.box_norm[1] + hs.box_norm[3]) / 2.0) * 720)
+                            decision = AutoPlayDecision(
+                                "vlm_fallback",
+                                "click",
+                                target_xy=(cx, cy),
+                                label=hs.label or "VLM-Safe",
+                                reason=f"Gemini Vision gỡ kẹt ({analysis.screen_id})",
+                            )
+                            unknown_streak = 0
+                    except Exception as vlm_exc:
+                        self._emit_log("WARN", f"VLM fallback lỗi: {vlm_exc}")
 
                 if decision.action == "halt":
                     self._emit_status("SAFE_HALTED")

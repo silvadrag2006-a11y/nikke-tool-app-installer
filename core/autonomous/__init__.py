@@ -21,6 +21,8 @@ from .team_advisor import CharacterEntry, TeamAdvisor, TeamComp, TeamRecommendat
 from .auto_player import AutoPlayConfig, AutoPlayDecision, Reverse1999AutoPlayer, classify_screen_and_decide
 from .card_battle_ai import BloodtitheState, CardBattleAI, IncantationCard, PlannedCardAction
 from .skill_rotation import load_skill_knowledge, resolve_skill_spec, solve_bloodtithe_rotation
+from .prydwen_sync import PrydwenKnowledgeStore, parse_prydwen_characters_page_data
+from .video_dataset import analyze_local_video, analyze_youtube_url_with_gemini, train_policy_from_dataset
 from .card_vision import detect_hand_cards, estimate_team_hp_ratio, is_auto_active, slot_center_xy
 from .session_guard import SafeHotkeyRegistry, SessionGuard, SessionGuardConfig
 from .action_policy_nn import ActionPolicyNN, extract_hotspot_features
