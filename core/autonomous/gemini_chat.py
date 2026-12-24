@@ -30,6 +30,7 @@ R1999_SYSTEM_INSTRUCTION = (
     "- Nếu trong ngữ cảnh có [LOCAL KORNBLUME DB] hoặc [MY ROSTER], hãy ưu tiên dùng số liệu chính xác đó.\n"
     "- Khi cần thông tin meta/tier list/skill/patch mới (Global hoặc CN) mà DB cục bộ chưa có, "
     "hãy dùng công cụ Google Search (ưu tiên Prydwen.gg/re1999, Reverse: 1999 Wiki, Kornblume).\n"
+    "- TUYỆT ĐỐI KHÔNG tự bịa (hallucinate) bộ kỹ năng, vai trò (DPS/Healer/Shield) hoặc hệ số nếu không có trong DB cục bộ hay kết quả Google Search thực tế; nếu thiếu dữ liệu, phải nói rõ chưa tra được.\n"
     "- Trả lời bằng tiếng Việt rõ ràng, súc tích, có cấu trúc gạch đầu dòng dễ đọc."
 )
 
@@ -239,7 +240,7 @@ def build_r1999_context(prompt: str, game_dir: Path) -> str:
                         matched_arcs.append(a)
                 elif name.lower() in low:
                     matched_arcs.append(a)
-                if len(matched_arcs) >= 4:
+                if len(matched_arcs) >= 8:
                     break
 
             for a in matched_arcs:
@@ -380,6 +381,7 @@ def send_gemini_chat(
 
     resp: dict[str, Any] | None = None
     used_model = primary_model
+    used_search = False
     last_err = ""
 
     for search_on in search_modes:
@@ -403,6 +405,7 @@ def send_gemini_chat(
             try:
                 resp = urlopen_json_with_retry(req, timeout_sec=timeout_sec)
                 used_model = mid
+                used_search = search_on
                 break
             except urllib.error.HTTPError as exc:
                 last_err = _extract_http_error_detail(exc)
@@ -424,6 +427,11 @@ def send_gemini_chat(
     reply_text = "\n".join(str(p.get("text", "")) for p in parts if p.get("text")).strip()
     if not reply_text:
         reply_text = "(Không có nội dung phản hồi)"
+    if use_web_search and not used_search:
+        reply_text = (
+            "> ⚠️ **Lưu ý:** Google Web Search bị giới hạn quota (429) ở lượt này nên câu trả lời chỉ dựa vào trí nhớ model, có thể chưa chính xác cho chi tiết skill mới.\n\n"
+            + reply_text
+        )
 
     um = resp.get("usageMetadata") or {}
     sources: list[tuple[str, str]] = []
