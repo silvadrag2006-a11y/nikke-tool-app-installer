@@ -7,10 +7,13 @@ import hashlib
 import json
 import os
 import re
+import sys
 from collections import Counter
 from multiprocessing import Pool
 from pathlib import Path
 from typing import Any
+
+csv.field_size_limit(min(sys.maxsize, 10_000_000))
 
 from rapidfuzz import fuzz, process
 

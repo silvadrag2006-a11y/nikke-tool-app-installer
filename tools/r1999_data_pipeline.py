@@ -9,8 +9,11 @@ import os
 import re
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
+
+csv.field_size_limit(min(sys.maxsize, 10_000_000))
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(ROOT_DIR) not in sys.path:
@@ -134,6 +137,7 @@ def fetch_youtube_transcripts(
                             fetched += 1
                 except Exception:
                     continue
+                time.sleep(0.4)
 
     with csv_path.open(mode="w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fieldnames)
