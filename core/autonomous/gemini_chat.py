@@ -34,22 +34,49 @@ R1999_SYSTEM_INSTRUCTION = (
 )
 
 CHAT_MODEL_OPTIONS: tuple[str, ...] = (
-    "gemini-2.5-flash",
-    "3.5-flash-lite",
-    "3.6-flash",
-    "3.8-flash",
-    "hydrogen",
-    "neon",
-    "argon",
-    "carbon",
-    "gemini-2.5-pro",
+    "gemini-2.5-flash [Free/Paid]",
+    "gemini-2.5-flash-lite [Free/Paid]",
+    "gemini-3.5-flash-lite [Free/Paid]",
+    "gemini-3.5-flash [Free/Paid]",
+    "gemini-3.6-flash [Free/Paid]",
+    "gemini-3.8-flash [Free/Paid]",
+    "gemini-4-hydrogen [Paid Tier 1+]",
+    "gemini-4-neon [Paid Tier 1+]",
+    "gemini-4-argon [Paid Tier 1+]",
+    "gemini-4-carbon [Paid Tier 1+]",
 )
 
 FALLBACK_CHAT_MODELS: tuple[str, ...] = (
     "gemini-2.5-flash",
     "gemini-2.5-flash-lite",
-    "gemini-2.0-flash",
+    "gemini-3.5-flash-lite",
 )
+
+
+def normalize_chat_model_choice(choice: str) -> str:
+    """Strip display tier label like ' [Free/Paid]' and resolve preset alias."""
+    clean = re.sub(r"\s*\[[^\]]+\]\s*$", "", (choice or "").strip())
+    return resolve_gemini_model(clean)
+
+
+def list_available_gemini_models(timeout_sec: float = 15.0) -> list[str]:
+    """Query Gemini API `v1beta/models` for generateContent-capable models on the active key."""
+    load_dotenv_if_present()
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("Thiếu GEMINI_API_KEY trong file .env")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key={api_key}"
+    req = urllib.request.Request(url, method="GET")
+    data = urlopen_json_with_retry(req, timeout_sec=timeout_sec)
+    out: list[str] = []
+    for m in data.get("models") or []:
+        methods = m.get("supportedGenerationMethods") or []
+        if "generateContent" not in methods:
+            continue
+        name = str(m.get("name", "")).removeprefix("models/").strip()
+        if name and name not in out:
+            out.append(name)
+    return out
 
 MAX_INLINE_BYTES = 18 * 1024 * 1024
 TEXT_ATTACHMENT_EXTS = {
@@ -322,7 +349,7 @@ def send_gemini_chat(
     if not api_key:
         raise RuntimeError("Thiếu GEMINI_API_KEY trong file .env")
 
-    primary_model = resolve_gemini_model(model)
+    primary_model = normalize_chat_model_choice(model)
     contents: list[dict[str, Any]] = []
 
     recent = messages[-16:]

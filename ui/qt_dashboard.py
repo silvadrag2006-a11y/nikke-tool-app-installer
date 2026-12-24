@@ -68,7 +68,13 @@ if str(ROOT_DIR) not in sys.path:
 
 from core.autonomous import KornblumeDB
 from core.autonomous.auto_player import AutoPlayConfig, Reverse1999AutoPlayer
-from core.autonomous.gemini_chat import CHAT_MODEL_OPTIONS, ChatReply, GeminiChatStore, send_gemini_chat
+from core.autonomous.gemini_chat import (
+    CHAT_MODEL_OPTIONS,
+    ChatReply,
+    GeminiChatStore,
+    list_available_gemini_models,
+    send_gemini_chat,
+)
 from core.autonomous.passive_observer import PassiveRosterObserver
 from core.capture.recorder import GameRecorder
 from core.capture.window_capture import WindowCapturer, find_window, get_window_geometry
@@ -546,9 +552,16 @@ class Reverse1999StudioWindow(QMainWindow):
         tl.addWidget(QLabel("Model:"))
         self.chat_model = QComboBox()
         self.chat_model.setEditable(True)
+        self.chat_model.setMinimumWidth(210)
         self.chat_model.addItems(list(CHAT_MODEL_OPTIONS))
         self.chat_model.currentTextChanged.connect(self._on_chat_model_changed)
         tl.addWidget(self.chat_model)
+
+        btn_refresh_models = QPushButton("🔄")
+        btn_refresh_models.setFixedWidth(30)
+        btn_refresh_models.setToolTip("Lấy danh sách model thực tế mà API key của bạn đang hỗ trợ")
+        btn_refresh_models.clicked.connect(self._refresh_chat_models)
+        tl.addWidget(btn_refresh_models)
 
         self.chat_web_cb = QCheckBox("🌐 Web Search")
         self.chat_web_cb.setChecked(True)
@@ -1693,11 +1706,165 @@ class Reverse1999StudioWindow(QMainWindow):
         self._refresh_chat_list(select_first=True)
 
     @staticmethod
-    def _md_to_html(text: str) -> str:
+    def _inline_md(text: str) -> str:
         esc = html.escape(text)
-        esc = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc)
-        esc = re.sub(r"`([^`]+)`", r"<code style='background:#1E2129;color:#E5C158;padding:1px 4px;'>\1</code>", esc)
-        return esc.replace("\n", "<br>")
+        esc = re.sub(
+            r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
+            r"<a href='\2' style='color:#60A5FA;text-decoration:underline;'>\1</a>",
+            esc,
+        )
+        esc = re.sub(
+            r"`([^`]+)`",
+            r"<code style='background:#1E2129;color:#E5C158;padding:1px 5px;border-radius:3px;font-family:Consolas,monospace;'>\1</code>",
+            esc,
+        )
+        esc = re.sub(r"\*\*(.+?)\*\*", r"<b style='color:#F3EAD8;'>\1</b>", esc)
+        esc = re.sub(r"(?<!\*)\*([^*]+?)\*(?!\*)", r"<i>\1</i>", esc)
+        return esc
+
+    @classmethod
+    def _md_to_html(cls, text: str) -> str:
+        lines = (text or "").replace("\r\n", "\n").split("\n")
+        out: list[str] = []
+        in_code = False
+        code_buf: list[str] = []
+        list_mode: str | None = None
+        table_rows: list[list[str]] = []
+
+        def _flush_list() -> None:
+            nonlocal list_mode
+            if list_mode:
+                out.append(f"</{list_mode}>")
+                list_mode = None
+
+        def _flush_table() -> None:
+            nonlocal table_rows
+            if not table_rows:
+                return
+            out.append(
+                "<table style='border-collapse:collapse;margin:6px 0;width:100%;font-size:12px;'>"
+            )
+            for r_idx, row in enumerate(table_rows):
+                if r_idx == 1 and all(re.fullmatch(r":?-{2,}:?", c) for c in row):
+                    continue
+                tag = "th" if r_idx == 0 else "td"
+                bg = "#26231B" if r_idx == 0 else ("#14171E" if r_idx % 2 == 1 else "#101319")
+                fg = "#E5C158" if r_idx == 0 else "#E2DDD5"
+                cells = "".join(
+                    f"<{tag} style='border:1px solid #3A362E;padding:4px 8px;background:{bg};color:{fg};text-align:left;'>"
+                    f"{cls._inline_md(c)}</{tag}>"
+                    for c in row
+                )
+                out.append(f"<tr>{cells}</tr>")
+            out.append("</table>")
+            table_rows = []
+
+        for raw in lines:
+            stripped = raw.strip()
+            if stripped.startswith("```"):
+                _flush_list()
+                _flush_table()
+                if not in_code:
+                    in_code = True
+                    code_buf = []
+                else:
+                    code_html = html.escape("\n".join(code_buf))
+                    out.append(
+                        "<pre style='background:#0E1117;border:1px solid #3A362E;border-radius:5px;"
+                        "padding:8px;color:#E5C158;font-family:Consolas,monospace;font-size:12px;"
+                        f"white-space:pre-wrap;margin:6px 0;'>{code_html}</pre>"
+                    )
+                    in_code = False
+                continue
+
+            if in_code:
+                code_buf.append(raw)
+                continue
+
+            if stripped.startswith("|") and "|" in stripped[1:]:
+                _flush_list()
+                cells = [c.strip() for c in stripped.strip("|").split("|")]
+                table_rows.append(cells)
+                continue
+            _flush_table()
+
+            if not stripped:
+                _flush_list()
+                out.append("<div style='height:5px;'></div>")
+                continue
+
+            if re.fullmatch(r"[-*_]{3,}", stripped):
+                _flush_list()
+                out.append("<hr style='border:0;border-top:1px solid #3A362E;margin:6px 0;'>")
+                continue
+
+            hm = re.match(r"^(#{1,3})\s+(.+)$", stripped)
+            if hm:
+                _flush_list()
+                lvl = len(hm.group(1))
+                sz = {1: "16px", 2: "14px", 3: "13px"}[lvl]
+                out.append(
+                    f"<div style='color:#E5C158;font-weight:bold;font-size:{sz};margin:6px 0 3px 0;'>"
+                    f"{cls._inline_md(hm.group(2))}</div>"
+                )
+                continue
+
+            if stripped.startswith(">"):
+                _flush_list()
+                qtxt = stripped.lstrip(">").strip()
+                out.append(
+                    "<div style='border-left:3px solid #C5A059;padding-left:8px;color:#B8B0A0;"
+                    f"margin:4px 0;'>{cls._inline_md(qtxt)}</div>"
+                )
+                continue
+
+            bm = re.match(r"^[-*•]\s+(.+)$", stripped)
+            if bm:
+                if list_mode != "ul":
+                    _flush_list()
+                    list_mode = "ul"
+                    out.append("<ul style='margin:3px 0 3px 18px;padding:0;'>")
+                out.append(f"<li style='margin:2px 0;'>{cls._inline_md(bm.group(1))}</li>")
+                continue
+
+            nm = re.match(r"^\d+[.)]\s+(.+)$", stripped)
+            if nm:
+                if list_mode != "ol":
+                    _flush_list()
+                    list_mode = "ol"
+                    out.append("<ol style='margin:3px 0 3px 18px;padding:0;'>")
+                out.append(f"<li style='margin:2px 0;'>{cls._inline_md(nm.group(1))}</li>")
+                continue
+
+            _flush_list()
+            out.append(f"<div style='margin:2px 0;'>{cls._inline_md(stripped)}</div>")
+
+        _flush_list()
+        _flush_table()
+        if in_code and code_buf:
+            out.append(
+                "<pre style='background:#0E1117;border:1px solid #3A362E;padding:8px;color:#E5C158;'>"
+                f"{html.escape(chr(10).join(code_buf))}</pre>"
+            )
+        return "".join(out)
+
+    def _refresh_chat_models(self) -> None:
+        try:
+            live = list_available_gemini_models()
+            if not live:
+                self._append_log("WARN", "Gemini API không trả về model nào.")
+                return
+            cur = self.chat_model.currentText().strip()
+            merged = list(CHAT_MODEL_OPTIONS) + [m for m in live if m not in CHAT_MODEL_OPTIONS]
+            self.chat_model.blockSignals(True)
+            self.chat_model.clear()
+            self.chat_model.addItems(merged)
+            if cur:
+                self.chat_model.setCurrentText(cur)
+            self.chat_model.blockSignals(False)
+            self._append_log("INFO", f"Gemini API: đã quét {len(live)} model khả dụng trên key của bạn.")
+        except Exception as exc:
+            self._append_log("WARN", f"Không quét được model từ API: {exc}")
 
     def _render_chat_session(self) -> None:
         if not self._active_chat_id:

@@ -263,3 +263,44 @@ def test_send_gemini_chat_attachments_and_429_fallback(monkeypatch, tmp_path: Pa
     parts = captured_bodies[1]["contents"][0]["parts"]
     assert any("inlineData" in p and p["inlineData"]["mimeType"] == "image/png" for p in parts)
     assert any("Team Bloodtithe notes" in p.get("text", "") for p in parts)
+
+
+def test_model_catalog_normalization_and_list_models(monkeypatch) -> None:
+    from core.autonomous.gemini_chat import list_available_gemini_models, normalize_chat_model_choice
+
+    assert normalize_chat_model_choice("gemini-2.5-flash [Free/Paid]") == "gemini-2.5-flash"
+    assert normalize_chat_model_choice("gemini-4-hydrogen [Paid Tier 1+]") == "gemini-4-hydrogen"
+    assert normalize_chat_model_choice("hydrogen") == "gemini-4-hydrogen"
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-123")
+    monkeypatch.setattr(
+        "core.autonomous.gemini_chat.urlopen_json_with_retry",
+        lambda req, timeout_sec=15.0: {
+            "models": [
+                {"name": "models/gemini-2.5-flash", "supportedGenerationMethods": ["generateContent"]},
+                {"name": "models/gemini-4-hydrogen", "supportedGenerationMethods": ["generateContent"]},
+                {"name": "models/embedding-001", "supportedGenerationMethods": ["embedContent"]},
+            ]
+        },
+    )
+    models = list_available_gemini_models()
+    assert models == ["gemini-2.5-flash", "gemini-4-hydrogen"]
+
+
+def test_markdown_to_html_rendering() -> None:
+    from ui.qt_dashboard import Reverse1999StudioWindow
+
+    md = (
+        "## Đội hình Bloodtithe\n"
+        "- **Nautika**: DPS chính\n"
+        "> Lưu ý HP\n\n"
+        "| Nhân vật | Vai trò |\n"
+        "| --- | --- |\n"
+        "| Semmelweis | Support |\n"
+        "```python\nprint('ok')\n```"
+    )
+    out = Reverse1999StudioWindow._md_to_html(md)
+    assert "Đội hình Bloodtithe" in out
+    assert "<ul" in out and "<li" in out
+    assert "<table" in out and "<th" in out and "<td" in out
+    assert "<pre" in out and "print(&#x27;ok&#x27;)" in out
