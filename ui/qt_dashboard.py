@@ -963,17 +963,19 @@ class Reverse1999StudioWindow(QMainWindow):
 
         js = """
         (async () => {
-            const out = {dom_characters: []};
+            const out = {dom_characters: [], url: location.href};
             try {
                 const links = Array.from(document.querySelectorAll('a[href*="/re1999/characters/"]'));
                 const seen = new Set();
                 for (const a of links) {
                     const href = a.getAttribute('href') || '';
-                    const slug = href.split('/re1999/characters/')[1]?.replace(/\\/+$/, '') || '';
+                    const slug = (href.split('/re1999/characters/')[1] || '').replace(/\\/+$/, '').split('?')[0];
                     if (!slug || seen.has(slug)) continue;
                     seen.add(slug);
-                    const name = (a.innerText || slug).trim().split('\\n')[0].trim();
-                    if (name) out.dom_characters.push({name, slug, url: a.href});
+                    const img = a.querySelector('img');
+                    const rawTxt = (a.innerText || a.textContent || (img ? img.alt : '') || slug).trim();
+                    const name = rawTxt.split('\\n')[0].trim() || slug;
+                    out.dom_characters.push({name, slug, url: a.href});
                 }
             } catch (_) {}
             try {
