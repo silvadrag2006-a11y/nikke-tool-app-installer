@@ -19,7 +19,7 @@ from .vlm_providers import (
 from .economy_planner import ActivitySpec, DailyPlan, EconomyPlanner, PlanStep
 from .team_advisor import CharacterEntry, TeamAdvisor, TeamComp, TeamRecommendation
 from .auto_player import AutoPlayConfig, AutoPlayDecision, Reverse1999AutoPlayer, classify_screen_and_decide
-from .card_battle_ai import CardBattleAI, IncantationCard, PlannedCardAction
+from .card_battle_ai import BloodtitheState, CardBattleAI, IncantationCard, PlannedCardAction
 from .card_vision import detect_hand_cards, estimate_team_hp_ratio, is_auto_active, slot_center_xy
 from .session_guard import SafeHotkeyRegistry, SessionGuard, SessionGuardConfig
 from .action_policy_nn import ActionPolicyNN, extract_hotspot_features

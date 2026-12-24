@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import threading
 import time
 from dataclasses import dataclass
@@ -13,7 +14,7 @@ import numpy as np
 
 from core.vision.matcher import frame_diff_ratio
 
-from .card_battle_ai import CardBattleAI, IncantationCard
+from .card_battle_ai import BloodtitheState, CardBattleAI, IncantationCard
 from .card_vision import detect_hand_cards, estimate_team_hp_ratio, is_auto_active, slot_center_xy
 from .safety_guard import SafetyGuard
 
@@ -54,7 +55,7 @@ GUARD_KEYWORDS = (
 
 @dataclass
 class AutoPlayConfig:
-    mode: str = "smart_battle"  # smart_battle | auto_replay_only
+    mode: str = "smart_battle"  # smart_battle | bloodtithe | auto_replay_only
     max_runs: int = 5
     interval_sec: float = 1.2
     dry_run: bool = True
@@ -103,6 +104,34 @@ def _find_keyword_box(
     return None
 
 
+def sense_bloodtithe_state(
+    boxes: list[OcrBox],
+    prev: BloodtitheState | None = None,
+) -> BloodtitheState:
+    """Update Bloodtithe points, round number, and buff state from combat OCR lines."""
+    st = BloodtitheState(
+        bloodtithe_points=prev.bloodtithe_points if prev else 0,
+        max_bloodtithe=prev.max_bloodtithe if prev else 64,
+        buff_ready=prev.buff_ready if prev else False,
+        round_num=prev.round_num if prev else 1,
+    )
+    joined = " | ".join(t.strip().lower() for _, t, _ in boxes if t.strip())
+    m_round = re.search(r"round\s*(\d+)", joined)
+    if m_round:
+        r_val = int(m_round.group(1))
+        if r_val != st.round_num:
+            st.round_num = r_val
+    m_gauge = re.search(r"\b(\d{1,2})\s*/\s*(64|60|50)\b", joined)
+    if m_gauge:
+        st.bloodtithe_points = int(m_gauge.group(1))
+        st.max_bloodtithe = int(m_gauge.group(2))
+    elif "bloodtithe" in joined or "chalice" in joined:
+        nums = [int(x) for x in re.findall(r"\b(\d{1,2})\b", joined) if 0 <= int(x) <= 64]
+        if nums:
+            st.bloodtithe_points = max(nums)
+    return st
+
+
 def classify_screen_and_decide(
     boxes: list[OcrBox],
     config: AutoPlayConfig,
@@ -111,6 +140,7 @@ def classify_screen_and_decide(
     battle_ai: CardBattleAI | None = None,
     norm_bgr: np.ndarray | None = None,
     pending_target_side: str | None = None,
+    bloodtithe_state: BloodtitheState | None = None,
 ) -> AutoPlayDecision:
     """Pure decision function: classify a 1280x720 OCR frame and pick the next safe action."""
     joined = " | ".join(t.strip().lower() for _, t, _ in boxes if t.strip())
@@ -197,13 +227,14 @@ def classify_screen_and_decide(
 
     # 6. Combat screen
     if any(k in joined for k in ("round", "auto", "moxie", "ap")):
-        hit_auto = _find_keyword_box(boxes, ("auto",), max_y=140)
-        if hit_auto and "manual" not in joined and hit_auto[1][0] >= 900:
-            if norm_bgr is not None and is_auto_active(norm_bgr, hit_auto[2]):
-                return AutoPlayDecision("combat", "wait", reason="Auto in-game đang BẬT — chờ hết lượt")
-            return AutoPlayDecision("combat", "click", hit_auto[1], "Auto", "Bật Auto in-game")
+        if config.mode != "bloodtithe":
+            hit_auto = _find_keyword_box(boxes, ("auto",), max_y=140)
+            if hit_auto and "manual" not in joined and hit_auto[1][0] >= 900:
+                if norm_bgr is not None and is_auto_active(norm_bgr, hit_auto[2]):
+                    return AutoPlayDecision("combat", "wait", reason="Auto in-game đang BẬT — chờ hết lượt")
+                return AutoPlayDecision("combat", "click", hit_auto[1], "Auto", "Bật Auto in-game")
 
-        if config.mode == "smart_battle":
+        if config.mode in ("smart_battle", "bloodtithe"):
             ai = battle_ai or CardBattleAI()
             hand = detect_hand_cards(norm_bgr) if norm_bgr is not None else []
             hp_ratio = estimate_team_hp_ratio(norm_bgr) if norm_bgr is not None else 1.0
@@ -212,12 +243,32 @@ def classify_screen_and_decide(
                     IncantationCard(i, f"Slot{i}", f"s{i}", "attack", star_rank=1)
                     for i in range(4)
                 ]
-            planned = ai.plan_turn(
-                hand,
-                action_points=3,
-                team_hp_ratio=hp_ratio,
-                prefer_merge=True,
-            )
+            if config.mode == "bloodtithe":
+                bt_hand = [
+                    IncantationCard(
+                        slot_index=c.slot_index,
+                        character="Nautika" if c.is_ultimate else c.character,
+                        skill_id=c.skill_id,
+                        card_type=c.card_type,
+                        star_rank=c.star_rank,
+                        afflatus=c.afflatus,
+                        is_ultimate=c.is_ultimate,
+                    )
+                    for c in hand
+                ]
+                planned = ai.plan_bloodtithe_turn(
+                    bt_hand,
+                    action_points=3,
+                    team_hp_ratio=hp_ratio,
+                    state=bloodtithe_state,
+                )
+            else:
+                planned = ai.plan_turn(
+                    hand,
+                    action_points=3,
+                    team_hp_ratio=hp_ratio,
+                    prefer_merge=True,
+                )
             if planned:
                 act = planned[0]
                 if act.action_type == "merge_cards" and len(act.slots) >= 2:
@@ -364,6 +415,7 @@ class Reverse1999AutoPlayer:
         prev_hand_crop: np.ndarray | None = None
         pending_target_side: str | None = None
         target_retry_idx = 0
+        bt_state = BloodtitheState()
 
         while not self._stop_ev.is_set():
             if self._pause_ev.is_set():
@@ -384,6 +436,8 @@ class Reverse1999AutoPlayer:
                     continue
                 norm = cv2.resize(bgra[:, :, :3], (1280, 720), interpolation=cv2.INTER_AREA)
                 boxes = ocr.read_boxes(norm)
+                if self.config.mode == "bloodtithe":
+                    bt_state = sense_bloodtithe_state(boxes, bt_state)
                 decision = classify_screen_and_decide(
                     boxes,
                     self.config,
@@ -392,6 +446,7 @@ class Reverse1999AutoPlayer:
                     battle_ai=self.battle_ai,
                     norm_bgr=norm,
                     pending_target_side=pending_target_side,
+                    bloodtithe_state=bt_state,
                 )
 
                 # If we just clicked a card and the hand bar didn't change, the game is likely waiting for a target click
@@ -472,6 +527,12 @@ class Reverse1999AutoPlayer:
                                 f"[{tag}] {decision.screen_state}: click '{decision.label}' @ ({nx}, {ny}) — {decision.reason}",
                             )
                         last_click_ts = now
+                        if self.config.mode == "bloodtithe":
+                            if "kích buff" in decision.reason.lower() or "buff" in decision.reason.lower():
+                                bt_state.buff_ready = True
+                            elif "golden burst" in decision.reason.lower():
+                                bt_state.bloodtithe_points = 0
+                                bt_state.buff_ready = False
                         if decision.label.startswith("CardSlot-"):
                             pending_target_side = decision.target_hint or "enemy"
                             prev_hand_crop = cur_hand_crop.copy()

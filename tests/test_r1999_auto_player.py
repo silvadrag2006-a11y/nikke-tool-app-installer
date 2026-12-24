@@ -222,3 +222,45 @@ def test_combat_target_selection_prompt() -> None:
     assert d_ally.screen_state == "combat_target"
     assert d_ally.action == "click"
     assert d_ally.target_xy == ALLY_TARGET_POINTS_1280[0]
+
+
+def test_bloodtithe_strategy_holds_ult_until_golden_burst() -> None:
+    from core.autonomous.auto_player import sense_bloodtithe_state
+    from core.autonomous.card_battle_ai import BloodtitheState, CardBattleAI, IncantationCard
+
+    ai = CardBattleAI()
+    hand = [
+        IncantationCard(0, "Nautika", "ult", "ultimate", star_rank=3, afflatus="spirit", is_ultimate=True),
+        IncantationCard(1, "Semmelweis", "s2", "buff", star_rank=1, afflatus="mineral"),
+        IncantationCard(2, "Sentinel", "s1", "attack", star_rank=1, afflatus="mineral"),
+        IncantationCard(3, "Rubuska", "s2", "heal", star_rank=1, afflatus="mineral"),
+    ]
+
+    # 1. Charge phase (24/64 Bloodtithe, healthy HP 80%): MUST hold Nautika's Ultimate and suppress Rubuska overheal
+    charge_state = BloodtitheState(bloodtithe_points=24, max_bloodtithe=64, buff_ready=False, round_num=2)
+    charge_actions = ai.plan_bloodtithe_turn(hand, action_points=3, team_hp_ratio=0.80, state=charge_state)
+    chosen_slots = [a.slots[0] for a in charge_actions]
+    assert 0 not in chosen_slots  # Nautika Ult held!
+    assert 1 in chosen_slots      # Semmelweis buff played
+    assert 2 in chosen_slots      # Sentinel attack played
+
+    # 2. Golden Burst Window (60/64 Bloodtithe): buff first, then Nautika Ultimate!
+    burst_state = BloodtitheState(bloodtithe_points=60, max_bloodtithe=64, buff_ready=False, round_num=4)
+    burst_actions = ai.plan_bloodtithe_turn(hand, action_points=3, team_hp_ratio=0.65, state=burst_state)
+    assert burst_actions[0].slots == (1,)  # Buff first
+    assert burst_actions[1].slots == (0,)  # Nautika Ult second
+    assert "GOLDEN BURST" in burst_actions[1].reason
+
+    # 3. Critical HP (< 45%): Rubuska heal comes first!
+    low_hp_actions = ai.plan_bloodtithe_turn(hand, action_points=2, team_hp_ratio=0.35, state=charge_state)
+    assert low_hp_actions[0].slots == (3,)
+    assert "Cứu máu" in low_hp_actions[0].reason
+
+    # 4. OCR sensing for Bloodtithe gauge and round
+    sensed = sense_bloodtithe_state(
+        [((50, 40, 180, 80), "Round 3/5", 0.95), ((600, 500, 720, 540), "Bloodtithe 58/64", 0.94)],
+        BloodtitheState(),
+    )
+    assert sensed.round_num == 3
+    assert sensed.bloodtithe_points == 58
+    assert sensed.max_bloodtithe == 64

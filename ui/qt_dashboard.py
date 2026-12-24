@@ -847,8 +847,12 @@ class Reverse1999StudioWindow(QMainWindow):
         r1 = QHBoxLayout()
         r1.addWidget(QLabel("Chế độ:"))
         self.ap_mode = QComboBox()
-        self.ap_mode.addItems(["smart_battle", "auto_replay_only"])
-        self.ap_mode.setToolTip("smart_battle: tự đánh thẻ + bật Auto + lặp ải; auto_replay_only: chỉ lặp ải & đóng kết quả")
+        self.ap_mode.addItems(["smart_battle", "bloodtithe", "auto_replay_only"])
+        self.ap_mode.setToolTip(
+            "smart_battle: tự đánh thẻ + bật Auto + lặp ải\n"
+            "bloodtithe: tối ưu riêng team Nautika-Sentinel-Semmelweis-Rubuska (giữ Ulti chờ max Huyết Tế + Buff)\n"
+            "auto_replay_only: chỉ lặp ải & đóng kết quả"
+        )
         r1.addWidget(self.ap_mode, 1)
         cl.addLayout(r1)
 
