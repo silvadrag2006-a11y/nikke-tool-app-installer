@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0",
+  "archetype": "bloodtithe",
+  "max_bloodtithe": 64,
+  "burst_threshold": 54,
+  "characters": {
+    "nautika": {
+      "role": "carry",
+      "afflatus": "Spirit",
+      "skills": {
+        "s1": {
+          "name": "HP-Scaling Strike",
+          "card_type": "attack",
+          "bloodtithe_gain": 6,
+          "self_hp_cost": 0.10,
+          "base_damage": 55.0,
+          "scales_with_bloodtithe": true
+        },
+        "s2": {
+          "name": "Blood Channel",
+          "card_type": "buff",
+          "bloodtithe_gain": 10,
+          "self_hp_cost": 0.15,
+          "base_damage": 35.0,
+          "grants_buff": true,
+          "buff_turns": 2
+        },
+        "ult": {
+          "name": "Nautika Ultimate",
+          "card_type": "ultimate",
+          "is_carry_ult": true,
+          "requires_bloodtithe": 54,
+          "base_damage": 145.0,
+          "scales_with_bloodtithe": true
+        }
+      }
+    },
+    "semmelweis": {
+      "role": "enabler",
+      "afflatus": "Mineral",
+      "skills": {
+        "s1": {
+          "name": "Crimson Slash",
+          "card_type": "attack",
+          "bloodtithe_gain": 6,
+          "self_hp_cost": 0.10,
+          "base_damage": 40.0
+        },
+        "s2": {
+          "name": "Blood Pact Buff",
+          "card_type": "buff",
+          "bloodtithe_gain": 12,
+          "team_hp_cost": 0.12,
+          "grants_buff": true,
+          "buff_turns": 2,
+          "base_damage": 15.0
+        },
+        "ult": {
+          "name": "Bloody Field Array",
+          "card_type": "ultimate",
+          "is_array": true,
+          "bloodtithe_gain": 14,
+          "grants_array": true,
+          "array_turns": 3,
+          "base_damage": 50.0
+        }
+      }
+    },
+    "sentinel": {
+      "role": "enabler",
+      "afflatus": "Mineral",
+      "skills": {
+        "s1": {
+          "name": "Expiation [Retribution]",
+          "card_type": "attack",
+          "tag": "retribution",
+          "bloodtithe_gain": 6,
+          "base_damage": 48.0,
+          "scales_with_bloodtithe": true
+        },
+        "s2": {
+          "name": "Fresh Wound",
+          "card_type": "buff",
+          "tag": "fresh_wound",
+          "bloodtithe_gain": 10,
+          "team_hp_cost": 0.10,
+          "grants_buff": true,
+          "buff_turns": 2,
+          "base_damage": 20.0
+        },
+        "ult": {
+          "name": "Retribution Volley",
+          "card_type": "ultimate",
+          "tag": "retribution",
+          "bloodtithe_gain": 10,
+          "base_damage": 85.0,
+          "scales_with_bloodtithe": true
+        }
+      }
+    },
+    "rubuska": {
+      "role": "sustain",
+      "afflatus": "Mineral",
+      "skills": {
+        "s1": {
+          "name": "Midnight Mischief [Retribution]",
+          "card_type": "attack",
+          "tag": "retribution",
+          "bloodtithe_gain": 5,
+          "self_hp_cost": 0.08,
+          "base_damage": 38.0
+        },
+        "s2": {
+          "name": "Shadow Guards",
+          "card_type": "heal",
+          "heal_pct": 0.25,
+          "suppress_above_hp": 0.72,
+          "base_damage": 0.0
+        },
+        "ult": {
+          "name": "Victory Belongs to Rubuska the First",
+          "card_type": "ultimate",
+          "heal_pct": 0.35,
+          "grants_ult_buff": true,
+          "buff_turns": 2,
+          "base_damage": 35.0
+        }
+      }
+    }
+  }
+}

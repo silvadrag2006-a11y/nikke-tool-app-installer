@@ -254,7 +254,7 @@ def test_bloodtithe_strategy_holds_ult_until_golden_burst() -> None:
     # 3. Critical HP (< 45%): Rubuska heal comes first!
     low_hp_actions = ai.plan_bloodtithe_turn(hand, action_points=2, team_hp_ratio=0.35, state=charge_state)
     assert low_hp_actions[0].slots == (3,)
-    assert "Cứu máu" in low_hp_actions[0].reason
+    assert "Shadow Guards" in low_hp_actions[0].reason
 
     # 4. OCR sensing for Bloodtithe gauge and round
     sensed = sense_bloodtithe_state(
@@ -264,3 +264,33 @@ def test_bloodtithe_strategy_holds_ult_until_golden_burst() -> None:
     assert sensed.round_num == 3
     assert sensed.bloodtithe_points == 58
     assert sensed.max_bloodtithe == 64
+
+
+def test_skill_rotation_solver_same_turn_charge_to_burst_and_rng_merge() -> None:
+    from core.autonomous.card_battle_ai import BloodtitheState, IncantationCard
+    from core.autonomous.skill_rotation import solve_bloodtithe_rotation
+
+    # Case A: 44/64 Bloodtithe -> Semmelweis S2 (+12 => 56/64 + Buff) unlocks Nautika Ult in the SAME turn!
+    hand_a = [
+        IncantationCard(0, "Nautika", "ult", "ultimate", star_rank=3, afflatus="spirit", is_ultimate=True),
+        IncantationCard(1, "Semmelweis", "s2", "buff", star_rank=1, afflatus="mineral"),
+        IncantationCard(2, "Sentinel", "s1", "attack", star_rank=1, afflatus="mineral"),
+    ]
+    st_a = BloodtitheState(bloodtithe_points=44, max_bloodtithe=64, buff_ready=False, round_num=3)
+    plan_a = solve_bloodtithe_rotation(hand_a, action_points=3, team_hp_ratio=0.75, state=st_a)
+    # Both Semmelweis S2 (+12) and Sentinel S1 (+6) charge 44 -> 62/64 + Buff BEFORE Nautika Ult fires!
+    assert {plan_a[0].slots[0], plan_a[1].slots[0]} == {1, 2}
+    assert plan_a[2].slots == (0,)   # Nautika Ult fires at peak 62/64!
+    assert "GOLDEN BURST" in plan_a[2].reason
+
+    # Case B: Low Bloodtithe (12/64) with duplicate 1-star Nautika cards -> holds Ult & merges 1★+1★ for Moxie
+    hand_b = [
+        IncantationCard(0, "Nautika", "ult", "ultimate", star_rank=3, afflatus="spirit", is_ultimate=True),
+        IncantationCard(1, "Nautika", "s1", "attack", star_rank=1, afflatus="spirit"),
+        IncantationCard(2, "Nautika", "s1", "attack", star_rank=1, afflatus="spirit"),
+        IncantationCard(3, "Rubuska", "s2", "heal", star_rank=1, afflatus="mineral"),
+    ]
+    st_b = BloodtitheState(bloodtithe_points=12, max_bloodtithe=64, buff_ready=False, round_num=1)
+    plan_b = solve_bloodtithe_rotation(hand_b, action_points=2, team_hp_ratio=0.85, state=st_b)
+    assert all(a.slots != (0,) for a in plan_b)  # Carry Ult strictly held
+    assert any(a.action_type == "merge_cards" and a.slots == (1, 2) for a in plan_b)
