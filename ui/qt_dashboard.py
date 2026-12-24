@@ -82,7 +82,7 @@ from core.config_loader import ConfigManager
 from core.game_manager import GameManager
 from core.paths import ensure_user_data_seeded
 from core.version import APP_NAME, APP_VERSION
-from ui.dashboard import BotWorker, TelemetryEvent
+from ui.bot_worker import BotWorker, TelemetryEvent
 from ui.db_viewer import KORNBLUME_IMG_BASE, RARITY_COLORS, WEB_HUB_LINKS, open_web_app_window
 from ui.qt_theme import REVERSE_1999_QSS
 from ui.window_embedder import WindowEmbedder

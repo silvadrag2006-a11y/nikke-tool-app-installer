@@ -37,7 +37,7 @@ def main() -> int:
 
         return crop_main()
 
-    from ui.dashboard import main as dash_main
+    from ui.qt_dashboard import main as dash_main
 
     return dash_main()
 
