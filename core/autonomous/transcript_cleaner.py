@@ -60,6 +60,8 @@ STOP_WORDS: set[str] = {
     "from", "have", "can", "will", "just", "all", "one", "out", "use",
     "turn", "card", "team", "skill", "hit", "get", "big", "new", "good",
     "also", "they", "them", "when", "what", "into", "more", "some", "very",
+    "better", "lucky", "doors", "sailing", "raising", "failing", "wailing",
+    "steal", "breed", "vigor", "opera", "creed", "apples", "ultimately", "psyche",
 }
 
 NOISE_ONLY_RE = re.compile(
