@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Stop"
 $ModelDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $gguf = Get-ChildItem -Path $ModelDir -Filter "*.gguf" | Select-Object -First 1
 
