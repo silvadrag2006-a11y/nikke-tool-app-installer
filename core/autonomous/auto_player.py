@@ -44,6 +44,8 @@ TARGET_PROMPT_KEYWORDS = (
     "tap to select",
 )
 CHOICE_MODAL_KEYWORDS = (
+    "gates of horn and ivory",
+    "adaptive",
     "select an option",
     "choose an option",
     "select an incantation",
@@ -68,7 +70,7 @@ GUARD_KEYWORDS = (
 
 @dataclass
 class AutoPlayConfig:
-    mode: str = "smart_battle"  # smart_battle | bloodtithe | auto_replay_only
+    mode: str = "smart_battle"  # smart_battle | bloodtithe | ai_ollama | auto_replay_only
     max_runs: int = 5
     interval_sec: float = 1.2
     dry_run: bool = True
@@ -306,16 +308,16 @@ def classify_screen_and_decide(
             reason=f"Chọn mục tiêu ({side}) cho chiêu vừa bấm",
         )
 
-    # 5b. Versatile Incantation / Skill Mode Choice Modal
+    # 5b. Versatile Incantation / Skill Mode Choice Modal (e.g. Gates of Horn and Ivory -> Adaptive)
     if any(ck in joined for ck in CHOICE_MODAL_KEYWORDS):
-        hit_confirm = _find_keyword_box(boxes, ("confirm", "ok", "select"))
-        if hit_confirm and hit_confirm[1][1] >= 480:
+        hit_confirm = _find_keyword_box(boxes, ("adaptive", "confirm", "ok", "select"))
+        if hit_confirm and hit_confirm[1][1] >= 460:
             return AutoPlayDecision(
                 "combat_choice",
                 "click",
                 target_xy=hit_confirm[1],
-                label="Confirm-Choice",
-                reason="Xác nhận lựa chọn kiểu đánh / Versatile",
+                label=hit_confirm[0],
+                reason="Xác nhận lựa chọn kiểu đánh / Adaptive",
             )
         idx = 1 if (bloodtithe_state is not None and bloodtithe_state.ratio >= 0.85) else 0
         return AutoPlayDecision(
@@ -326,8 +328,12 @@ def classify_screen_and_decide(
             reason="Chọn nhánh kỹ năng (Versatile / Channel)",
         )
 
-    # 6. Combat screen
-    if any(k in joined for k in ("round", "auto", "moxie", "ap")):
+    # 5c. Pure Ollama AI mode (`ai_ollama`)
+    if config.mode == "ai_ollama":
+        return AutoPlayDecision("ai_turn", "wait", reason="Chuyển sang r1999-bot (Ollama) quyết định")
+
+    # 6. Combat screen (match HUD `Round X/Y`, not prose `"for 3 rounds"`)
+    if re.search(r"\bround\s*\d", joined) or any(k in joined for k in ("auto", "moxie", "ap")):
         if config.mode != "bloodtithe":
             hit_auto = _find_keyword_box(boxes, ("auto",), max_y=140)
             if hit_auto and "manual" not in joined and hit_auto[1][0] >= 900:
@@ -514,9 +520,11 @@ class Reverse1999AutoPlayer:
         prev_screen = ""
         last_click_ts = 0.0
         prev_hand_crop: np.ndarray | None = None
+        prev_full_small: np.ndarray | None = None
         pending_target_side: str | None = None
         target_retry_idx = 0
         unknown_streak = 0
+        stuck_clicks = 0
         vlm_provider: Any = None
         bt_state = BloodtitheState()
 
@@ -576,6 +584,13 @@ class Reverse1999AutoPlayer:
                 elif decision.screen_state != "combat_target":
                     target_retry_idx = 0
 
+                # Detect if previous click didn't change the screen at all (stuck on an unknown modal)
+                cur_full_small = cv2.resize(norm, (320, 180), interpolation=cv2.INTER_AREA)
+                if prev_full_small is not None and frame_diff_ratio(prev_full_small, cur_full_small) < 0.02:
+                    stuck_clicks += 1
+                else:
+                    stuck_clicks = 0
+
                 # Count a completed run once when entering victory from non-victory
                 if decision.screen_state == "victory" and prev_screen != "victory":
                     self._runs_done += 1
@@ -588,10 +603,31 @@ class Reverse1999AutoPlayer:
                 else:
                     unknown_streak = 0
 
-                # Gemini Vision / Local Ollama (`r1999-bot`) Fallback when stuck on an unrecognized modal/screen >= 3 ticks
-                if decision.screen_state == "unknown" and unknown_streak >= 3:
+                # Prioritize Local Ollama (`r1999-bot`) when in `ai_ollama` mode OR when stuck on any modal/unknown
+                need_ai = (
+                    decision.screen_state == "ai_turn"
+                    or (decision.screen_state == "unknown" and unknown_streak >= 2)
+                    or stuck_clicks >= 2
+                )
+                if need_ai:
                     resolved_by_ai = False
-                    if self.config.use_vlm_fallback and os.environ.get("GEMINI_API_KEY", "").strip():
+                    if self.config.use_local_ai:
+                        try:
+                            ai_dec = ask_local_ollama_action(
+                                boxes,
+                                model_name=self.config.local_ai_model,
+                                safety_guard=self.safety_guard,
+                                bt_state=bt_state,
+                            )
+                            if ai_dec is not None:
+                                decision = ai_dec
+                                unknown_streak = 0
+                                stuck_clicks = 0
+                                resolved_by_ai = True
+                        except Exception as ai_exc:
+                            self._emit_log("WARN", f"Local AI ({self.config.local_ai_model}) lỗi: {ai_exc}")
+
+                    if not resolved_by_ai and self.config.use_vlm_fallback and os.environ.get("GEMINI_API_KEY", "").strip():
                         try:
                             from .vlm_providers import GeminiVisionProvider, load_dotenv_if_present
 
@@ -623,23 +659,9 @@ class Reverse1999AutoPlayer:
                                     reason=f"Gemini Vision gỡ kẹt ({analysis.screen_id})",
                                 )
                                 unknown_streak = 0
-                                resolved_by_ai = True
+                                stuck_clicks = 0
                         except Exception as vlm_exc:
                             self._emit_log("WARN", f"VLM fallback lỗi: {vlm_exc}")
-
-                    if not resolved_by_ai and self.config.use_local_ai:
-                        try:
-                            ai_dec = ask_local_ollama_action(
-                                boxes,
-                                model_name=self.config.local_ai_model,
-                                safety_guard=self.safety_guard,
-                                bt_state=bt_state,
-                            )
-                            if ai_dec is not None:
-                                decision = ai_dec
-                                unknown_streak = 0
-                        except Exception as ai_exc:
-                            self._emit_log("WARN", f"Local AI ({self.config.local_ai_model}) fallback lỗi: {ai_exc}")
 
                 if decision.action == "halt":
                     self._emit_status("SAFE_HALTED")
@@ -689,6 +711,7 @@ class Reverse1999AutoPlayer:
                                 f"[{tag}] {decision.screen_state}: click '{decision.label}' @ ({nx}, {ny}) — {decision.reason}",
                             )
                         last_click_ts = now
+                        prev_full_small = cur_full_small
                         if self.config.mode == "bloodtithe":
                             if "kích buff" in decision.reason.lower() or "buff" in decision.reason.lower():
                                 bt_state.buff_ready = True

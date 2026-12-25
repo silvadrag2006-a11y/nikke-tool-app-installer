@@ -397,3 +397,21 @@ def test_ask_local_ollama_action_mocked(monkeypatch) -> None:
     assert dec.screen_state == "local_ai_fallback"
     assert dec.target_xy == (640, 580)
     assert "[r1999-bot]" in dec.reason
+
+
+def test_gates_of_horn_and_ivory_adaptive_and_ai_ollama_mode() -> None:
+    cfg_bt = AutoPlayConfig(mode="bloodtithe")
+    # Even though text contains 'for 3 rounds', it must match Gates of Horn and Ivory modal -> click Adaptive!
+    boxes = [
+        ((300, 120, 620, 160), "Gates of Horn and Ivory", 0.96),
+        ((200, 420, 720, 480), "Grants [Adversity I] to all allies for 3 rounds.", 0.94),
+        ((380, 540, 540, 590), "Adaptive", 0.98),
+    ]
+    dec = classify_screen_and_decide(boxes, cfg_bt, runs_done=0)
+    assert dec.screen_state == "combat_choice"
+    assert dec.action == "click"
+    assert dec.target_xy == (460, 565)
+
+    cfg_ai = AutoPlayConfig(mode="ai_ollama")
+    dec_ai = classify_screen_and_decide([((50, 40, 180, 80), "Round 1/3", 0.95)], cfg_ai, runs_done=0)
+    assert dec_ai.screen_state == "ai_turn"
