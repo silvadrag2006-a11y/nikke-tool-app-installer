@@ -723,6 +723,10 @@ class Reverse1999StudioWindow(QMainWindow):
         btn_plan.setObjectName("GoldButton")
         btn_plan.clicked.connect(self._run_plan_char)
         r3.addWidget(btn_plan, 1)
+        btn_ai_adv = QPushButton("🤖 AI Tư Vấn")
+        btn_ai_adv.setToolTip("Hỏi AI (r1999-bot / Gemini) cách build Psychube, Resonance & đội hình cho nhân vật đang chọn")
+        btn_ai_adv.clicked.connect(self._ask_ai_build_for_selected_char)
+        r3.addWidget(btn_ai_adv, 1)
         btn_sync = QPushButton("🔄 Sync DB")
         btn_sync.clicked.connect(lambda: self._run_db_cli(["--sync", "--reconcile-roster"], "SYNC KORNBLUME DB", True))
         r3.addWidget(btn_sync, 1)
@@ -1345,6 +1349,20 @@ class Reverse1999StudioWindow(QMainWindow):
         self._append_log("INFO", f"👁 Passive Sync: đã cập nhật {summary}")
         self._refresh_arcanists()
         self._autofill_plan_from_roster(self.plan_char.currentText())
+
+    def _ask_ai_build_for_selected_char(self) -> None:
+        name = self.plan_char.currentText().strip() or "6"
+        fi = self.plan_fi.text().strip() or "0"
+        ti = self.plan_ti.text().strip() or "3"
+        fr = self.plan_fr.text().strip() or "1"
+        tr = self.plan_tr.text().strip() or "10"
+        euph = " (có Euphoria)" if self.plan_euph.isChecked() else ""
+        prompt = (
+            f"Tư vấn build tối ưu cho {name} từ Insight {fi}->{ti}, Resonance {fr}->{tr}{euph}: "
+            "nên dùng Psychube nào, ưu tiên nâng gì và ghép với đội hình nào mạnh nhất?"
+        )
+        self.left_tabs.setCurrentIndex(3)
+        self._chat_send_text(prompt)
 
     def _run_plan_char(self) -> None:
         args = [
