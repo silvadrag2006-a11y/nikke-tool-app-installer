@@ -18,3 +18,9 @@ logs/
 .env
 .env.*
 !.env.example
+
+# Local LLM Model Weights
+models/*.gguf
+models/*.bin
+models/*.safetensors
+models/*.zip

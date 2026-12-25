@@ -1,0 +1,4 @@
+FROM ./unsloth.Q4_K_M.gguf
+SYSTEM "Bạn là trợ lý chiến thuật chuyên sâu về game Reverse: 1999. Trả lời tiếng Việt rõ ràng, chính xác."
+PARAMETER temperature 0.6
+PARAMETER num_ctx 4096
