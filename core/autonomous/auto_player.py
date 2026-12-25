@@ -336,12 +336,30 @@ def classify_screen_and_decide(
         is_modal_ally = "skill target" in joined or (pending_target_side == "ally")
         if is_modal_ally:
             xy = MODAL_ALLY_PORTRAITS_1280[0]
+            reason = "Chọn đồng minh #1 trên bảng 'Select a skill target'"
+            if norm_bgr is not None:
+                try:
+                    from .ally_target_solver import choose_ally_by_constraints, identify_modal_allies
+
+                    allies = identify_modal_allies(norm_bgr)
+                    if allies:
+                        hp_est = estimate_team_hp_ratio(norm_bgr)
+                        choice = choose_ally_by_constraints(
+                            allies,
+                            skill_kind="buff",
+                            ally_hp_ratios=[hp_est] * len(allies),
+                        )
+                        if choice is not None:
+                            xy = choice.xy
+                            reason = f"[Ràng buộc] Chọn {choice.reason}"
+                except Exception:
+                    pass
             return AutoPlayDecision(
                 "combat_target",
                 "click",
                 target_xy=xy,
                 label="Target-ally",
-                reason="Chọn đồng minh #1 trên bảng 'Select a skill target'",
+                reason=reason,
             )
         xy = ENEMY_TARGET_POINTS_1280[0]
         if norm_bgr is not None:
