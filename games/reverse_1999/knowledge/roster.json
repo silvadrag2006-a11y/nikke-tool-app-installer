@@ -197,7 +197,7 @@
         "Channel"
       ],
       "max_level": 60,
-      "bond_pct": 45,
+      "bond_pct": 49,
       "psychube_lv": 50,
       "resonance_lv": 10,
       "stats": {
@@ -996,7 +996,7 @@
         "DPS"
       ],
       "max_level": 30,
-      "bond_pct": 45,
+      "bond_pct": 49,
       "resonance_lv": 1,
       "stats": {
         "atk": 266,
@@ -1763,7 +1763,7 @@
         "Support"
       ],
       "max_level": 30,
-      "bond_pct": 57,
+      "bond_pct": 0,
       "resonance_lv": 1,
       "stats": {
         "atk": 241,
@@ -2344,6 +2344,17 @@
         "Remove Debuffs",
         "Eureka"
       ]
+    },
+    {
+      "name": "Tuesday",
+      "bond_pct": 0,
+      "resonance_lv": 10,
+      "psychube_lv": 40
+    },
+    {
+      "name": "Drake",
+      "bond_pct": 0
     }
-  ]
+  ],
+  "updated_at": "2026-12-25 20:24:14"
 }
