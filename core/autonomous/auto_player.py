@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import threading
 import time
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
@@ -74,6 +76,8 @@ class AutoPlayConfig:
     stop_on_defeat: bool = True
     stop_on_currency_guard: bool = True
     use_vlm_fallback: bool = True
+    use_local_ai: bool = True
+    local_ai_model: str = "r1999-bot"
     background_input: bool = False
     restore_cursor: bool = False
 
@@ -114,6 +118,71 @@ def _find_keyword_box(
             if kw in low:
                 return txt.strip(), center, bbox
     return None
+
+
+def ask_local_ollama_action(
+    boxes: list[OcrBox],
+    model_name: str = "r1999-bot",
+    safety_guard: SafetyGuard | None = None,
+    bt_state: BloodtitheState | None = None,
+    base_url: str = "http://127.0.0.1:11434",
+    timeout_sec: float = 12.0,
+) -> AutoPlayDecision | None:
+    """Ask local Ollama (`r1999-bot`) for a safe click decision when stuck on an unknown screen."""
+    from .vlm_providers import parse_json_object, urlopen_json_with_retry
+
+    ocr_items = []
+    for bbox, txt, _sc in boxes[:20]:
+        c = _box_center(bbox)
+        if c and txt.strip():
+            ocr_items.append({"text": txt.strip(), "xy": list(c)})
+    if not ocr_items:
+        return None
+
+    bt_info = f"Bloodtithe {bt_state.bloodtithe_points}/{bt_state.max_bloodtithe}" if bt_state else ""
+    prompt = (
+        "Reverse: 1999 screen is unknown. Pick ONE safe UI button to advance or close modal "
+        "(NEVER click Clear Drop, Unilog, Shop, Purchase). "
+        f"{bt_info}\nOCR elements (1280x720): {json.dumps(ocr_items, ensure_ascii=False)}\n"
+        'Return ONLY JSON: {"action":"click|wait","x":640,"y":360,"label":"btn","reason":"why"}'
+    )
+    payload = {
+        "model": model_name,
+        "messages": [{"role": "user", "content": prompt}],
+        "stream": False,
+    }
+    req = urllib.request.Request(
+        f"{base_url.rstrip('/')}/api/chat",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    resp = urlopen_json_with_retry(req, timeout_sec=timeout_sec)
+    raw_txt = str((resp.get("message") or {}).get("content", ""))
+    obj = parse_json_object(raw_txt)
+    if str(obj.get("action", "")).lower() != "click":
+        return None
+    x = max(0, min(1279, int(obj.get("x", 640))))
+    y = max(0, min(719, int(obj.get("y", 360))))
+    label = str(obj.get("label", "Ollama-Safe")).strip() or "Ollama-Safe"
+    reason = str(obj.get("reason", "r1999-bot gợi ý")).strip()
+
+    if safety_guard is not None:
+        risk = safety_guard.assess(
+            text=label,
+            screen_type="unknown",
+            box_norm=[max(0.0, x / 1280.0 - 0.03), max(0.0, y / 720.0 - 0.03), min(1.0, x / 1280.0 + 0.03), min(1.0, y / 720.0 + 0.03)],
+        )
+        if risk.level == "forbidden":
+            return None
+
+    return AutoPlayDecision(
+        "local_ai_fallback",
+        "click",
+        target_xy=(x, y),
+        label=label,
+        reason=f"[{model_name}] {reason}",
+    )
 
 
 def sense_bloodtithe_state(
@@ -519,46 +588,58 @@ class Reverse1999AutoPlayer:
                 else:
                     unknown_streak = 0
 
-                # Gemini Vision Fallback when stuck on an unrecognized modal/screen >= 3 ticks
-                if (
-                    decision.screen_state == "unknown"
-                    and unknown_streak >= 3
-                    and self.config.use_vlm_fallback
-                    and os.environ.get("GEMINI_API_KEY", "").strip()
-                ):
-                    try:
-                        from .vlm_providers import GeminiVisionProvider, load_dotenv_if_present
+                # Gemini Vision / Local Ollama (`r1999-bot`) Fallback when stuck on an unrecognized modal/screen >= 3 ticks
+                if decision.screen_state == "unknown" and unknown_streak >= 3:
+                    resolved_by_ai = False
+                    if self.config.use_vlm_fallback and os.environ.get("GEMINI_API_KEY", "").strip():
+                        try:
+                            from .vlm_providers import GeminiVisionProvider, load_dotenv_if_present
 
-                        load_dotenv_if_present()
-                        if vlm_provider is None:
-                            vlm_provider = GeminiVisionProvider()
-                        analysis = vlm_provider.analyze_screen(norm, [t for _, t, _ in boxes], [])
-                        safe_hs = [
-                            hs
-                            for hs in analysis.hotspots
-                            if self.safety_guard.assess(
-                                text=hs.label,
-                                semantic_role=hs.semantic_role,
-                                screen_type=analysis.screen_type,
-                                box_norm=list(hs.box_norm),
-                                analyzer_risk=hs.risk_level,
-                            ).level
-                            == "safe"
-                        ]
-                        if safe_hs:
-                            hs = safe_hs[0]
-                            cx = int(((hs.box_norm[0] + hs.box_norm[2]) / 2.0) * 1280)
-                            cy = int(((hs.box_norm[1] + hs.box_norm[3]) / 2.0) * 720)
-                            decision = AutoPlayDecision(
-                                "vlm_fallback",
-                                "click",
-                                target_xy=(cx, cy),
-                                label=hs.label or "VLM-Safe",
-                                reason=f"Gemini Vision gỡ kẹt ({analysis.screen_id})",
+                            load_dotenv_if_present()
+                            if vlm_provider is None:
+                                vlm_provider = GeminiVisionProvider()
+                            analysis = vlm_provider.analyze_screen(norm, [t for _, t, _ in boxes], [])
+                            safe_hs = [
+                                hs
+                                for hs in analysis.hotspots
+                                if self.safety_guard.assess(
+                                    text=hs.label,
+                                    semantic_role=hs.semantic_role,
+                                    screen_type=analysis.screen_type,
+                                    box_norm=list(hs.box_norm),
+                                    analyzer_risk=hs.risk_level,
+                                ).level
+                                == "safe"
+                            ]
+                            if safe_hs:
+                                hs = safe_hs[0]
+                                cx = int(((hs.box_norm[0] + hs.box_norm[2]) / 2.0) * 1280)
+                                cy = int(((hs.box_norm[1] + hs.box_norm[3]) / 2.0) * 720)
+                                decision = AutoPlayDecision(
+                                    "vlm_fallback",
+                                    "click",
+                                    target_xy=(cx, cy),
+                                    label=hs.label or "VLM-Safe",
+                                    reason=f"Gemini Vision gỡ kẹt ({analysis.screen_id})",
+                                )
+                                unknown_streak = 0
+                                resolved_by_ai = True
+                        except Exception as vlm_exc:
+                            self._emit_log("WARN", f"VLM fallback lỗi: {vlm_exc}")
+
+                    if not resolved_by_ai and self.config.use_local_ai:
+                        try:
+                            ai_dec = ask_local_ollama_action(
+                                boxes,
+                                model_name=self.config.local_ai_model,
+                                safety_guard=self.safety_guard,
+                                bt_state=bt_state,
                             )
-                            unknown_streak = 0
-                    except Exception as vlm_exc:
-                        self._emit_log("WARN", f"VLM fallback lỗi: {vlm_exc}")
+                            if ai_dec is not None:
+                                decision = ai_dec
+                                unknown_streak = 0
+                        except Exception as ai_exc:
+                            self._emit_log("WARN", f"Local AI ({self.config.local_ai_model}) fallback lỗi: {ai_exc}")
 
                 if decision.action == "halt":
                     self._emit_status("SAFE_HALTED")

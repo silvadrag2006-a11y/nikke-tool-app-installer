@@ -885,9 +885,9 @@ class Reverse1999StudioWindow(QMainWindow):
         self.ap_replay_cb.setChecked(True)
         self.ap_guard_cb = QCheckBox("Chặn Clear Drop")
         self.ap_guard_cb.setChecked(True)
-        self.ap_vlm_cb = QCheckBox("VLM Gỡ Kẹt")
+        self.ap_vlm_cb = QCheckBox("AI Gỡ Kẹt (VLM + r1999-bot)")
         self.ap_vlm_cb.setChecked(True)
-        self.ap_vlm_cb.setToolTip("Tự hỏi Gemini Vision nếu kẹt ở màn hình lạ >= 3 nhịp")
+        self.ap_vlm_cb.setToolTip("Tự hỏi Gemini Vision hoặc Ollama r1999-bot offline nếu kẹt ở màn hình lạ >= 3 nhịp")
         for cb in (self.ap_live_click, self.ap_replay_cb, self.ap_guard_cb, self.ap_vlm_cb):
             r3.addWidget(cb)
         cl.addLayout(r3)
@@ -946,6 +946,8 @@ class Reverse1999StudioWindow(QMainWindow):
             auto_replay=self.ap_replay_cb.isChecked(),
             stop_on_currency_guard=self.ap_guard_cb.isChecked(),
             use_vlm_fallback=self.ap_vlm_cb.isChecked(),
+            use_local_ai=self.ap_vlm_cb.isChecked(),
+            local_ai_model="r1999-bot",
             background_input=False,
             restore_cursor=False,
         )

@@ -370,3 +370,30 @@ def test_combat_choice_modal_prydwen_store_and_video_training(monkeypatch, tmp_p
     trained, out_model = train_policy_from_dataset(ds_path, nn_path, epochs=2)
     assert trained == 2
     assert out_model.exists()
+
+
+def test_ask_local_ollama_action_mocked(monkeypatch) -> None:
+    import json as _json
+    from core.autonomous.auto_player import ask_local_ollama_action
+    from core.autonomous.card_battle_ai import BloodtitheState
+
+    monkeypatch.setattr(
+        "core.autonomous.vlm_providers.urlopen_json_with_retry",
+        lambda req, timeout_sec=12.0: {
+            "message": {
+                "content": _json.dumps(
+                    {"action": "click", "x": 640, "y": 580, "label": "Continue", "reason": "Close modal"}
+                )
+            }
+        },
+    )
+    dec = ask_local_ollama_action(
+        [((560, 560, 720, 600), "Continue", 0.95)],
+        model_name="r1999-bot",
+        safety_guard=SafetyGuard({"forbidden_keywords": ["clear drop"]}),
+        bt_state=BloodtitheState(bloodtithe_points=40),
+    )
+    assert dec is not None
+    assert dec.screen_state == "local_ai_fallback"
+    assert dec.target_xy == (640, 580)
+    assert "[r1999-bot]" in dec.reason
