@@ -128,7 +128,7 @@ def ask_local_ollama_action(
     safety_guard: SafetyGuard | None = None,
     bt_state: BloodtitheState | None = None,
     base_url: str = "http://127.0.0.1:11434",
-    timeout_sec: float = 12.0,
+    timeout_sec: float = 45.0,
 ) -> AutoPlayDecision | None:
     """Ask local Ollama (`r1999-bot`) for a safe click decision when stuck on an unknown screen."""
     from .vlm_providers import parse_json_object, urlopen_json_with_retry
@@ -159,7 +159,7 @@ def ask_local_ollama_action(
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    resp = urlopen_json_with_retry(req, timeout_sec=timeout_sec)
+    resp = urlopen_json_with_retry(req, timeout_sec=timeout_sec, max_retries=1)
     raw_txt = str((resp.get("message") or {}).get("content", ""))
     obj = parse_json_object(raw_txt)
     if str(obj.get("action", "")).lower() != "click":

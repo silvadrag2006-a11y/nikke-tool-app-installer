@@ -379,7 +379,7 @@ def test_ask_local_ollama_action_mocked(monkeypatch) -> None:
 
     monkeypatch.setattr(
         "core.autonomous.vlm_providers.urlopen_json_with_retry",
-        lambda req, timeout_sec=12.0: {
+        lambda req, timeout_sec=45.0, max_retries=1: {
             "message": {
                 "content": _json.dumps(
                     {"action": "click", "x": 640, "y": 580, "label": "Continue", "reason": "Close modal"}

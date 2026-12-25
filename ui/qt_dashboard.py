@@ -943,6 +943,8 @@ class Reverse1999StudioWindow(QMainWindow):
     def _start_autoplay(self) -> None:
         if not self.embedder.is_embedded or not self.embedder.embedded_hwnd:
             self._append_log("WARN", "Chưa nhúng cửa sổ Reverse: 1999 (Auto Play cần cửa sổ game).")
+        # Pause passive roster OCR while Auto Play is running to avoid CPU contention on laptops
+        self.observer.set_enabled(False)
         cfg = AutoPlayConfig(
             mode=self.ap_mode.currentText(),
             max_runs=self.ap_max_runs.value(),
@@ -1076,6 +1078,8 @@ class Reverse1999StudioWindow(QMainWindow):
 
     def _stop_autoplay(self) -> None:
         self.auto_player.stop(emergency=False)
+        if hasattr(self, "obs_cb"):
+            self.observer.set_enabled(self.obs_cb.isChecked())
 
     def _on_autoplay_status(self, st: dict[str, Any]) -> None:
         status = str(st.get("status", "IDLE"))
