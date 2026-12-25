@@ -25,6 +25,10 @@ def classify_screen_by_ocr_text(joined_lower: str) -> str:
         return "combat_choice"
     if any(k in joined_lower for k in ("defeat", "battle failed", "mission failed")):
         return "defeat"
+    if ("success" in joined_lower and "unsuccessful" not in joined_lower) or any(
+        k in joined_lower for k in ("challenge success", "exploration success", "stage clear")
+    ):
+        return "success"
     if any(k in joined_lower for k in ("victory", "battle complete", "tap to continue", "mission complete", "total score")):
         return "victory"
     if (

@@ -396,3 +396,24 @@ def test_manes_bulletin_combat_hud_recognized() -> None:
     dec = classify_screen_and_decide(boxes, cfg_bt, runs_done=0)
     assert dec.screen_state == "combat"
     assert dec.action == "click"
+
+
+def test_success_screen_and_auto_capture_unique_screen(tmp_path) -> None:
+    import numpy as np
+    from core.autonomous.auto_player import auto_capture_unique_screen
+
+    cfg = AutoPlayConfig(mode="bloodtithe", max_runs=5, auto_replay=True)
+    dec = classify_screen_and_decide(
+        [((520, 120, 760, 170), "Challenge Success", 0.96), ((560, 560, 720, 610), "Confirm", 0.95)],
+        cfg,
+        runs_done=0,
+    )
+    assert dec.screen_state == "success"
+    assert dec.action == "click"
+
+    rng = np.random.default_rng(9)
+    frame = rng.integers(0, 255, (720, 1280, 3), dtype=np.uint8)
+    saved1 = auto_capture_unique_screen(frame, "success", dataset_root=tmp_path)
+    assert saved1 is not None and saved1.exists()
+    # Duplicate frame must be skipped
+    assert auto_capture_unique_screen(frame.copy(), "success", dataset_root=tmp_path) is None

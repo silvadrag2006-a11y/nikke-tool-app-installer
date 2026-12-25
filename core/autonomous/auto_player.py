@@ -78,6 +78,7 @@ class AutoPlayConfig:
     stop_on_defeat: bool = True
     stop_on_currency_guard: bool = True
     use_vlm_fallback: bool = True
+    auto_collect_dataset: bool = True
     background_input: bool = False
     restore_cursor: bool = False
 
@@ -98,6 +99,31 @@ def _box_center(bbox: tuple[int, int, int, int]) -> tuple[int, int] | None:
     if x2 <= x1 or y2 <= y1:
         return None
     return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+def auto_capture_unique_screen(
+    frame_1280: np.ndarray,
+    label: str,
+    dataset_root: Path | None = None,
+    dedup_hamming: int = 5,
+) -> Path | None:
+    """Compare frame against all existing samples of `label` and save only if visually new."""
+    from .ui_graph import compute_dhash, hamming_distance
+
+    root = dataset_root or (Path(__file__).resolve().parent.parent.parent / "datasets" / "cv_classifier")
+    clean_label = label.strip().lower().replace(" ", "_")
+    out_dir = root / "screens" / clean_label
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    cur_hash = compute_dhash(frame_1280)
+    for p in sorted(out_dir.glob("*.png")):
+        img = cv2.imread(str(p))
+        if img is not None and hamming_distance(cur_hash, compute_dhash(img)) <= dedup_hamming:
+            return None
+
+    out_path = out_dir / f"{clean_label}_{int(time.time() * 1000)}_{str(cur_hash)[:6]}.png"
+    cv2.imwrite(str(out_path), frame_1280)
+    return out_path
 
 
 def _find_keyword_box(
@@ -184,31 +210,38 @@ def classify_screen_and_decide(
                 )
 
     # 2. Defeat screen
-    if "defeat" in joined or "battle failed" in joined:
+    if any(k in joined for k in ("defeat", "battle failed", "mission failed")):
         if config.stop_on_defeat:
             return AutoPlayDecision("defeat", "halt", reason="Trận đấu thất bại (Defeat).")
         hit = _find_keyword_box(boxes, ("tap to continue", "continue", "confirm", "return"))
         if hit:
             return AutoPlayDecision("defeat", "click", hit[1], hit[0], "Thoát màn hình Defeat")
 
-    # 3. Victory / Battle Result screen
-    if "victory" in joined or "battle again" in joined or "replay" in joined:
+    # 3. Victory / Success / Battle Result screen
+    is_success = ("success" in joined and "unsuccessful" not in joined) or any(
+        k in joined for k in ("challenge success", "exploration success", "stage clear")
+    )
+    is_victory = any(
+        k in joined for k in ("victory", "battle again", "replay", "battle complete", "total score")
+    )
+    if is_success or is_victory:
+        result_state = "success" if (is_success and not is_victory) else "victory"
         if not config.auto_replay or runs_done >= config.max_runs:
             hit_done = _find_keyword_box(boxes, ("tap to continue", "confirm", "return", "back"))
             if runs_done >= config.max_runs:
                 return AutoPlayDecision(
-                    "victory",
+                    result_state,
                     "done",
                     reason=f"Hoàn thành đủ {runs_done}/{config.max_runs} lượt farm.",
                 )
             if hit_done:
-                return AutoPlayDecision("victory", "click", hit_done[1], hit_done[0], "Hoàn tất lượt đánh")
-            return AutoPlayDecision("victory", "done", reason="Đã xong trận (auto_replay tắt).")
+                return AutoPlayDecision(result_state, "click", hit_done[1], hit_done[0], "Hoàn tất lượt đánh")
+            return AutoPlayDecision(result_state, "done", reason="Đã xong trận (auto_replay tắt).")
 
         hit_replay = _find_keyword_box(boxes, ("replay", "battle again", "try again"), min_y=450)
         if hit_replay:
             return AutoPlayDecision(
-                "victory",
+                result_state,
                 "click",
                 hit_replay[1],
                 hit_replay[0],
@@ -216,7 +249,7 @@ def classify_screen_and_decide(
             )
         hit_cont = _find_keyword_box(boxes, ("tap to continue", "continue", "confirm"))
         if hit_cont:
-            return AutoPlayDecision("victory", "click", hit_cont[1], hit_cont[0], "Qua màn kết quả")
+            return AutoPlayDecision(result_state, "click", hit_cont[1], hit_cont[0], "Qua màn kết quả")
 
     # 4. Stage Prep screen (Start / Action)
     if any(k in joined for k in ("start", "enter", "action")) and any(
@@ -528,12 +561,26 @@ class Reverse1999AutoPlayer:
                 else:
                     stuck_clicks = 0
 
-                # Count a completed run once when entering victory from non-victory
-                if decision.screen_state == "victory" and prev_screen != "victory":
+                # Count a completed run once when entering victory/success from non-result screen
+                if decision.screen_state in ("victory", "success") and prev_screen not in ("victory", "success"):
                     self._runs_done += 1
                     bt_state = BloodtitheState()
                 prev_screen = decision.screen_state
                 self._last_screen = decision.screen_state
+
+                # Auto-capture unique victory/defeat/success/combat_choice screens into dataset
+                if self.config.auto_collect_dataset and decision.screen_state in (
+                    "victory",
+                    "defeat",
+                    "success",
+                    "combat_choice",
+                ):
+                    saved_p = auto_capture_unique_screen(norm, decision.screen_state)
+                    if saved_p is not None:
+                        self._emit_log(
+                            "INFO",
+                            f"Auto-Dataset: đã lưu mẫu mới '{decision.screen_state}' -> {saved_p.name}",
+                        )
 
                 if decision.screen_state == "unknown":
                     unknown_streak += 1

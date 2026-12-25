@@ -20,6 +20,7 @@ from tools.auto_label_cv_dataset import (
 def test_classify_screen_by_ocr_text() -> None:
     assert classify_screen_by_ocr_text("round: 1/20 battle intel") == "combat"
     assert classify_screen_by_ocr_text("gates of horn and ivory adaptive") == "combat_choice"
+    assert classify_screen_by_ocr_text("challenge success") == "success"
     assert classify_screen_by_ocr_text("victory tap to continue") == "victory"
     assert classify_screen_by_ocr_text("mission failed defeat") == "defeat"
     assert classify_screen_by_ocr_text("random unknown text") == "_needs_review"
