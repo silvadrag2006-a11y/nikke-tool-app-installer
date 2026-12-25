@@ -168,7 +168,7 @@ class TacticalEvaluator:
         if enemy_auras:
             best_mult = max((afflatus_multiplier(card.afflatus, ea.afflatus) for ea in enemy_auras), default=1.0)
             calc *= best_mult
-        if bt_state is not None and card.is_ultimate and bt_state.is_golden_burst():
+        if bt_state is not None and card.is_ultimate and (getattr(bt_state, "is_golden_window", False) or bt_state.ratio >= 0.85):
             calc += 2.0
 
         # 2. PROPORTION: Offensive vs Defensive balance by team HP
@@ -180,15 +180,22 @@ class TacticalEvaluator:
         if intel_rules and intel_rules.heal_reduced and card.card_type == "heal":
             prop -= 1.2
 
-        # 3. RISK: Avoid suicide HP-drain when low HP, or wasting Ult into shielded/counter boss
+        # 3. RISK & RISK ACCEPTANCE: Avoid suicide HP-drain when low HP, unless Bloodtithe burst / high risk_tolerance justifies accepting risk
         risk = 0.0
+        risk_tolerance = 0.35
+        if bt_state is not None and (getattr(bt_state, "is_golden_window", False) or bt_state.ratio >= 0.75):
+            risk_tolerance = 0.85  # High-reward Bloodtithe window -> accept HP-drain risk!
+        elif team_hp_ratio >= 0.65:
+            risk_tolerance = 0.65
+
         is_hp_drain = card.character.lower() in ("semmelweis", "nautika") and card.card_type in ("attack", "buff")
         if is_hp_drain and team_hp_ratio < 0.30:
-            risk -= 3.5
+            # Risk acceptance scales down penalty when Bloodtithe burst window is active
+            risk -= 3.5 * (1.0 - 0.55 * risk_tolerance)
         if card.is_ultimate and enemy_auras and all(ea.has_shield_or_counter for ea in enemy_auras):
-            risk -= 1.8
+            risk -= 1.8 * (1.0 - 0.4 * risk_tolerance)
         if intel_rules and intel_rules.avoid_counter_attacks and card.card_type == "attack" and team_hp_ratio < 0.40:
-            risk -= 1.2
+            risk -= 1.2 * (1.0 - 0.5 * risk_tolerance)
 
         # 4. PREDICT: 1-step lookahead (does playing/merging build Moxie or unlock Blood Domain?)
         pred = 0.0

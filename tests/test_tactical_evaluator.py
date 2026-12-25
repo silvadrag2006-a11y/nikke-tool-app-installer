@@ -48,3 +48,8 @@ def test_parse_battle_intel_and_tactical_evaluator() -> None:
     s_drain = ev.score_card(drain_card, hand, team_hp_ratio=0.22, intel_rules=rules)
     assert s_heal.total_score > s_drain.total_score
     assert s_drain.risk < 0
+
+    # Risk acceptance: during Bloodtithe golden burst, risk penalty on HP-drain is relaxed
+    bt_burst = BloodtitheState(bloodtithe_points=60, max_bloodtithe=64, buff_ready=True)
+    s_drain_burst = ev.score_card(drain_card, hand, team_hp_ratio=0.22, bt_state=bt_burst, intel_rules=rules)
+    assert s_drain_burst.risk > s_drain.risk
