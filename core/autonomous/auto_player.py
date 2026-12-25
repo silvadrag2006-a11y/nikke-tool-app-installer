@@ -102,6 +102,39 @@ def _box_center(bbox: tuple[int, int, int, int]) -> tuple[int, int] | None:
     return (x1 + x2) // 2, (y1 + y2) // 2
 
 
+_PRYDWEN_SKILLS_CACHE: dict[str, dict[str, Any]] | None = None
+
+
+def _infer_target_side(chosen_card: IncantationCard | None) -> str:
+    """Infer whether a recognized card targets 'ally' or 'enemy' using Prydwen skill text + card_type."""
+    if chosen_card is None:
+        return "enemy"
+    global _PRYDWEN_SKILLS_CACHE
+    if _PRYDWEN_SKILLS_CACHE is None:
+        _PRYDWEN_SKILLS_CACHE = {}
+        try:
+            p = Path(__file__).resolve().parent.parent.parent / "games" / "reverse_1999" / "knowledge" / "prydwen_skills.json"
+            if p.exists():
+                _PRYDWEN_SKILLS_CACHE = json.loads(p.read_text(encoding="utf-8-sig")).get("characters") or {}
+        except Exception:
+            _PRYDWEN_SKILLS_CACHE = {}
+
+    char_key = (chosen_card.character or "").strip().lower()
+    entry = _PRYDWEN_SKILLS_CACHE.get(char_key)
+    if entry:
+        for sk in entry.get("skills") or []:
+            if str(sk.get("slot", "")).lower() == str(chosen_card.skill_id or "").lower():
+                desc_low = str(sk.get("desc", "")).lower()
+                if any(k in desc_low for k in ("1-ally", "chosen ally", "target ally", "1 ally")):
+                    return "ally"
+                if any(k in desc_low for k in ("1-target", "enemy", "enemies")):
+                    return "enemy"
+                break
+    if chosen_card.card_type in ("heal", "buff"):
+        return "ally"
+    return "enemy"
+
+
 def auto_capture_unique_screen(
     frame_1280: np.ndarray,
     label: str,
@@ -364,7 +397,7 @@ def classify_screen_and_decide(
                     )
                 slot = act.slots[0]
                 chosen_card = next((c for c in hand if c.slot_index == slot), None)
-                t_hint = "ally" if chosen_card and chosen_card.card_type in ("heal", "buff") else "enemy"
+                t_hint = _infer_target_side(chosen_card)
                 xy = dyn_xy.get(slot) or (slot_center_xy(slot) if norm_bgr is not None else DEFAULT_CARD_SLOTS_1280[min(slot, len(DEFAULT_CARD_SLOTS_1280) - 1)])
                 return AutoPlayDecision(
                     "combat",
@@ -380,6 +413,38 @@ def classify_screen_and_decide(
     hit_popup = _find_keyword_box(boxes, ("tap to continue", "confirm", "claim", "obtain"))
     if hit_popup:
         return AutoPlayDecision("popup_reward", "click", hit_popup[1], hit_popup[0], "Đóng popup nhận thưởng")
+
+    # 7. Lightweight ONNX CV Classifier fallback (<5ms on CPU) when OCR is inconclusive
+    if norm_bgr is not None:
+        try:
+            from .cv_classifier import predict_screen
+
+            cv_res = predict_screen(norm_bgr, min_conf=0.75)
+            if cv_res is not None:
+                cv_lbl, cv_conf = cv_res
+                if cv_lbl == "combat":
+                    return classify_screen_and_decide(
+                        [((0, 0, 10, 10), "Round 1", 1.0)],
+                        config=config,
+                        runs_done=runs_done,
+                        safety_guard=None,
+                        battle_ai=battle_ai,
+                        norm_bgr=norm_bgr,
+                        pending_target_side=pending_target_side,
+                        bloodtithe_state=bloodtithe_state,
+                    )
+                if cv_lbl == "combat_choice":
+                    return AutoPlayDecision(
+                        "combat_choice",
+                        "click",
+                        target_xy=CHOICE_POINTS_1280[0],
+                        label="Choice-1",
+                        reason=f"[CV {cv_conf:.2f}] Chọn nhánh kỹ năng",
+                    )
+                if cv_lbl == "defeat" and config.stop_on_defeat:
+                    return AutoPlayDecision("defeat", "halt", reason=f"[CV {cv_conf:.2f}] Trận đấu thất bại (Defeat).")
+        except Exception:
+            pass
 
     return AutoPlayDecision("unknown", "wait", reason="Chưa nhận diện màn hình thao tác")
 
