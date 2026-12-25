@@ -15,6 +15,7 @@ from tools.cv_dataset_collector import (
     SCREEN_SIZE,
     audit_dataset,
     crop_hand_cards,
+    extract_frames_from_video,
     prepare_classification_dataset,
     save_screen_sample,
 )
@@ -54,3 +55,26 @@ def test_save_screen_dedup_and_prepare(tmp_path: Path) -> None:
     t_img = cv2.imread(str(first_train))
     assert t_img is not None
     assert (t_img.shape[1], t_img.shape[0]) == SCREEN_SIZE
+
+
+def test_extract_frames_from_video(tmp_path: Path) -> None:
+    vid_path = tmp_path / "sample.mp4"
+    writer = cv2.VideoWriter(str(vid_path), cv2.VideoWriter_fourcc(*"mp4v"), 10.0, (640, 360))
+    rng = np.random.default_rng(123)
+    for i in range(25):
+        # 2 distinct scenes (frames 0..14 vs 15..24)
+        seed_val = 0 if i < 15 else 1
+        if i in (0, 15):
+            frame = rng.integers(0, 255, (360, 640, 3), dtype=np.uint8)
+        writer.write(frame)
+    writer.release()
+
+    vstats = extract_frames_from_video(
+        str(vid_path),
+        dataset_root=tmp_path,
+        step_sec=1.0,
+        max_frames=10,
+        also_crop_cards=True,
+    )
+    assert vstats["frames_saved"] >= 2
+    assert vstats["cards_saved"] >= 14

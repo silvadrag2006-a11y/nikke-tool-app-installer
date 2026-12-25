@@ -150,6 +150,70 @@ def prepare_classification_dataset(
     return stats
 
 
+def extract_frames_from_video(
+    video_source: str,
+    dataset_root: Path = DATASET_ROOT,
+    subfolder: str = "_unsorted",
+    step_sec: float = 1.5,
+    max_frames: int = 120,
+    also_crop_cards: bool = False,
+) -> dict[str, int]:
+    """Extract deduplicated 1280x720 frames (and optional hand cards) from a local .mp4 or YouTube URL."""
+    src_path = Path(video_source)
+    cleanup_tmp = False
+    if not src_path.exists() and video_source.startswith(("http://", "https://")):
+        import subprocess
+        import tempfile
+
+        tmp_dir = Path(tempfile.mkdtemp(prefix="r1999_vid_"))
+        out_tmpl = str(tmp_dir / "video.%(ext)s")
+        cmd = ["yt-dlp", "-f", "best[height<=720][ext=mp4]/best[height<=720]", "-o", out_tmpl, video_source]
+        subprocess.run(cmd, check=True)
+        files = list(tmp_dir.glob("video.*"))
+        if not files:
+            raise RuntimeError("yt-dlp did not download a video file.")
+        src_path = files[0]
+        cleanup_tmp = True
+
+    cap = cv2.VideoCapture(str(src_path))
+    if not cap.isOpened():
+        raise RuntimeError(f"Khong mo duoc video: {src_path}")
+
+    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    frame_step = max(1, int(round(fps * max(0.25, step_sec))))
+    out_dir = dataset_root / "screens" / subfolder
+    out_dir.mkdir(parents=True, exist_ok=True)
+    seen_hashes: list[int] = []
+    stats = {"frames_saved": 0, "cards_saved": 0, "skipped_dup": 0}
+    frame_idx = 0
+
+    try:
+        while stats["frames_saved"] < max_frames:
+            cap.set(cv2.CAP_PROP_POS_FRAMES, frame_idx)
+            ok, raw = cap.read()
+            if not ok or raw is None:
+                break
+            frame = cv2.resize(raw, (1280, 720), interpolation=cv2.INTER_AREA)
+            dup, dh = is_near_duplicate(frame, seen_hashes, max_hamming=5)
+            if dup:
+                stats["skipped_dup"] += 1
+            else:
+                seen_hashes.append(dh)
+                out_path = out_dir / f"vid_{frame_idx:06d}_{_frame_hash(frame)[:6]}.png"
+                cv2.imwrite(str(out_path), frame)
+                stats["frames_saved"] += 1
+                if also_crop_cards:
+                    cards = crop_hand_cards(frame, dataset_root=dataset_root, subfolder=subfolder)
+                    stats["cards_saved"] += len(cards)
+            frame_idx += frame_step
+    finally:
+        cap.release()
+        if cleanup_tmp:
+            shutil.rmtree(src_path.parent, ignore_errors=True)
+
+    return stats
+
+
 def _capture_1280(title_pattern: str = "Reverse: 1999") -> np.ndarray | None:
     cap = WindowCapturer(title_pattern=title_pattern, target_width=1280, target_height=720)
     if not cap.find_window():
@@ -161,10 +225,27 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Reverse: 1999 CV Dataset Collector & Preprocessor")
     parser.add_argument("--capture-screen", type=str, default="", help="Chup 1 anh man hinh game va luu vao screens/<label>")
     parser.add_argument("--crop-cards", action="store_true", help="Chup man hinh combat va cat cac o la bai vao cards/_unsorted")
+    parser.add_argument("--from-video", type=str, default="", help="Trich xuat frame sach 1280x720 tu file .mp4 hoac link YouTube")
+    parser.add_argument("--step-sec", type=float, default=1.5, help="Khoang cach giay giua cac frame khi cat video")
+    parser.add_argument("--max-frames", type=int, default=120, help="So frame toi da trich xuat tu 1 video")
+    parser.add_argument("--also-cards", action="store_true", help="Cat luon o la bai khi chay --from-video")
     parser.add_argument("--image", type=str, default="", help="Dung file anh co san thay vi chup cua so game")
     parser.add_argument("--audit", action="store_true", help="Thong ke so luong mau hien co trong dataset")
     parser.add_argument("--prepare", choices=["screens", "cards"], help="Chuan hoa kich thuoc & chia train/val (80/20)")
     args = parser.parse_args(argv)
+
+    if args.from_video:
+        vstats = extract_frames_from_video(
+            args.from_video,
+            step_sec=args.step_sec,
+            max_frames=args.max_frames,
+            also_crop_cards=args.also_cards,
+        )
+        print(
+            f"Trich xuat video xong: frames={vstats['frames_saved']}, "
+            f"cards={vstats['cards_saved']}, bo_qua_trung={vstats['skipped_dup']}"
+        )
+        return 0
 
     if args.audit:
         rep = audit_dataset()
