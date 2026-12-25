@@ -415,3 +415,34 @@ def test_gates_of_horn_and_ivory_adaptive_and_ai_ollama_mode() -> None:
     cfg_ai = AutoPlayConfig(mode="ai_ollama")
     dec_ai = classify_screen_and_decide([((50, 40, 180, 80), "Round 1/3", 0.95)], cfg_ai, runs_done=0)
     assert dec_ai.screen_state == "ai_turn"
+
+
+def test_manes_bulletin_combat_hud_recognized_and_dummy_ollama_rejected(monkeypatch) -> None:
+    import json as _json
+    from core.autonomous.auto_player import ask_local_ollama_action
+
+    cfg_bt = AutoPlayConfig(mode="bloodtithe")
+    boxes = [
+        ((150, 40, 260, 70), "Round: 1/20", 0.95),
+        ((30, 80, 180, 110), "Battle Intel", 0.94),
+        ((30, 130, 190, 160), "Enemy Actions", 0.93),
+    ]
+    dec = classify_screen_and_decide(boxes, cfg_bt, runs_done=0)
+    assert dec.screen_state == "combat"
+    assert dec.action == "click"
+
+    monkeypatch.setattr(
+        "core.autonomous.vlm_providers.urlopen_json_with_retry",
+        lambda req, timeout_sec=45.0, max_retries=1: {
+            "message": {
+                "content": _json.dumps(
+                    {"action": "click", "x": 640, "y": 360, "label": "btn", "reason": "why"}
+                )
+            }
+        },
+    )
+    rejected = ask_local_ollama_action(
+        [((150, 40, 260, 70), "Round: 1/20", 0.95)],
+        model_name="r1999-bot",
+    )
+    assert rejected is None

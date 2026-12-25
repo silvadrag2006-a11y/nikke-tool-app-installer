@@ -143,10 +143,10 @@ def ask_local_ollama_action(
 
     bt_info = f"Bloodtithe {bt_state.bloodtithe_points}/{bt_state.max_bloodtithe}" if bt_state else ""
     prompt = (
-        "Reverse: 1999 screen is unknown. Pick ONE safe UI button to advance or close modal "
+        "Reverse: 1999 screen. Pick ONE real OCR element from the list below to click "
         "(NEVER click Clear Drop, Unilog, Shop, Purchase). "
-        f"{bt_info}\nOCR elements (1280x720): {json.dumps(ocr_items, ensure_ascii=False)}\n"
-        'Return ONLY JSON: {"action":"click|wait","x":640,"y":360,"label":"btn","reason":"why"}'
+        f"{bt_info}\nElements (1280x720): {json.dumps(ocr_items, ensure_ascii=False)}\n"
+        'Reply ONLY with JSON using the exact text & xy from Elements, keys: action ("click" or "wait"), x, y, label, reason.'
     )
     payload = {
         "model": model_name,
@@ -167,8 +167,12 @@ def ask_local_ollama_action(
         return None
     x = max(0, min(1279, int(obj.get("x", 640))))
     y = max(0, min(719, int(obj.get("y", 360))))
-    label = str(obj.get("label", "Ollama-Safe")).strip() or "Ollama-Safe"
-    reason = str(obj.get("reason", "r1999-bot gợi ý")).strip()
+    label = str(obj.get("label", "")).strip()
+    reason = str(obj.get("reason", "")).strip()
+    if label.lower() in ("", "btn", "button") and reason.lower() in ("", "why"):
+        return None
+    label = label or "Ollama-Safe"
+    reason = reason or "r1999-bot chọn"
 
     if safety_guard is not None:
         risk = safety_guard.assess(
@@ -336,8 +340,13 @@ def classify_screen_and_decide(
     if config.mode == "ai_ollama":
         return AutoPlayDecision("ai_turn", "wait", reason="Chuyển sang r1999-bot (Ollama) quyết định")
 
-    # 6. Combat screen (match HUD `Round X/Y`, not prose `"for 3 rounds"`)
-    if re.search(r"\bround\s*\d", joined) or any(k in joined for k in ("auto", "moxie", "ap")):
+    # 6. Combat screen (match `Round 1/3`, `Round: 1/20`, `Wave: 1/1`, `Battle Intel`, or card bar HUD)
+    if (
+        re.search(r"\bround\s*:?\s*\d", joined)
+        or "battle intel" in joined
+        or "enemy actions" in joined
+        or any(k in joined for k in ("auto", "moxie", "ap"))
+    ):
         if config.mode != "bloodtithe":
             hit_auto = _find_keyword_box(boxes, ("auto",), max_y=140)
             if hit_auto and "manual" not in joined and hit_auto[1][0] >= 900:
