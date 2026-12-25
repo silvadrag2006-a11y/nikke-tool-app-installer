@@ -18,7 +18,8 @@ import numpy as np
 from core.vision.matcher import frame_diff_ratio
 
 from .card_battle_ai import BloodtitheState, CardBattleAI, IncantationCard
-from .card_vision import detect_hand_cards, estimate_team_hp_ratio, is_auto_active, slot_center_xy
+from .card_vision import detect_hand_cards, detect_hand_cards_with_xy, estimate_team_hp_ratio, is_auto_active, slot_center_xy
+from .decision_core import FEATURE_DIM, MultiLayerDecisionBrain
 from .safety_guard import SafetyGuard
 
 OcrBox = tuple[tuple[int, int, int, int], str, float]
@@ -313,7 +314,10 @@ def classify_screen_and_decide(
 
         if config.mode in ("smart_battle", "bloodtithe"):
             ai = battle_ai or CardBattleAI()
-            hand = detect_hand_cards(norm_bgr) if norm_bgr is not None else []
+            if norm_bgr is not None:
+                hand, dyn_xy = detect_hand_cards_with_xy(norm_bgr)
+            else:
+                hand, dyn_xy = [], {}
             hp_ratio = estimate_team_hp_ratio(norm_bgr) if norm_bgr is not None else 1.0
             if not hand:
                 hand = [
@@ -361,7 +365,7 @@ def classify_screen_and_decide(
                 slot = act.slots[0]
                 chosen_card = next((c for c in hand if c.slot_index == slot), None)
                 t_hint = "ally" if chosen_card and chosen_card.card_type in ("heal", "buff") else "enemy"
-                xy = slot_center_xy(slot) if norm_bgr is not None else DEFAULT_CARD_SLOTS_1280[min(slot, len(DEFAULT_CARD_SLOTS_1280) - 1)]
+                xy = dyn_xy.get(slot) or (slot_center_xy(slot) if norm_bgr is not None else DEFAULT_CARD_SLOTS_1280[min(slot, len(DEFAULT_CARD_SLOTS_1280) - 1)])
                 return AutoPlayDecision(
                     "combat",
                     "click",
@@ -400,6 +404,7 @@ class Reverse1999AutoPlayer:
         self.config = AutoPlayConfig()
         self.safety_guard = SafetyGuard.from_file(self.game_dir / "safety_policy.json")
         self.battle_ai = CardBattleAI()
+        self.brain = MultiLayerDecisionBrain(self.game_dir / "knowledge" / "decision_brain_mlp.json")
 
         self._stop_ev = threading.Event()
         self._pause_ev = threading.Event()
@@ -491,6 +496,7 @@ class Reverse1999AutoPlayer:
         last_click_ts = 0.0
         prev_hand_crop: np.ndarray | None = None
         prev_full_small: np.ndarray | None = None
+        last_action_feat: np.ndarray | None = None
         pending_target_side: str | None = None
         target_retry_idx = 0
         card_stuck_count = 0
@@ -575,9 +581,13 @@ class Reverse1999AutoPlayer:
                         )
                         target_retry_idx += 1
 
-                # Detect if previous click didn't change the screen at all (stuck on an unknown modal)
+                # Online neural brain feedback: reward +1.0 if screen/hand changed, 0.0 if stuck
                 cur_full_small = cv2.resize(norm, (320, 180), interpolation=cv2.INTER_AREA)
-                if prev_full_small is not None and frame_diff_ratio(prev_full_small, cur_full_small) < 0.02:
+                board_changed = prev_full_small is not None and frame_diff_ratio(prev_full_small, cur_full_small) >= 0.02
+                if last_action_feat is not None and prev_full_small is not None:
+                    self.brain.update_feedback(last_action_feat, reward=1.0 if board_changed else 0.0)
+                    last_action_feat = None
+                if prev_full_small is not None and not board_changed:
                     stuck_clicks += 1
                 else:
                     stuck_clicks = 0
@@ -699,6 +709,12 @@ class Reverse1999AutoPlayer:
                             )
                         last_click_ts = now
                         prev_full_small = cur_full_small
+                        feat = np.zeros(FEATURE_DIM, dtype=np.float32)
+                        feat[0] = 1.0 if decision.label.startswith("CardSlot-") else 0.0
+                        feat[1] = 1.0 if decision.screen_state == "combat_target" else 0.0
+                        feat[14] = min(1.0, card_stuck_count / 3.0)
+                        feat[23] = 1.0
+                        last_action_feat = feat
                         if self.config.mode == "bloodtithe":
                             if "kích buff" in decision.reason.lower() or "buff" in decision.reason.lower():
                                 bt_state.buff_ready = True

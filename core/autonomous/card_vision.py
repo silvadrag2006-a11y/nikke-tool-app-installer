@@ -122,36 +122,56 @@ def _classify_card_type(slot_bgr: np.ndarray) -> tuple[str, bool]:
     return "attack", False
 
 
-def detect_hand_cards(norm_bgr: np.ndarray) -> list[IncantationCard]:
-    """Detect occupied Incantation card slots in a 1280x720 frame and group matching cards."""
+def detect_hand_cards_with_xy(norm_bgr: np.ndarray) -> tuple[list[IncantationCard], dict[int, tuple[int, int]]]:
+    """Detect occupied Incantation card slots dynamically and return (cards, slot_centers)."""
     if norm_bgr.size == 0 or norm_bgr.shape[0] < HAND_Y2 or norm_bgr.shape[1] < HAND_X_START + SLOT_WIDTH:
-        return []
+        return [], {}
 
-    raw_cards: list[tuple[int, str, int, bool, int]] = []
-    for idx in range(MAX_SLOTS):
-        x1 = HAND_X_START + idx * SLOT_WIDTH + 4
-        x2 = HAND_X_START + (idx + 1) * SLOT_WIDTH - 4
-        if x2 > norm_bgr.shape[1]:
-            break
-        slot_bgr = norm_bgr[HAND_Y1:HAND_Y2, x1:x2]
-        gray = cv2.cvtColor(slot_bgr, cv2.COLOR_BGR2GRAY)
-        # Empty slot has very low contrast / brightness variance
-        if float(np.std(gray)) < 14.0 or float(np.mean(gray)) < 22.0:
-            continue
+    raw_slots: list[tuple[int, int, int, np.ndarray]] = []
+    try:
+        from .decision_core import detect_dynamic_hand_slots
 
+        raw_slots = detect_dynamic_hand_slots(norm_bgr)
+    except Exception:
+        raw_slots = []
+
+    if not raw_slots:
+        for idx in range(MAX_SLOTS):
+            x1 = HAND_X_START + idx * SLOT_WIDTH + 4
+            x2 = HAND_X_START + (idx + 1) * SLOT_WIDTH - 4
+            if x2 > norm_bgr.shape[1]:
+                break
+            slot_bgr = norm_bgr[HAND_Y1:HAND_Y2, x1:x2]
+            gray = cv2.cvtColor(slot_bgr, cv2.COLOR_BGR2GRAY)
+            if float(np.std(gray)) < 14.0 or float(np.mean(gray)) < 22.0:
+                continue
+            raw_slots.append((idx, (x1 + x2) // 2, (HAND_Y1 + HAND_Y2) // 2, slot_bgr))
+
+    slot_centers: dict[int, tuple[int, int]] = {}
+    raw_cards: list[tuple[int, str, int, bool, int, str, str]] = []
+    for idx, cx, cy, slot_bgr in raw_slots:
+        slot_centers[idx] = (cx, cy)
         ctype, is_ult = _classify_card_type(slot_bgr)
         stars = 3 if is_ult else _detect_star_rank(slot_bgr)
         art = slot_bgr[26:110, 8:-8]
         sig = compute_dhash(art) if art.size > 0 else compute_dhash(slot_bgr)
-        raw_cards.append((idx, ctype, stars, is_ult, sig))
+        cv_char, cv_skill = "", ""
+        try:
+            from .cv_classifier import parse_card_label, predict_card
 
-    # Group visually similar non-ultimate cards with the same star rank so CardBattleAI can merge them
-    groups: list[tuple[int, int, str, str]] = []  # (sig, stars, char_id, skill_id)
+            pred = predict_card(slot_bgr)
+            if pred is not None:
+                cv_char, cv_skill = parse_card_label(pred[0])
+        except Exception:
+            pass
+        raw_cards.append((idx, ctype, stars, is_ult, sig, cv_char, cv_skill))
+
+    groups: list[tuple[int, int, str, str]] = []
     result: list[IncantationCard] = []
-    for idx, ctype, stars, is_ult, sig in raw_cards:
-        char_id = f"Card{idx}"
-        skill_id = f"s{idx}"
-        if not is_ult and stars < 3:
+    for idx, ctype, stars, is_ult, sig, cv_char, cv_skill in raw_cards:
+        char_id = cv_char or f"Card{idx}"
+        skill_id = cv_skill or f"s{idx}"
+        if not cv_char and not is_ult and stars < 3:
             matched_group = None
             for g_sig, g_stars, g_char, g_skill in groups:
                 if g_stars == stars and hamming_distance(sig, g_sig) <= 6:
@@ -172,4 +192,10 @@ def detect_hand_cards(norm_bgr: np.ndarray) -> list[IncantationCard]:
                 is_ultimate=is_ult,
             )
         )
-    return result
+    return result, slot_centers
+
+
+def detect_hand_cards(norm_bgr: np.ndarray) -> list[IncantationCard]:
+    """Detect occupied Incantation card slots in a 1280x720 frame and group matching cards."""
+    cards, _ = detect_hand_cards_with_xy(norm_bgr)
+    return cards
