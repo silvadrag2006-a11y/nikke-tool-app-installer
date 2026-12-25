@@ -20,6 +20,7 @@ from core.vision.matcher import frame_diff_ratio
 from .card_battle_ai import BloodtitheState, CardBattleAI, IncantationCard
 from .card_vision import detect_hand_cards, detect_hand_cards_with_xy, estimate_team_hp_ratio, is_auto_active, slot_center_xy
 from .decision_core import FEATURE_DIM, MultiLayerDecisionBrain, detect_battlefield_targets
+from .tactical_evaluator import BattleIntelRules, TacticalEvaluator, parse_battle_intel_rules, sense_unit_auras
 from .safety_guard import SafetyGuard
 
 OcrBox = tuple[tuple[int, int, int, int], str, float]
@@ -249,6 +250,7 @@ def classify_screen_and_decide(
     norm_bgr: np.ndarray | None = None,
     pending_target_side: str | None = None,
     bloodtithe_state: BloodtitheState | None = None,
+    intel_rules: BattleIntelRules | None = None,
 ) -> AutoPlayDecision:
     """Pure decision function: classify a 1280x720 OCR frame and pick the next safe action."""
     joined = " | ".join(t.strip().lower() for _, t, _ in boxes if t.strip())
@@ -468,13 +470,35 @@ def classify_screen_and_decide(
                 slot = act.slots[0]
                 chosen_card = next((c for c in hand if c.slot_index == slot), None)
                 t_hint = _infer_target_side(chosen_card)
+                tac_note = ""
+                if chosen_card is not None and norm_bgr is not None:
+                    try:
+                        de, da = detect_battlefield_targets(norm_bgr)
+                        auras = sense_unit_auras(norm_bgr, de, da)
+                        e_auras = [a for a in auras if a.side == "enemy"]
+                        ev = TacticalEvaluator()
+                        ts = ev.score_card(chosen_card, hand, hp_ratio, bloodtithe_state, e_auras, intel_rules)
+                        tac_note = f" {ts.reason}"
+                        # Risk veto: if chosen card has heavy risk (e.g. HP drain at <30% HP), pick safest non-drain card
+                        if ts.risk <= -2.5 and len(hand) > 1:
+                            alt = max(
+                                (ev.score_card(c, hand, hp_ratio, bloodtithe_state, e_auras, intel_rules) for c in hand),
+                                key=lambda s: s.total_score,
+                            )
+                            if alt.slot_index != slot:
+                                slot = alt.slot_index
+                                chosen_card = next((c for c in hand if c.slot_index == slot), chosen_card)
+                                t_hint = _infer_target_side(chosen_card)
+                                tac_note = f" [Risk-Switch] {alt.reason}"
+                    except Exception:
+                        pass
                 xy = dyn_xy.get(slot) or (slot_center_xy(slot) if norm_bgr is not None else DEFAULT_CARD_SLOTS_1280[min(slot, len(DEFAULT_CARD_SLOTS_1280) - 1)])
                 return AutoPlayDecision(
                     "combat",
                     "click",
                     xy,
                     f"CardSlot-{slot + 1}",
-                    act.reason,
+                    f"{act.reason}{tac_note}",
                     target_hint=t_hint,
                 )
         return AutoPlayDecision("combat", "wait", reason="Đang trong trận, chờ lượt kế")
@@ -647,6 +671,7 @@ class Reverse1999AutoPlayer:
         stuck_clicks = 0
         vlm_provider: Any = None
         bt_state = BloodtitheState()
+        intel_rules = BattleIntelRules()
 
         while not self._stop_ev.is_set():
             if self._pause_ev.is_set():
@@ -669,6 +694,9 @@ class Reverse1999AutoPlayer:
                 boxes = ocr.read_boxes(norm)
                 if self.config.mode == "bloodtithe":
                     bt_state = sense_bloodtithe_state(boxes, bt_state)
+                joined_now = " | ".join(t.strip().lower() for _, t, _ in boxes if t.strip())
+                if "battle intel" in joined_now and any(k in joined_now for k in ("mental", "reality", "counter", "summon", "heal")):
+                    intel_rules = parse_battle_intel_rules(joined_now)
                 decision = classify_screen_and_decide(
                     boxes,
                     self.config,
@@ -678,6 +706,7 @@ class Reverse1999AutoPlayer:
                     norm_bgr=norm,
                     pending_target_side=pending_target_side,
                     bloodtithe_state=bt_state,
+                    intel_rules=intel_rules,
                 )
 
                 # If we just clicked a card and the hand bar didn't change, try target clicks or rotate card slot
@@ -738,6 +767,7 @@ class Reverse1999AutoPlayer:
                 if decision.screen_state in ("victory", "success") and prev_screen not in ("victory", "success"):
                     self._runs_done += 1
                     bt_state = BloodtitheState()
+                    intel_rules = BattleIntelRules()
                 prev_screen = decision.screen_state
                 self._last_screen = decision.screen_state
 
