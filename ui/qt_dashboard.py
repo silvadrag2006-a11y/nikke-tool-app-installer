@@ -1039,7 +1039,7 @@ class Reverse1999StudioWindow(QMainWindow):
                 assets_root = ROOT_DIR / "datasets" / "cv_classifier" / "prydwen_assets"
                 total = len(slugs)
                 batch_size = 4
-                state = {"idx": 0, "saved_chars": 0, "saved_imgs": 0}
+                state = {"idx": 0, "saved_chars": 0, "saved_imgs": 0, "polls": 0}
                 self._append_log("INFO", f"Prydwen Sync: bắt đầu cào chi tiết & ảnh cho {total} nhân vật...")
 
                 def _run_next_batch() -> None:
@@ -1057,10 +1057,20 @@ class Reverse1999StudioWindow(QMainWindow):
 
                     batch_slugs = slugs[start : start + batch_size]
                     state["idx"] = start + len(batch_slugs)
+                    state["polls"] = 0
+                    self._append_log(
+                        "INFO",
+                        f"Prydwen Sync: đang quét lô {start + 1}-{state['idx']}/{total} ({', '.join(batch_slugs)})...",
+                    )
                     js_batch = f"""
                     (() => {{
                         window.__r1999Batch = {{done: false, items: []}};
                         const slugs = {json.dumps(batch_slugs)};
+                        const fetchWithTimeout = (url, ms = 10000) => {{
+                            const ctrl = new AbortController();
+                            const t = setTimeout(() => ctrl.abort(), ms);
+                            return fetch(url, {{credentials: 'include', signal: ctrl.signal}}).finally(() => clearTimeout(t));
+                        }};
                         const pickImg = (el, disallowRe) => {{
                             if (!el) return '';
                             const imgs = Array.from(el.querySelectorAll('img'));
@@ -1127,7 +1137,7 @@ class Reverse1999StudioWindow(QMainWindow):
                         Promise.all(slugs.map(async (slug) => {{
                             let pdStatus = 0;
                             try {{
-                                const r = await fetch('/page-data/re1999/characters/' + slug + '/page-data.json', {{credentials: 'include'}});
+                                const r = await fetchWithTimeout('/page-data/re1999/characters/' + slug + '/page-data.json');
                                 pdStatus = r.status;
                                 if (r.ok) {{
                                     const pd = await r.json();
@@ -1135,7 +1145,7 @@ class Reverse1999StudioWindow(QMainWindow):
                                 }}
                             }} catch (e) {{}}
                             try {{
-                                const r2 = await fetch('/re1999/characters/' + slug, {{credentials: 'include'}});
+                                const r2 = await fetchWithTimeout('/re1999/characters/' + slug);
                                 if (!r2.ok) return {{slug, ok: false, status: r2.status, pdStatus}};
                                 const html = await r2.text();
                                 const domObj = parseHtmlChar(html, slug);
@@ -1145,6 +1155,8 @@ class Reverse1999StudioWindow(QMainWindow):
                             }}
                         }})).then((items) => {{
                             window.__r1999Batch = {{done: true, items}};
+                        }}).catch(() => {{
+                            window.__r1999Batch = {{done: true, items: []}};
                         }});
                     }})();
                     """
@@ -1163,6 +1175,11 @@ class Reverse1999StudioWindow(QMainWindow):
                     except Exception:
                         res = {}
                     if not res.get("done"):
+                        state["polls"] += 1
+                        if state["polls"] >= 60:
+                            self._append_log("WARN", f"Prydwen Sync: lô tới {state['idx']}/{total} quá thời gian (15s), bỏ qua chuyển tiếp...")
+                            QTimer.singleShot(80, _run_next_batch)
+                            return
                         QTimer.singleShot(250, _poll_batch)
                         return
 
@@ -1171,8 +1188,7 @@ class Reverse1999StudioWindow(QMainWindow):
                     for item in res.get("items") or []:
                         slug = str(item.get("slug", ""))
                         if not item.get("ok"):
-                            if state["idx"] <= batch_size:
-                                self._append_log("WARN", f"Prydwen Sync debug ({slug}): json={item.get('pdStatus')} html={item.get('status')}")
+                            self._append_log("WARN", f"Prydwen Sync lỗi ({slug}): json={item.get('pdStatus')} html={item.get('status')}")
                             continue
                         if item.get("mode") == "dom":
                             detail = parse_prydwen_dom_character(item.get("domObj") or {}, fallback_slug=slug)
@@ -1193,13 +1209,38 @@ class Reverse1999StudioWindow(QMainWindow):
                     if parsed_batch:
                         state["saved_chars"] += store.save_characters(parsed_batch)
 
-                    # Download CDN images directly in Python (avoids WebEngine cross-origin CORS on ctfassets/cdn.prydwen.gg)
-                    for job in img_jobs:
-                        if download_prydwen_image(job["url"], Path(job["dest"])) is not None:
-                            state["saved_imgs"] += 1
+                    if not img_jobs:
+                        self._append_log("INFO", f"Prydwen Sync: {state['idx']}/{total} nhân vật (0 ảnh mới | Tổng: {state['saved_imgs']} ảnh)...")
+                        QTimer.singleShot(80, _run_next_batch)
+                        return
 
-                    self._append_log("INFO", f"Prydwen Sync: {state['idx']}/{total} nhân vật (đã tải {state['saved_imgs']} ảnh)...")
-                    QTimer.singleShot(80, _run_next_batch)
+                    self._append_log("INFO", f"Prydwen Sync: đã đọc lô tới {state['idx']}/{total}, đang tải {len(img_jobs)} ảnh...")
+                    dl_state = {"done": False, "ok": 0}
+
+                    def _bg_download() -> None:
+                        from concurrent.futures import ThreadPoolExecutor
+
+                        def _one(j: dict[str, str]) -> int:
+                            return 1 if download_prydwen_image(j["url"], Path(j["dest"])) is not None else 0
+
+                        with ThreadPoolExecutor(max_workers=4) as pool:
+                            dl_state["ok"] = sum(pool.map(_one, img_jobs))
+                        dl_state["done"] = True
+
+                    threading.Thread(target=_bg_download, daemon=True).start()
+
+                    def _wait_dl() -> None:
+                        if not dl_state["done"]:
+                            QTimer.singleShot(150, _wait_dl)
+                            return
+                        state["saved_imgs"] += dl_state["ok"]
+                        self._append_log(
+                            "INFO",
+                            f"Prydwen Sync: {state['idx']}/{total} nhân vật (+{dl_state['ok']}/{len(img_jobs)} ảnh | Tổng: {state['saved_imgs']} ảnh)",
+                        )
+                        QTimer.singleShot(80, _run_next_batch)
+
+                    QTimer.singleShot(150, _wait_dl)
 
                 _run_next_batch()
             except Exception as exc:
@@ -1315,16 +1356,22 @@ class Reverse1999StudioWindow(QMainWindow):
                             return {{slug, title, sections, image_urls}};
                         }};
                         Promise.all(slugs.map(async (slug) => {{
+                            const ctrl = new AbortController();
+                            const t = setTimeout(() => ctrl.abort(), 10000);
                             try {{
-                                const r = await fetch('/re1999/guides/' + slug, {{credentials: 'include'}});
+                                const r = await fetch('/re1999/guides/' + slug, {{credentials: 'include', signal: ctrl.signal}});
                                 if (!r.ok) return {{slug, ok: false}};
                                 const html = await r.text();
                                 return {{slug, ok: true, domObj: parseGuide(html, slug)}};
                             }} catch (e) {{
                                 return {{slug, ok: false}};
+                            }} finally {{
+                                clearTimeout(t);
                             }}
                         }})).then((items) => {{
                             window.__r1999Guides = {{done: true, items}};
+                        }}).catch(() => {{
+                            window.__r1999Guides = {{done: true, items: []}};
                         }});
                     }})();
                     """
@@ -1343,10 +1390,18 @@ class Reverse1999StudioWindow(QMainWindow):
                     except Exception:
                         res = {}
                     if not res.get("done"):
+                        state["polls"] = state.get("polls", 0) + 1
+                        if state["polls"] >= 60:
+                            self._append_log("WARN", f"Prydwen Guides: lô tới {state['idx']}/{total} quá thời gian (15s), bỏ qua chuyển tiếp...")
+                            state["polls"] = 0
+                            QTimer.singleShot(80, _next_batch)
+                            return
                         QTimer.singleShot(250, _poll_batch)
                         return
+                    state["polls"] = 0
 
                     parsed_list: list[dict[str, Any]] = []
+                    img_jobs: list[tuple[str, Path]] = []
                     for item in res.get("items") or []:
                         if not item.get("ok"):
                             continue
@@ -1357,16 +1412,47 @@ class Reverse1999StudioWindow(QMainWindow):
                         local_imgs: list[str] = []
                         for i_idx, img_u in enumerate(g.get("image_urls") or [], start=1):
                             dest = g_dir / f"img_{i_idx:02d}.png"
-                            if dest.exists() or download_prydwen_image(img_u, dest) is not None:
-                                local_imgs.append(str(dest))
-                                state["saved_imgs"] += 1
+                            local_imgs.append(str(dest))
+                            if not dest.exists():
+                                img_jobs.append((img_u, dest))
                         g["local_images"] = local_imgs
                         parsed_list.append(g)
 
                     if parsed_list:
                         state["saved_guides"] += store.save_guides(parsed_list)
-                    self._append_log("INFO", f"Prydwen Guides: {state['idx']}/{total} bài (đã tải {state['saved_imgs']} ảnh)...")
-                    QTimer.singleShot(80, _next_batch)
+
+                    if not img_jobs:
+                        self._append_log("INFO", f"Prydwen Guides: {state['idx']}/{total} bài (Tổng: {state['saved_imgs']} ảnh)...")
+                        QTimer.singleShot(80, _next_batch)
+                        return
+
+                    self._append_log("INFO", f"Prydwen Guides: đã đọc lô tới {state['idx']}/{total}, đang tải {len(img_jobs)} ảnh...")
+                    dl_state = {"done": False, "ok": 0}
+
+                    def _bg_dl() -> None:
+                        from concurrent.futures import ThreadPoolExecutor
+
+                        def _one(pair: tuple[str, Path]) -> int:
+                            return 1 if download_prydwen_image(pair[0], pair[1]) is not None else 0
+
+                        with ThreadPoolExecutor(max_workers=4) as pool:
+                            dl_state["ok"] = sum(pool.map(_one, img_jobs))
+                        dl_state["done"] = True
+
+                    threading.Thread(target=_bg_dl, daemon=True).start()
+
+                    def _wait_dl() -> None:
+                        if not dl_state["done"]:
+                            QTimer.singleShot(150, _wait_dl)
+                            return
+                        state["saved_imgs"] += dl_state["ok"]
+                        self._append_log(
+                            "INFO",
+                            f"Prydwen Guides: {state['idx']}/{total} bài (+{dl_state['ok']}/{len(img_jobs)} ảnh | Tổng: {state['saved_imgs']} ảnh)",
+                        )
+                        QTimer.singleShot(80, _next_batch)
+
+                    QTimer.singleShot(150, _wait_dl)
 
                 _next_batch()
             except Exception as exc:
