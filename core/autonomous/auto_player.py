@@ -402,13 +402,20 @@ def classify_screen_and_decide(
             reason="Chọn nhánh kỹ năng (Versatile / Channel)",
         )
 
-    # 6. Combat screen (match `Round 1/3`, `Round: 1/20`, `Wave: 1/1`, `Battle Intel`, or card bar HUD)
-    if (
+    # 6. Combat screen — PhaseGate: ONLY enter card-selection when top-left HUD ('Round' / 'Battle Intel' / 'Enemy Actions') is present!
+    # Otherwise, particles/VFX at the bottom during animations can be mistaken for cards.
+    has_combat_hud = bool(
         re.search(r"\bround\s*:?\s*\d", joined)
         or "battle intel" in joined
         or "enemy actions" in joined
-        or any(k in joined for k in ("auto", "moxie", "ap"))
-    ):
+    )
+    if has_combat_hud or any(k in joined for k in ("moxie", "ap")):
+        if not has_combat_hud and norm_bgr is not None:
+            return AutoPlayDecision(
+                "battling_anim",
+                "wait",
+                reason="HUD chọn bài chưa hiện (đang chiếu animation) — chờ lượt mới",
+            )
         if config.mode != "bloodtithe":
             hit_auto = _find_keyword_box(boxes, ("auto",), max_y=140)
             if hit_auto and "manual" not in joined and hit_auto[1][0] >= 900:
@@ -419,7 +426,7 @@ def classify_screen_and_decide(
         if config.mode in ("smart_battle", "bloodtithe"):
             ai = battle_ai or CardBattleAI()
             if norm_bgr is not None:
-                hand, dyn_xy = detect_hand_cards_with_xy(norm_bgr)
+                hand, dyn_xy = detect_hand_cards_with_xy(norm_bgr, ocr_boxes=boxes)
                 if not hand:
                     # Hand bar is hidden -> game is currently playing combat / Ultimate animation!
                     return AutoPlayDecision(
@@ -486,9 +493,19 @@ def classify_screen_and_decide(
                         ts = ev.score_card(chosen_card, hand, hp_ratio, bloodtithe_state, e_auras, intel_rules)
                         tac_note = f" {ts.reason}"
                         # Risk veto: if chosen card has heavy risk (e.g. HP drain at <30% HP), pick safest non-drain card
+                        # (Never switch INTO an Ultimate before Bloodtithe golden window!)
                         if ts.risk <= -2.5 and len(hand) > 1:
+                            cands = [
+                                c for c in hand
+                                if not (
+                                    config.mode == "bloodtithe"
+                                    and c.is_ultimate
+                                    and bloodtithe_state is not None
+                                    and not bloodtithe_state.is_golden_window
+                                )
+                            ] or hand
                             alt = max(
-                                (ev.score_card(c, hand, hp_ratio, bloodtithe_state, e_auras, intel_rules) for c in hand),
+                                (ev.score_card(c, hand, hp_ratio, bloodtithe_state, e_auras, intel_rules) for c in cands),
                                 key=lambda s: s.total_score,
                             )
                             if alt.slot_index != slot:
@@ -523,22 +540,11 @@ def classify_screen_and_decide(
             if cv_res is not None:
                 cv_lbl, cv_conf = cv_res
                 if cv_lbl == "combat":
-                    hand_now, _ = detect_hand_cards_with_xy(norm_bgr)
-                    if not hand_now:
-                        return AutoPlayDecision(
-                            "battling_anim",
-                            "wait",
-                            reason=f"[CV {cv_conf:.2f}] Đang chiếu animation / chiêu — chờ thanh bài hiện lại",
-                        )
-                    return classify_screen_and_decide(
-                        [((0, 0, 10, 10), "Round 1", 1.0)],
-                        config=config,
-                        runs_done=runs_done,
-                        safety_guard=None,
-                        battle_ai=battle_ai,
-                        norm_bgr=norm_bgr,
-                        pending_target_side=pending_target_side,
-                        bloodtithe_state=bloodtithe_state,
+                    # Screen model sees battlefield, but without Round/Battle Intel HUD we are in battling animation!
+                    return AutoPlayDecision(
+                        "battling_anim",
+                        "wait",
+                        reason=f"[CV {cv_conf:.2f}] Đang trong trận (ẩn HUD chọn bài) — chờ lượt mới",
                     )
                 if cv_lbl == "combat_choice":
                     return AutoPlayDecision(
@@ -822,11 +828,12 @@ class Reverse1999AutoPlayer:
                 else:
                     unknown_streak = 0
 
-                # Fast ROI Crop Matcher (<5ms): instant click on known crops, or save compact 96x96 unknown crop when stuck
+                # Fast ROI Crop Matcher (<5ms) & QTE Handler during battling_anim / unknown
+                # Note: Do NOT require stuck_clicks >= 3 for QTE sigils because glowing particle VFX flicker!
                 if decision.screen_state in ("unknown", "battling_anim"):
                     from .roi_crop_matcher import match_or_save_unknown_crop
 
-                    should_save = unknown_streak >= 4 and stuck_clicks >= 3
+                    should_save = unknown_streak >= 3
                     matched_lbl, crop_xy, saved_crop = match_or_save_unknown_crop(
                         norm, save_unknown=should_save
                     )

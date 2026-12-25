@@ -92,12 +92,14 @@ def _detect_star_rank(slot_bgr: np.ndarray) -> int:
 
 
 def _classify_card_type(slot_bgr: np.ndarray) -> tuple[str, bool]:
-    """Infer ``(card_type, is_ultimate)`` from card border glow and dominant tint."""
+    """Infer ``(card_type, is_ultimate)`` from card border glow, UNIQUE SKILL arch, and tint."""
     hsv = cv2.cvtColor(slot_bgr, cv2.COLOR_BGR2HSV)
-    gold_ratio = float(
-        np.mean((hsv[:, :, 0] >= 10) & (hsv[:, :, 0] <= 32) & (hsv[:, :, 1] >= 110) & (hsv[:, :, 2] >= 140))
-    )
-    if gold_ratio >= 0.14:
+    gold_mask = (hsv[:, :, 0] >= 10) & (hsv[:, :, 0] <= 34) & (hsv[:, :, 1] >= 95) & (hsv[:, :, 2] >= 135)
+    gold_ratio = float(np.mean(gold_mask))
+    # UNIQUE SKILL cards have a warm gold/cream rounded arch at top & banner at bottom even when inner art is dark
+    top_arch_gold = float(np.mean(gold_mask[:26, :])) if slot_bgr.shape[0] >= 30 else 0.0
+    bot_banner_bright = float(np.mean(hsv[-26:, :, 2] >= 195)) if slot_bgr.shape[0] >= 30 else 0.0
+    if gold_ratio >= 0.11 or top_arch_gold >= 0.18 or (top_arch_gold >= 0.10 and bot_banner_bright >= 0.25):
         return "ultimate", True
 
     mid = hsv[24:-16, 10:-10]
@@ -122,7 +124,10 @@ def _classify_card_type(slot_bgr: np.ndarray) -> tuple[str, bool]:
     return "attack", False
 
 
-def detect_hand_cards_with_xy(norm_bgr: np.ndarray) -> tuple[list[IncantationCard], dict[int, tuple[int, int]]]:
+def detect_hand_cards_with_xy(
+    norm_bgr: np.ndarray,
+    ocr_boxes: list[tuple[object, str, float]] | None = None,
+) -> tuple[list[IncantationCard], dict[int, tuple[int, int]]]:
     """Detect occupied Incantation card slots dynamically and return (cards, slot_centers)."""
     if norm_bgr.size == 0 or norm_bgr.shape[0] < HAND_Y2 or norm_bgr.shape[1] < HAND_X_START + SLOT_WIDTH:
         return [], {}
@@ -147,23 +152,40 @@ def detect_hand_cards_with_xy(norm_bgr: np.ndarray) -> tuple[list[IncantationCar
                 continue
             raw_slots.append((idx, (x1 + x2) // 2, (HAND_Y1 + HAND_Y2) // 2, slot_bgr))
 
+    # Collect horizontal centers of any OCR 'UNIQUE SKILL' / 'ULTIMATE' labels along the bottom bar
+    ult_xs: list[int] = []
+    for bbox, txt, _sc in (ocr_boxes or []):
+        low_t = (txt or "").strip().lower()
+        if "unique" in low_t or "ultimate" in low_t:
+            if isinstance(bbox, (list, tuple)) and len(bbox) >= 4:
+                xs = [pt[0] for pt in bbox] if isinstance(bbox[0], (list, tuple)) else [bbox[0], bbox[2]]
+                ys = [pt[1] for pt in bbox] if isinstance(bbox[0], (list, tuple)) else [bbox[1], bbox[3]]
+                if max(ys) >= 520:
+                    ult_xs.append(int(sum(xs) / len(xs)))
+
     slot_centers: dict[int, tuple[int, int]] = {}
     raw_cards: list[tuple[int, str, int, bool, int, str, str]] = []
     for idx, cx, cy, slot_bgr in raw_slots:
         slot_centers[idx] = (cx, cy)
         ctype, is_ult = _classify_card_type(slot_bgr)
-        stars = 3 if is_ult else _detect_star_rank(slot_bgr)
-        art = slot_bgr[26:110, 8:-8]
-        sig = compute_dhash(art) if art.size > 0 else compute_dhash(slot_bgr)
-        cv_char, cv_skill = "", ""
+        cv_char, cv_skill, cv_conf = "", "", 0.0
         try:
             from .cv_classifier import parse_card_label, predict_card
 
             pred = predict_card(slot_bgr)
             if pred is not None:
                 cv_char, cv_skill = parse_card_label(pred[0])
+                cv_conf = float(pred[1])
         except Exception:
             pass
+        if any(abs(ux - cx) <= 45 for ux in ult_xs):
+            is_ult = True
+            ctype = "ultimate"
+            stars = 3
+        else:
+            stars = 3 if is_ult else _detect_star_rank(slot_bgr)
+        art = slot_bgr[26:110, 8:-8]
+        sig = compute_dhash(art) if art.size > 0 else compute_dhash(slot_bgr)
         raw_cards.append((idx, ctype, stars, is_ult, sig, cv_char, cv_skill))
 
     groups: list[tuple[int, int, str, str]] = []

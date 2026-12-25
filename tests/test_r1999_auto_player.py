@@ -440,3 +440,22 @@ def test_battling_anim_waits_when_no_hand_cards_and_salient_probe() -> None:
     xy = _find_salient_interactive_point(dark_anim)
     assert xy is not None
     assert abs(xy[0] - 965) <= 10 and abs(xy[1] - 575) <= 10
+
+
+def test_unique_skill_ocr_marks_ultimate_and_phasegate_blocks_anim() -> None:
+    import numpy as np
+    from core.autonomous.card_vision import detect_hand_cards_with_xy
+
+    frame = np.zeros((720, 1280, 3), dtype=np.uint8)
+    rng = np.random.default_rng(88)
+    # Draw 1 card at x=420..495, y=560..685
+    frame[560:685, 420:495] = rng.integers(30, 230, (125, 75, 3), dtype=np.uint8)
+    boxes = [((425, 655, 490, 680), "UNIQUE SKILL", 0.96)]
+    cards, _ = detect_hand_cards_with_xy(frame, ocr_boxes=boxes)
+    assert len(cards) == 1
+    assert cards[0].is_ultimate is True
+
+    # Without Round / Battle Intel HUD, even 'moxie' alone must stay in battling_anim
+    dec = classify_screen_and_decide([((20, 20, 100, 50), "moxie", 0.90)], AutoPlayConfig(mode="bloodtithe"), 0, norm_bgr=frame)
+    assert dec.screen_state == "battling_anim"
+    assert dec.action == "wait"
