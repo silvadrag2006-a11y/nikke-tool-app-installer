@@ -35,6 +35,7 @@ DEFAULT_CARD_SLOTS_1280: tuple[tuple[int, int], ...] = (
 )
 ENEMY_TARGET_POINTS_1280: tuple[tuple[int, int], ...] = ((215, 415), (105, 340), (285, 420), (160, 410))
 ALLY_TARGET_POINTS_1280: tuple[tuple[int, int], ...] = ((595, 385), (695, 420), (745, 420), (815, 420))
+MODAL_ALLY_PORTRAITS_1280: tuple[tuple[int, int], ...] = ((240, 400), (410, 400), (580, 400), (750, 400))
 TARGET_PROMPT_KEYWORDS = (
     "select a skill target",
     "skill target",
@@ -299,16 +300,25 @@ def classify_screen_and_decide(
         if hit_start:
             return AutoPlayDecision("stage_prep", "click", hit_start[1], hit_start[0], "Bắt đầu trận")
 
-    # 5. Combat target-selection prompt (e.g. single-target buff/heal/attack)
+    # 5. Combat target-selection prompt (`Select a skill target` modal shows 4 ally portraits at y=400)
     if any(tp in joined for tp in TARGET_PROMPT_KEYWORDS):
-        side = pending_target_side or "enemy"
-        xy = ALLY_TARGET_POINTS_1280[0] if side == "ally" else ENEMY_TARGET_POINTS_1280[0]
+        is_modal_ally = "skill target" in joined or (pending_target_side == "ally")
+        if is_modal_ally:
+            xy = MODAL_ALLY_PORTRAITS_1280[0]
+            return AutoPlayDecision(
+                "combat_target",
+                "click",
+                target_xy=xy,
+                label="Target-ally",
+                reason="Chọn đồng minh #1 trên bảng 'Select a skill target'",
+            )
+        xy = ENEMY_TARGET_POINTS_1280[0]
         return AutoPlayDecision(
             "combat_target",
             "click",
             target_xy=xy,
-            label=f"Target-{side}",
-            reason=f"Chọn mục tiêu ({side}) cho chiêu vừa bấm",
+            label="Target-enemy",
+            reason="Chọn mục tiêu (enemy) cho chiêu vừa bấm",
         )
 
     # 5b. Versatile Incantation / Skill Mode Choice Modal (e.g. Gates of Horn and Ivory -> Adaptive)

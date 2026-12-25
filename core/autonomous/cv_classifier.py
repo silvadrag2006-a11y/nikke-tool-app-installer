@@ -79,7 +79,7 @@ def predict_screen(
 
 def predict_card(
     card_bgr: np.ndarray,
-    min_conf: float = 0.45,
+    min_conf: float = 0.22,
     models_dir: Path = DEFAULT_MODELS_DIR,
 ) -> tuple[str, float] | None:
     """Predict card label (e.g. 'semmelweis_skill1') from a cropped BGR card image."""

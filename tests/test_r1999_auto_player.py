@@ -203,7 +203,7 @@ def test_card_vision_auto_active_hp_and_merge_detection() -> None:
 
 
 def test_combat_target_selection_prompt() -> None:
-    from core.autonomous.auto_player import ALLY_TARGET_POINTS_1280, ENEMY_TARGET_POINTS_1280
+    from core.autonomous.auto_player import ENEMY_TARGET_POINTS_1280, MODAL_ALLY_PORTRAITS_1280
 
     cfg = AutoPlayConfig(mode="smart_battle")
     boxes = [((480, 180, 800, 220), "Select a target", 0.95)]
@@ -221,7 +221,7 @@ def test_combat_target_selection_prompt() -> None:
     )
     assert d_ally.screen_state == "combat_target"
     assert d_ally.action == "click"
-    assert d_ally.target_xy == ALLY_TARGET_POINTS_1280[0]
+    assert d_ally.target_xy == MODAL_ALLY_PORTRAITS_1280[0]
 
 
 def test_bloodtithe_strategy_holds_ult_until_golden_burst() -> None:
