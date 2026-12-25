@@ -136,6 +136,34 @@ def _infer_target_side(chosen_card: IncantationCard | None) -> str:
     return "enemy"
 
 
+def _find_salient_interactive_point(norm_bgr: np.ndarray) -> tuple[int, int] | None:
+    """Find the most salient glowing button/sigil (e.g. Nautika Ult QTE) on an unfamiliar screen."""
+    if norm_bgr is None or norm_bgr.size == 0:
+        return None
+    h, w = norm_bgr.shape[:2]
+    hsv = cv2.cvtColor(norm_bgr, cv2.COLOR_BGR2HSV)
+    # Glowing QTE sigils / buttons have high saturation & brightness
+    mask = ((hsv[:, :, 1] > 90) & (hsv[:, :, 2] > 140)).astype(np.uint8) * 255
+    # Ignore top-right HUD icons (y < 110, x > 950)
+    mask[:110, 950:] = 0
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    best_xy: tuple[int, int] | None = None
+    best_score = 0.0
+    for cnt in contours:
+        x, y, cw, ch = cv2.boundingRect(cnt)
+        area = cw * ch
+        if area < 900 or area > (w * h * 0.25):
+            continue
+        cx, cy = x + cw // 2, y + ch // 2
+        if cy < 100 or cx < 60 or cx > w - 40:
+            continue
+        score = float(area) * (1.2 if cy > 360 else 1.0)
+        if score > best_score:
+            best_score = score
+            best_xy = (cx, cy)
+    return best_xy
+
+
 def auto_capture_unique_screen(
     frame_1280: np.ndarray,
     label: str,
@@ -286,9 +314,12 @@ def classify_screen_and_decide(
         if hit_cont:
             return AutoPlayDecision(result_state, "click", hit_cont[1], hit_cont[0], "Qua màn kết quả")
 
-    # 4. Stage Prep screen (Start / Action)
-    if any(k in joined for k in ("start", "enter", "action")) and any(
-        k in joined for k in ("cost", "recommend", "insight", "enemy", "episode", "stage")
+    # 4. Stage Prep screen (Start / Action) — never trigger during combat tooltips (e.g. 'Enters [Blood Sacrifice]')
+    if (
+        "round" not in joined
+        and "battle intel" not in joined
+        and any(k in joined for k in ("start", "enter", "action"))
+        and any(k in joined for k in ("cost", "recommend", "insight", "enemy", "episode", "stage"))
     ):
         if runs_done >= config.max_runs:
             return AutoPlayDecision(
@@ -359,6 +390,13 @@ def classify_screen_and_decide(
             ai = battle_ai or CardBattleAI()
             if norm_bgr is not None:
                 hand, dyn_xy = detect_hand_cards_with_xy(norm_bgr)
+                if not hand:
+                    # Hand bar is hidden -> game is currently playing combat / Ultimate animation!
+                    return AutoPlayDecision(
+                        "battling_anim",
+                        "wait",
+                        reason="Đang diễn ra lượt đánh / animation (thanh bài đang ẩn) — chờ lượt chọn bài",
+                    )
             else:
                 hand, dyn_xy = [], {}
             hp_ratio = estimate_team_hp_ratio(norm_bgr) if norm_bgr is not None else 1.0
@@ -433,6 +471,13 @@ def classify_screen_and_decide(
             if cv_res is not None:
                 cv_lbl, cv_conf = cv_res
                 if cv_lbl == "combat":
+                    hand_now, _ = detect_hand_cards_with_xy(norm_bgr)
+                    if not hand_now:
+                        return AutoPlayDecision(
+                            "battling_anim",
+                            "wait",
+                            reason=f"[CV {cv_conf:.2f}] Đang chiếu animation / chiêu — chờ thanh bài hiện lại",
+                        )
                     return classify_screen_and_decide(
                         [((0, 0, 10, 10), "Round 1", 1.0)],
                         config=config,
@@ -688,10 +733,39 @@ class Reverse1999AutoPlayer:
                             f"Auto-Dataset: đã lưu mẫu mới '{decision.screen_state}' -> {saved_p.name}",
                         )
 
-                if decision.screen_state == "unknown":
+                if decision.screen_state in ("unknown", "battling_anim"):
                     unknown_streak += 1
                 else:
                     unknown_streak = 0
+
+                # If stuck on an unfamiliar animation/QTE (e.g. Nautika Ult sigil '27') or unknown screen,
+                # save frame to _needs_review for future training and probe salient glowing UI element.
+                if decision.screen_state in ("unknown", "battling_anim") and unknown_streak >= 4 and stuck_clicks >= 3:
+                    saved_unk = auto_capture_unique_screen(norm, "_needs_review")
+                    if saved_unk is not None:
+                        self._emit_log("INFO", f"Auto-Dataset: đã lưu frame lạ mới -> _needs_review/{saved_unk.name}")
+                    probe_xy = _find_salient_interactive_point(norm)
+                    if probe_xy is not None:
+                        risk = self.safety_guard.assess(
+                            text="",
+                            screen_type="unknown",
+                            box_norm=[
+                                max(0.0, probe_xy[0] / 1280.0 - 0.03),
+                                max(0.0, probe_xy[1] / 720.0 - 0.03),
+                                min(1.0, probe_xy[0] / 1280.0 + 0.03),
+                                min(1.0, probe_xy[1] / 720.0 + 0.03),
+                            ],
+                        )
+                        if risk.level != "forbidden":
+                            decision = AutoPlayDecision(
+                                "probe_salient",
+                                "click",
+                                target_xy=probe_xy,
+                                label="Probe-UI",
+                                reason="Mò nút/vòng sáng nổi bật khi kẹt frame lạ/QTE",
+                            )
+                            unknown_streak = 0
+                            stuck_clicks = 0
 
                 # Fallback to Gemini Vision VLM only when stuck on unknown/modal screens
                 need_ai = (

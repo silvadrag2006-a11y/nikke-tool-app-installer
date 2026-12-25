@@ -417,3 +417,26 @@ def test_success_screen_and_auto_capture_unique_screen(tmp_path) -> None:
     assert saved1 is not None and saved1.exists()
     # Duplicate frame must be skipped
     assert auto_capture_unique_screen(frame.copy(), "success", dataset_root=tmp_path) is None
+
+
+def test_battling_anim_waits_when_no_hand_cards_and_salient_probe() -> None:
+    import cv2
+    import numpy as np
+    from core.autonomous.auto_player import _find_salient_interactive_point
+
+    cfg = AutoPlayConfig(mode="bloodtithe")
+    dark_anim = np.zeros((720, 1280, 3), dtype=np.uint8)
+    dec = classify_screen_and_decide(
+        [((150, 40, 260, 70), "Round: 2/20", 0.95)],
+        cfg,
+        runs_done=0,
+        norm_bgr=dark_anim,
+    )
+    assert dec.screen_state == "battling_anim"
+    assert dec.action == "wait"
+
+    # Glowing purple QTE sigil around (965, 575)
+    cv2.circle(dark_anim, (965, 575), 45, (230, 80, 210), -1)
+    xy = _find_salient_interactive_point(dark_anim)
+    assert xy is not None
+    assert abs(xy[0] - 965) <= 10 and abs(xy[1] - 575) <= 10
