@@ -214,7 +214,7 @@ class Reverse1999StudioWindow(QMainWindow):
 
         self._focus_guard_timer = QTimer(self)
         self._focus_guard_timer.timeout.connect(self._sync_game_keyboard_focus)
-        self._focus_guard_timer.start(250)
+        self._focus_guard_timer.start(1500)
 
         self._rec_timer = QTimer(self)
         self._rec_timer.timeout.connect(self._update_rec_ui)

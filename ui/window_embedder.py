@@ -21,6 +21,8 @@ WS_POPUP = 0x80000000
 SWP_FRAMECHANGED = 0x0020
 SWP_NOZORDER = 0x0004
 SWP_SHOWWINDOW = 0x0040
+SWP_NOACTIVATE = 0x0010
+SWP_ASYNCWINDOWPOS = 0x4000
 SW_RESTORE = 9
 WS_CLIPCHILDREN = 0x02000000
 
@@ -100,12 +102,8 @@ class WindowEmbedder:
             return False
 
         user32.SetWindowLongW(hwnd, GWL_STYLE, new_style)
-
-        # Attach input queues across processes so clicking out & back in keeps mouse/keyboard working
         child_tid = int(user32.GetWindowThreadProcessId(hwnd, None))
         parent_tid = int(user32.GetWindowThreadProcessId(container_hwnd, None))
-        if child_tid and parent_tid and child_tid != parent_tid:
-            user32.AttachThreadInput(child_tid, parent_tid, True)
 
         self._saved = _SavedWindowState(
             hwnd=hwnd,
@@ -123,30 +121,31 @@ class WindowEmbedder:
         return True
 
     def focus_embedded(self) -> None:
-        """Restore Win32/Unity focus & activation state to the embedded child window."""
+        """Restore Win32/Unity activation state asynchronously without blocking Qt's UI thread."""
         if sys.platform != "win32" or self._saved is None:
             return
         user32 = ctypes.windll.user32
         hwnd = self._saved.hwnd
         if not user32.IsWindow(hwnd):
             return
-        if self._saved.child_tid and self._saved.parent_tid and self._saved.child_tid != self._saved.parent_tid:
-            user32.AttachThreadInput(self._saved.child_tid, self._saved.parent_tid, True)
-        # Unity/DirectX child windows need WM_ACTIVATEAPP + WM_ACTIVATE (WA_CLICKACTIVE)
-        # because WS_CHILD windows do not receive top-level activation messages automatically.
         user32.PostMessageW(hwnd, 0x001C, 1, 0)  # WM_ACTIVATEAPP, TRUE
         user32.PostMessageW(hwnd, 0x0006, 2, 0)  # WM_ACTIVATE, WA_CLICKACTIVE
-        user32.BringWindowToTop(hwnd)
-        if user32.GetFocus() != hwnd:
-            user32.SetFocus(hwnd)
         user32.PostMessageW(hwnd, 0x0007, 0, 0)  # WM_SETFOCUS
 
     def resize_to_fit(self, container_w: int, container_h: int, aspect: float = 16.0 / 9.0) -> None:
-        """Auto-scale and center the embedded window inside the viewport container."""
+        """Auto-scale and center the embedded window asynchronously inside the viewport container."""
         if sys.platform != "win32" or self._saved is None:
             return
         x, y, w, h = compute_fit_rect(container_w, container_h, aspect=aspect)
-        ctypes.windll.user32.MoveWindow(self._saved.hwnd, x, y, w, h, True)
+        ctypes.windll.user32.SetWindowPos(
+            self._saved.hwnd,
+            0,
+            x,
+            y,
+            w,
+            h,
+            SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS,
+        )
 
     def detach(self) -> None:
         """Restore the embedded window back to its original parent, style, and position."""
