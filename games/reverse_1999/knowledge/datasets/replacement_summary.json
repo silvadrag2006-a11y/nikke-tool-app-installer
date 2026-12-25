@@ -1,0 +1,513 @@
+{
+  "input_rows": 1000,
+  "kept_rows": 449,
+  "rejected_rows": 551,
+  "filter_stats": {
+    "empty_or_noise": 546,
+    "too_short": 5
+  },
+  "rows_modified_in_fuzzy": 121,
+  "total_replacements": 1277,
+  "top_replacements": [
+    {
+      "old": "incantations",
+      "new": "Incantation",
+      "count": 55
+    },
+    {
+      "old": "arcanists",
+      "new": "Arcanist",
+      "count": 46
+    },
+    {
+      "old": "mental damage",
+      "new": "Mental DMG",
+      "count": 44
+    },
+    {
+      "old": "Senetto",
+      "new": "Sonetto",
+      "count": 42
+    },
+    {
+      "old": "Nautica",
+      "new": "Nautika",
+      "count": 31
+    },
+    {
+      "old": "knight",
+      "new": "A Knight",
+      "count": 30
+    },
+    {
+      "old": "Villa",
+      "new": "Vila",
+      "count": 30
+    },
+    {
+      "old": "an incantation",
+      "new": "Incantation",
+      "count": 24
+    },
+    {
+      "old": "senetto",
+      "new": "Sonetto",
+      "count": 20
+    },
+    {
+      "old": "reality damage",
+      "new": "Reality DMG",
+      "count": 19
+    },
+    {
+      "old": "burns",
+      "new": "Burn",
+      "count": 17
+    },
+    {
+      "old": "poisoned",
+      "new": "Poison",
+      "count": 16
+    },
+    {
+      "old": "arising",
+      "new": "Aisling",
+      "count": 13
+    },
+    {
+      "old": "Genesis damage",
+      "new": "Genesis DMG",
+      "count": 12
+    },
+    {
+      "old": "Digger",
+      "new": "Diggers",
+      "count": 12
+    },
+    {
+      "old": "limo",
+      "new": "Limbo",
+      "count": 12
+    },
+    {
+      "old": "Knight",
+      "new": "A Knight",
+      "count": 11
+    },
+    {
+      "old": "so they",
+      "new": "Sotheby",
+      "count": 10
+    },
+    {
+      "old": "Lily",
+      "new": "Lilya",
+      "count": 10
+    },
+    {
+      "old": "Anan Lee",
+      "new": "An-an Lee",
+      "count": 10
+    },
+    {
+      "old": "Flutter Page",
+      "new": "Flutterpage",
+      "count": 10
+    },
+    {
+      "old": "ultimates",
+      "new": "Ultimate",
+      "count": 9
+    },
+    {
+      "old": "Riannon",
+      "new": "Rhiannon",
+      "count": 9
+    },
+    {
+      "old": "a night",
+      "new": "A Knight",
+      "count": 8
+    },
+    {
+      "old": "genesis damage",
+      "new": "Genesis DMG",
+      "count": 8
+    },
+    {
+      "old": "Miss Stranger",
+      "new": "Ms. Stranger",
+      "count": 8
+    },
+    {
+      "old": "flutter page",
+      "new": "Flutterpage",
+      "count": 8
+    },
+    {
+      "old": "wulu",
+      "new": "Ulu",
+      "count": 8
+    },
+    {
+      "old": "a follow-up",
+      "new": "Follow-up",
+      "count": 7
+    },
+    {
+      "old": "Robuska",
+      "new": "Rubuska",
+      "count": 7
+    },
+    {
+      "old": "greed",
+      "new": "Reed",
+      "count": 7
+    },
+    {
+      "old": "moxies",
+      "new": "Moxie",
+      "count": 7
+    },
+    {
+      "old": "aflatus",
+      "new": "Afflatus",
+      "count": 7
+    },
+    {
+      "old": "Coppelia",
+      "new": "Coppélia",
+      "count": 7
+    },
+    {
+      "old": "psychubes",
+      "new": "Psychube",
+      "count": 7
+    },
+    {
+      "old": "regulus's",
+      "new": "Regulus",
+      "count": 6
+    },
+    {
+      "old": "Regulus's",
+      "new": "Regulus",
+      "count": 6
+    },
+    {
+      "old": "afflus",
+      "new": "Afflatus",
+      "count": 6
+    },
+    {
+      "old": "Isold",
+      "new": "Isolde",
+      "count": 6
+    },
+    {
+      "old": "the pool",
+      "new": "The Fool",
+      "count": 6
+    },
+    {
+      "old": "Eric",
+      "new": "Erick",
+      "count": 6
+    },
+    {
+      "old": "timate",
+      "new": "Ultimate",
+      "count": 6
+    },
+    {
+      "old": "Insight 3",
+      "new": "Insight",
+      "count": 5
+    },
+    {
+      "old": "Psychubes",
+      "new": "Psychube",
+      "count": 5
+    },
+    {
+      "old": "regulus I",
+      "new": "Regulus",
+      "count": 5
+    },
+    {
+      "old": "incantation to",
+      "new": "Incantation",
+      "count": 5
+    },
+    {
+      "old": "pickle",
+      "new": "Pickles",
+      "count": 5
+    },
+    {
+      "old": "Mental damage",
+      "new": "Mental DMG",
+      "count": 5
+    },
+    {
+      "old": "the winds",
+      "new": "The Twins",
+      "count": 5
+    },
+    {
+      "old": "Centurion's",
+      "new": "Centurion",
+      "count": 5
+    },
+    {
+      "old": "Caron",
+      "new": "Charon",
+      "count": 5
+    },
+    {
+      "old": "Lo Pera",
+      "new": "Lopera",
+      "count": 5
+    },
+    {
+      "old": "Moldier",
+      "new": "Moldir",
+      "count": 5
+    },
+    {
+      "old": "on Centurion",
+      "new": "Centurion",
+      "count": 5
+    },
+    {
+      "old": "Liangyue",
+      "new": "Liang Yue",
+      "count": 5
+    },
+    {
+      "old": "followup",
+      "new": "Follow-up",
+      "count": 5
+    },
+    {
+      "old": "a channel",
+      "new": "Channel",
+      "count": 5
+    },
+    {
+      "old": "Euphorias",
+      "new": "Euphoria",
+      "count": 4
+    },
+    {
+      "old": "a Euphoria",
+      "new": "Euphoria",
+      "count": 4
+    },
+    {
+      "old": "blood tithe",
+      "new": "Bloodtithe",
+      "count": 4
+    },
+    {
+      "old": "Kala Bauna",
+      "new": "Kaalaa Baunaa",
+      "count": 4
+    },
+    {
+      "old": "Arcanis",
+      "new": "Arcanist",
+      "count": 4
+    },
+    {
+      "old": "Reality damage",
+      "new": "Reality DMG",
+      "count": 4
+    },
+    {
+      "old": "Cassandra",
+      "new": "Kassandra",
+      "count": 4
+    },
+    {
+      "old": "of the twins",
+      "new": "The Twins",
+      "count": 4
+    },
+    {
+      "old": "Shaman",
+      "new": "Shamane",
+      "count": 4
+    },
+    {
+      "old": "follow up",
+      "new": "Follow-up",
+      "count": 4
+    },
+    {
+      "old": "Rianon",
+      "new": "Rhiannon",
+      "count": 4
+    },
+    {
+      "old": "Matilda's",
+      "new": "Matilda",
+      "count": 4
+    },
+    {
+      "old": "Win Song",
+      "new": "Windsong",
+      "count": 4
+    },
+    {
+      "old": "tooth Fair",
+      "new": "Tooth Fairy",
+      "count": 4
+    },
+    {
+      "old": "marus",
+      "new": "Marcus",
+      "count": 4
+    },
+    {
+      "old": "of resonance",
+      "new": "Resonance",
+      "count": 4
+    },
+    {
+      "old": "main bulletin",
+      "new": "Mane's Bulletin",
+      "count": 4
+    },
+    {
+      "old": "ultimate's",
+      "new": "Ultimate",
+      "count": 4
+    },
+    {
+      "old": "a flatus",
+      "new": "Afflatus",
+      "count": 3
+    },
+    {
+      "old": "1 Ultimate",
+      "new": "Ultimate",
+      "count": 3
+    },
+    {
+      "old": "a incantation",
+      "new": "Incantation",
+      "count": 3
+    },
+    {
+      "old": "incantation is",
+      "new": "Incantation",
+      "count": 3
+    },
+    {
+      "old": "So they",
+      "new": "Sotheby",
+      "count": 3
+    },
+    {
+      "old": "Rabuska",
+      "new": "Rubuska",
+      "count": 3
+    },
+    {
+      "old": "at night",
+      "new": "A Knight",
+      "count": 3
+    },
+    {
+      "old": "Rubusa",
+      "new": "Rubuska",
+      "count": 3
+    },
+    {
+      "old": "Lang Yue",
+      "new": "Liang Yue",
+      "count": 3
+    },
+    {
+      "old": "arcanist's",
+      "new": "Arcanist",
+      "count": 3
+    },
+    {
+      "old": "Eigor",
+      "new": "Igor",
+      "count": 3
+    },
+    {
+      "old": "insights",
+      "new": "Insight",
+      "count": 3
+    },
+    {
+      "old": "disarmed",
+      "new": "Disarm",
+      "count": 3
+    },
+    {
+      "old": "Lulu",
+      "new": "Ulu",
+      "count": 3
+    },
+    {
+      "old": "of sturdiness",
+      "new": "Sturdiness",
+      "count": 3
+    },
+    {
+      "old": "Narcissus is",
+      "new": "Narcissus",
+      "count": 3
+    },
+    {
+      "old": "Paper Heron's",
+      "new": "Paper Heron",
+      "count": 3
+    },
+    {
+      "old": "or Tooth Fairy",
+      "new": "Tooth Fairy",
+      "count": 3
+    },
+    {
+      "old": "Enigma's",
+      "new": "Enigma",
+      "count": 3
+    },
+    {
+      "old": "Wind Song",
+      "new": "Windsong",
+      "count": 3
+    },
+    {
+      "old": "is Paper Heron",
+      "new": "Paper Heron",
+      "count": 3
+    },
+    {
+      "old": "Rhiannon's",
+      "new": "Rhiannon",
+      "count": 3
+    },
+    {
+      "old": "the twin",
+      "new": "The Twins",
+      "count": 3
+    },
+    {
+      "old": "diggers I",
+      "new": "Diggers",
+      "count": 3
+    },
+    {
+      "old": "tooth fair",
+      "new": "Tooth Fairy",
+      "count": 3
+    }
+  ]
+}
