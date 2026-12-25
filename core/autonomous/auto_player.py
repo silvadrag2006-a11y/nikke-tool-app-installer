@@ -70,7 +70,7 @@ GUARD_KEYWORDS = (
 
 @dataclass
 class AutoPlayConfig:
-    mode: str = "smart_battle"  # smart_battle | bloodtithe | ai_ollama | auto_replay_only
+    mode: str = "smart_battle"  # smart_battle | bloodtithe
     max_runs: int = 5
     interval_sec: float = 1.2
     dry_run: bool = True
@@ -78,8 +78,6 @@ class AutoPlayConfig:
     stop_on_defeat: bool = True
     stop_on_currency_guard: bool = True
     use_vlm_fallback: bool = True
-    use_local_ai: bool = True
-    local_ai_model: str = "r1999-bot"
     background_input: bool = False
     restore_cursor: bool = False
 
@@ -120,76 +118,6 @@ def _find_keyword_box(
             if kw in low:
                 return txt.strip(), center, bbox
     return None
-
-
-def ask_local_ollama_action(
-    boxes: list[OcrBox],
-    model_name: str = "r1999-bot",
-    safety_guard: SafetyGuard | None = None,
-    bt_state: BloodtitheState | None = None,
-    base_url: str = "http://127.0.0.1:11434",
-    timeout_sec: float = 45.0,
-) -> AutoPlayDecision | None:
-    """Ask local Ollama (`r1999-bot`) for a safe click decision when stuck on an unknown screen."""
-    from .vlm_providers import parse_json_object, urlopen_json_with_retry
-
-    ocr_items = []
-    for bbox, txt, _sc in boxes[:20]:
-        c = _box_center(bbox)
-        if c and txt.strip():
-            ocr_items.append({"text": txt.strip(), "xy": list(c)})
-    if not ocr_items:
-        return None
-
-    bt_info = f"Bloodtithe {bt_state.bloodtithe_points}/{bt_state.max_bloodtithe}" if bt_state else ""
-    prompt = (
-        "Reverse: 1999 screen. Pick ONE real OCR element from the list below to click "
-        "(NEVER click Clear Drop, Unilog, Shop, Purchase). "
-        f"{bt_info}\nElements (1280x720): {json.dumps(ocr_items, ensure_ascii=False)}\n"
-        'Reply ONLY with JSON using the exact text & xy from Elements, keys: action ("click" or "wait"), x, y, label, reason.'
-    )
-    payload = {
-        "model": model_name,
-        "messages": [{"role": "user", "content": prompt}],
-        "stream": False,
-        "options": {"num_predict": 90, "num_ctx": 1024},
-    }
-    req = urllib.request.Request(
-        f"{base_url.rstrip('/')}/api/chat",
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    resp = urlopen_json_with_retry(req, timeout_sec=timeout_sec, max_retries=1)
-    raw_txt = str((resp.get("message") or {}).get("content", ""))
-    obj = parse_json_object(raw_txt)
-    if str(obj.get("action", "")).lower() != "click":
-        return None
-    x = max(0, min(1279, int(obj.get("x", 640))))
-    y = max(0, min(719, int(obj.get("y", 360))))
-    label = str(obj.get("label", "")).strip()
-    reason = str(obj.get("reason", "")).strip()
-    if label.lower() in ("", "btn", "button") and reason.lower() in ("", "why"):
-        return None
-    label = label or "Ollama-Safe"
-    reason = reason or "r1999-bot chọn"
-
-    if safety_guard is not None:
-        risk = safety_guard.assess(
-            text=label,
-            screen_type="unknown",
-            box_norm=[max(0.0, x / 1280.0 - 0.03), max(0.0, y / 720.0 - 0.03), min(1.0, x / 1280.0 + 0.03), min(1.0, y / 720.0 + 0.03)],
-        )
-        if risk.level == "forbidden":
-            return None
-
-    return AutoPlayDecision(
-        "local_ai_fallback",
-        "click",
-        target_xy=(x, y),
-        label=label,
-        reason=f"[{model_name}] {reason}",
-    )
 
 
 def sense_bloodtithe_state(
@@ -335,10 +263,6 @@ def classify_screen_and_decide(
             label=f"Choice-{idx + 1}",
             reason="Chọn nhánh kỹ năng (Versatile / Channel)",
         )
-
-    # 5c. Pure Ollama AI mode (`ai_ollama`)
-    if config.mode == "ai_ollama":
-        return AutoPlayDecision("ai_turn", "wait", reason="Chuyển sang r1999-bot (Ollama) quyết định")
 
     # 6. Combat screen (match `Round 1/3`, `Round: 1/20`, `Wave: 1/1`, `Battle Intel`, or card bar HUD)
     if (
@@ -616,31 +540,13 @@ class Reverse1999AutoPlayer:
                 else:
                     unknown_streak = 0
 
-                # Prioritize Local Ollama (`r1999-bot`) when in `ai_ollama` mode OR when stuck on any modal/unknown
+                # Fallback to Gemini Vision VLM only when stuck on unknown/modal screens
                 need_ai = (
-                    decision.screen_state == "ai_turn"
-                    or (decision.screen_state == "unknown" and unknown_streak >= 2)
+                    (decision.screen_state == "unknown" and unknown_streak >= 2)
                     or stuck_clicks >= 2
                 )
                 if need_ai:
-                    resolved_by_ai = False
-                    if self.config.use_local_ai:
-                        try:
-                            ai_dec = ask_local_ollama_action(
-                                boxes,
-                                model_name=self.config.local_ai_model,
-                                safety_guard=self.safety_guard,
-                                bt_state=bt_state,
-                            )
-                            if ai_dec is not None:
-                                decision = ai_dec
-                                unknown_streak = 0
-                                stuck_clicks = 0
-                                resolved_by_ai = True
-                        except Exception as ai_exc:
-                            self._emit_log("WARN", f"Local AI ({self.config.local_ai_model}) lỗi: {ai_exc}")
-
-                    if not resolved_by_ai and self.config.use_vlm_fallback and os.environ.get("GEMINI_API_KEY", "").strip():
+                    if self.config.use_vlm_fallback and os.environ.get("GEMINI_API_KEY", "").strip():
                         try:
                             from .vlm_providers import GeminiVisionProvider, load_dotenv_if_present
 

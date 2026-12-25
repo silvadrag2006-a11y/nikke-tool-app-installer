@@ -372,34 +372,7 @@ def test_combat_choice_modal_prydwen_store_and_video_training(monkeypatch, tmp_p
     assert out_model.exists()
 
 
-def test_ask_local_ollama_action_mocked(monkeypatch) -> None:
-    import json as _json
-    from core.autonomous.auto_player import ask_local_ollama_action
-    from core.autonomous.card_battle_ai import BloodtitheState
-
-    monkeypatch.setattr(
-        "core.autonomous.vlm_providers.urlopen_json_with_retry",
-        lambda req, timeout_sec=45.0, max_retries=1: {
-            "message": {
-                "content": _json.dumps(
-                    {"action": "click", "x": 640, "y": 580, "label": "Continue", "reason": "Close modal"}
-                )
-            }
-        },
-    )
-    dec = ask_local_ollama_action(
-        [((560, 560, 720, 600), "Continue", 0.95)],
-        model_name="r1999-bot",
-        safety_guard=SafetyGuard({"forbidden_keywords": ["clear drop"]}),
-        bt_state=BloodtitheState(bloodtithe_points=40),
-    )
-    assert dec is not None
-    assert dec.screen_state == "local_ai_fallback"
-    assert dec.target_xy == (640, 580)
-    assert "[r1999-bot]" in dec.reason
-
-
-def test_gates_of_horn_and_ivory_adaptive_and_ai_ollama_mode() -> None:
+def test_gates_of_horn_and_ivory_adaptive() -> None:
     cfg_bt = AutoPlayConfig(mode="bloodtithe")
     # Even though text contains 'for 3 rounds', it must match Gates of Horn and Ivory modal -> click Adaptive!
     boxes = [
@@ -412,15 +385,8 @@ def test_gates_of_horn_and_ivory_adaptive_and_ai_ollama_mode() -> None:
     assert dec.action == "click"
     assert dec.target_xy == (460, 565)
 
-    cfg_ai = AutoPlayConfig(mode="ai_ollama")
-    dec_ai = classify_screen_and_decide([((50, 40, 180, 80), "Round 1/3", 0.95)], cfg_ai, runs_done=0)
-    assert dec_ai.screen_state == "ai_turn"
 
-
-def test_manes_bulletin_combat_hud_recognized_and_dummy_ollama_rejected(monkeypatch) -> None:
-    import json as _json
-    from core.autonomous.auto_player import ask_local_ollama_action
-
+def test_manes_bulletin_combat_hud_recognized() -> None:
     cfg_bt = AutoPlayConfig(mode="bloodtithe")
     boxes = [
         ((150, 40, 260, 70), "Round: 1/20", 0.95),
@@ -430,19 +396,3 @@ def test_manes_bulletin_combat_hud_recognized_and_dummy_ollama_rejected(monkeypa
     dec = classify_screen_and_decide(boxes, cfg_bt, runs_done=0)
     assert dec.screen_state == "combat"
     assert dec.action == "click"
-
-    monkeypatch.setattr(
-        "core.autonomous.vlm_providers.urlopen_json_with_retry",
-        lambda req, timeout_sec=45.0, max_retries=1: {
-            "message": {
-                "content": _json.dumps(
-                    {"action": "click", "x": 640, "y": 360, "label": "btn", "reason": "why"}
-                )
-            }
-        },
-    )
-    rejected = ask_local_ollama_action(
-        [((150, 40, 260, 70), "Round: 1/20", 0.95)],
-        model_name="r1999-bot",
-    )
-    assert rejected is None

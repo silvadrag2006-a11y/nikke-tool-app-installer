@@ -46,7 +46,6 @@ CHAT_MODEL_OPTIONS: tuple[str, ...] = (
     "gemini-4-neon [Paid Tier 1+]",
     "gemini-4-argon [Paid Tier 1+]",
     "gemini-4-carbon [Paid Tier 1+]",
-    "ollama:r1999-bot [Local Offline]",
 )
 
 FALLBACK_CHAT_MODELS: tuple[str, ...] = (

@@ -724,7 +724,7 @@ class Reverse1999StudioWindow(QMainWindow):
         btn_plan.clicked.connect(self._run_plan_char)
         r3.addWidget(btn_plan, 1)
         btn_ai_adv = QPushButton("🤖 AI Tư Vấn")
-        btn_ai_adv.setToolTip("Hỏi AI (r1999-bot / Gemini) cách build Psychube, Resonance & đội hình cho nhân vật đang chọn")
+        btn_ai_adv.setToolTip("Hỏi Gemini AI cách build Psychube, Resonance & đội hình cho nhân vật đang chọn")
         btn_ai_adv.clicked.connect(self._ask_ai_build_for_selected_char)
         r3.addWidget(btn_ai_adv, 1)
         btn_sync = QPushButton("🔄 Sync DB")
@@ -856,12 +856,10 @@ class Reverse1999StudioWindow(QMainWindow):
         r1 = QHBoxLayout()
         r1.addWidget(QLabel("Chế độ:"))
         self.ap_mode = QComboBox()
-        self.ap_mode.addItems(["bloodtithe", "ai_ollama", "smart_battle", "auto_replay_only"])
+        self.ap_mode.addItems(["bloodtithe", "smart_battle"])
         self.ap_mode.setToolTip(
-            "bloodtithe: tối ưu team Nautika-Sentinel-Semmelweis-Rubuska + tự gọi r1999-bot khi kẹt\n"
-            "ai_ollama: giao toàn bộ quyết định chọn thẻ/modal cho r1999-bot (Ollama)\n"
-            "smart_battle: tự đánh thẻ + bật Auto + lặp ải\n"
-            "auto_replay_only: chỉ lặp ải & đóng kết quả"
+            "bloodtithe: tối ưu team Nautika-Sentinel-Semmelweis-Rubuska bằng CV/OCR + Solver (<0.1s)\n"
+            "smart_battle: tự đánh thẻ + bật Auto + lặp ải"
         )
         r1.addWidget(self.ap_mode, 1)
         cl.addLayout(r1)
@@ -890,9 +888,9 @@ class Reverse1999StudioWindow(QMainWindow):
         self.ap_replay_cb.setChecked(True)
         self.ap_guard_cb = QCheckBox("Chặn Clear Drop")
         self.ap_guard_cb.setChecked(True)
-        self.ap_vlm_cb = QCheckBox("AI Gỡ Kẹt (VLM + r1999-bot)")
+        self.ap_vlm_cb = QCheckBox("AI Gỡ Kẹt (Gemini Vision)")
         self.ap_vlm_cb.setChecked(True)
-        self.ap_vlm_cb.setToolTip("Tự hỏi Gemini Vision hoặc Ollama r1999-bot offline nếu kẹt ở màn hình lạ >= 3 nhịp")
+        self.ap_vlm_cb.setToolTip("Tự hỏi Gemini Vision nếu kẹt ở màn hình lạ >= 2 nhịp")
         for cb in (self.ap_live_click, self.ap_replay_cb, self.ap_guard_cb, self.ap_vlm_cb):
             r3.addWidget(cb)
         cl.addLayout(r3)
@@ -953,8 +951,6 @@ class Reverse1999StudioWindow(QMainWindow):
             auto_replay=self.ap_replay_cb.isChecked(),
             stop_on_currency_guard=self.ap_guard_cb.isChecked(),
             use_vlm_fallback=self.ap_vlm_cb.isChecked(),
-            use_local_ai=self.ap_vlm_cb.isChecked(),
-            local_ai_model="r1999-bot",
             background_input=False,
             restore_cursor=False,
         )

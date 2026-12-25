@@ -323,12 +323,12 @@ def test_send_ollama_chat_offline_mocked(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setattr("core.autonomous.gemini_chat.urlopen_json_with_retry", fake_urlopen)
     reply = send_gemini_chat(
         [{"role": "user", "text": "Build 6"}],
-        model="ollama:r1999-bot [Local Offline]",
+        model="ollama:qwen2.5:7b",
         game_dir=game_dir,
         use_db_context=True,
     )
     assert captured["url"] == "http://127.0.0.1:11434/api/chat"
-    assert captured["body"]["model"] == "r1999-bot"
+    assert captured["body"]["model"] == "qwen2.5:7b"
     assert "[Arcanist] 6" in captured["body"]["messages"][-1]["content"]
-    assert reply.model_id == "ollama:r1999-bot"
+    assert reply.model_id == "ollama:qwen2.5:7b"
     assert reply.total_tokens == 52
