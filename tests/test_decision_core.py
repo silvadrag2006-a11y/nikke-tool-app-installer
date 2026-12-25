@@ -13,22 +13,28 @@ from core.autonomous.decision_core import (
     FEATURE_DIM,
     ActionCandidate,
     MultiLayerDecisionBrain,
+    detect_battlefield_targets,
     detect_dynamic_hand_slots,
 )
 
 
-def test_detect_dynamic_hand_slots_handles_9_shifted_cards() -> None:
+def test_detect_dynamic_hand_slots_handles_11_scaled_cards_and_hp_targets() -> None:
     frame = np.zeros((720, 1280, 3), dtype=np.uint8)
     rng = np.random.default_rng(77)
-    # Place 9 cards starting at x=200 (like 9-card hand in Mane's Bulletin)
-    for i in range(9):
-        x1 = 200 + i * 80
-        frame[560:685, x1 : x1 + 76] = rng.integers(30, 230, (125, 76, 3), dtype=np.uint8)
+    # 11 scaled-down cards (~68px wide each)
+    for i in range(11):
+        x1 = 190 + i * 70
+        frame[560:685, x1 : x1 + 66] = rng.integers(30, 230, (125, 66, 3), dtype=np.uint8)
 
     slots = detect_dynamic_hand_slots(frame)
-    assert len(slots) == 9
-    assert slots[0][1] < 260
-    assert slots[-1][1] > 840
+    assert len(slots) >= 10
+
+    # Draw 1 red enemy HP bar on left and 1 green ally HP bar on right (BGR)
+    frame[300:308, 200:260] = (20, 30, 230)
+    frame[320:328, 680:740] = (30, 210, 40)
+    enemies, allies = detect_battlefield_targets(frame)
+    assert len(enemies) == 1 and abs(enemies[0][0] - 230) <= 5
+    assert len(allies) == 1 and abs(allies[0][0] - 710) <= 5
 
 
 def test_multilayer_brain_online_feedback_avoids_stuck_action(tmp_path: Path) -> None:

@@ -214,16 +214,86 @@ def _emit_run_cards(
     out: list[tuple[int, int, int, np.ndarray]],
 ) -> None:
     width = rx2 - rx1
-    if width < 48:
+    card_h = max(60, y2 - y1)
+    if width < int(card_h * 0.32):
         return
-    card_w = 80
-    n_cards = max(1, int(round(width / card_w)))
+    # Nominal aspect ratio of a hand card is ~0.56 (e.g. 76px wide at 136px tall);
+    # when 10+ cards are on hand, they shrink slightly (~0.45..0.56 * card_h).
+    nom_w = max(44.0, card_h * 0.56)
+    n_cards = max(1, int(round(width / nom_w)))
+    # If wide contiguous run, refine split boundaries using local minima of column variance
+    gray_run = cv2.cvtColor(norm_bgr[y1:y2, rx1:rx2], cv2.COLOR_BGR2GRAY)
+    col_std = np.std(gray_run, axis=0)
+    boundaries = [rx1]
     step = width / n_cards
+    for i in range(1, n_cards):
+        approx = int(round(i * step))
+        lo = max(1, approx - int(step * 0.22))
+        hi = min(width - 1, approx + int(step * 0.22))
+        if hi > lo:
+            best_rel = lo + int(np.argmin(col_std[lo:hi]))
+        else:
+            best_rel = approx
+        boundaries.append(rx1 + best_rel)
+    boundaries.append(rx2)
+
     cy = (y1 + y2) // 2
-    for i in range(n_cards):
-        sx1 = int(round(rx1 + i * step))
-        sx2 = int(round(rx1 + (i + 1) * step))
+    for i in range(len(boundaries) - 1):
+        sx1, sx2 = boundaries[i], boundaries[i + 1]
+        if sx2 - sx1 < 32:
+            continue
         cx = (sx1 + sx2) // 2
         crop = norm_bgr[y1:y2, max(0, sx1) : min(norm_bgr.shape[1], sx2)]
         if crop.size > 0 and float(np.std(crop)) >= 14.0:
             out.append((len(out), cx, cy, crop))
+
+
+def detect_battlefield_targets(norm_bgr: np.ndarray) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
+    """Detect living enemy and ally click centers from HP bars in 1280x720 combat space.
+
+    Returns (enemy_points, ally_points) ordered front-to-back.
+    """
+    if norm_bgr is None or norm_bgr.size == 0:
+        return [], []
+    h, w = norm_bgr.shape[:2]
+    y1, y2 = int(h * 0.22), int(h * 0.64)  # ~158..460 in 1280x720
+    roi = norm_bgr[y1:y2, :]
+    hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
+
+    # Enemy HP bars: red/orange/yellow-gold on left half (x < 0.43 * w)
+    left_w = int(w * 0.43)
+    e_hsv = hsv[:, :left_w]
+    e_mask = (
+        (((e_hsv[:, :, 0] <= 26) | (e_hsv[:, :, 0] >= 165)) & (e_hsv[:, :, 1] >= 110) & (e_hsv[:, :, 2] >= 110))
+    ).astype(np.uint8) * 255
+    enemies = _extract_hp_bar_targets(e_mask, x_offset=0, y_offset=y1, min_w=24, max_h=16, reverse_x=True)
+
+    # Ally HP bars: green on right half (x in 0.42*w .. 0.85*w)
+    ax1, ax2 = int(w * 0.42), int(w * 0.85)
+    a_hsv = hsv[:, ax1:ax2]
+    a_mask = (
+        (a_hsv[:, :, 0] >= 35) & (a_hsv[:, :, 0] <= 90) & (a_hsv[:, :, 1] >= 90) & (a_hsv[:, :, 2] >= 100)
+    ).astype(np.uint8) * 255
+    allies = _extract_hp_bar_targets(a_mask, x_offset=ax1, y_offset=y1, min_w=22, max_h=16, reverse_x=False)
+    return enemies, allies
+
+
+def _extract_hp_bar_targets(
+    mask: np.ndarray,
+    x_offset: int,
+    y_offset: int,
+    min_w: int,
+    max_h: int,
+    reverse_x: bool,
+) -> list[tuple[int, int]]:
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    pts: list[tuple[int, int]] = []
+    for cnt in contours:
+        x, y, cw, ch = cv2.boundingRect(cnt)
+        if cw < min_w or ch > max_h or cw < ch * 2.2:
+            continue
+        cx = x_offset + x + cw // 2
+        cy = min(700, y_offset + y + ch + 45)
+        pts.append((cx, cy))
+    pts.sort(key=lambda p: p[0], reverse=reverse_x)
+    return pts

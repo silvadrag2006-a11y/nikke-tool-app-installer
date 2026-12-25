@@ -19,7 +19,7 @@ from core.vision.matcher import frame_diff_ratio
 
 from .card_battle_ai import BloodtitheState, CardBattleAI, IncantationCard
 from .card_vision import detect_hand_cards, detect_hand_cards_with_xy, estimate_team_hp_ratio, is_auto_active, slot_center_xy
-from .decision_core import FEATURE_DIM, MultiLayerDecisionBrain
+from .decision_core import FEATURE_DIM, MultiLayerDecisionBrain, detect_battlefield_targets
 from .safety_guard import SafetyGuard
 
 OcrBox = tuple[tuple[int, int, int, int], str, float]
@@ -344,12 +344,16 @@ def classify_screen_and_decide(
                 reason="Chọn đồng minh #1 trên bảng 'Select a skill target'",
             )
         xy = ENEMY_TARGET_POINTS_1280[0]
+        if norm_bgr is not None:
+            dyn_enemies, _ = detect_battlefield_targets(norm_bgr)
+            if dyn_enemies:
+                xy = dyn_enemies[0]
         return AutoPlayDecision(
             "combat_target",
             "click",
             target_xy=xy,
             label="Target-enemy",
-            reason="Chọn mục tiêu (enemy) cho chiêu vừa bấm",
+            reason="Chọn mục tiêu (enemy) theo thanh HP thực tế",
         )
 
     # 5b. Versatile Incantation / Skill Mode Choice Modal (e.g. Gates of Horn and Ivory -> Adaptive)
