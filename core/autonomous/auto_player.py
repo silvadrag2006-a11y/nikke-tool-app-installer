@@ -19,6 +19,7 @@ from core.vision.matcher import frame_diff_ratio
 
 from .card_battle_ai import BloodtitheState, CardBattleAI, IncantationCard
 from .card_vision import detect_hand_cards, detect_hand_cards_with_xy, estimate_team_hp_ratio, is_auto_active, slot_center_xy
+from .constraint_memory import ConstraintMemory, extract_aura_icon_crops, needs_scroll_to_read_more
 from .decision_core import FEATURE_DIM, MultiLayerDecisionBrain, detect_battlefield_targets
 from .tactical_evaluator import BattleIntelRules, TacticalEvaluator, parse_battle_intel_rules, sense_unit_auras
 from .safety_guard import SafetyGuard
@@ -571,6 +572,7 @@ class Reverse1999AutoPlayer:
         self.safety_guard = SafetyGuard.from_file(self.game_dir / "safety_policy.json")
         self.battle_ai = CardBattleAI()
         self.brain = MultiLayerDecisionBrain(self.game_dir / "knowledge" / "decision_brain_mlp.json")
+        self.constraint_mem = ConstraintMemory(self.game_dir / "knowledge" / "constraint_memory.json")
 
         self._stop_ev = threading.Event()
         self._pause_ev = threading.Event()
@@ -672,6 +674,9 @@ class Reverse1999AutoPlayer:
         vlm_provider: Any = None
         bt_state = BloodtitheState()
         intel_rules = BattleIntelRules()
+        pending_curiosity_crop: np.ndarray | None = None
+        curiosity_used_this_run = 0
+        scrolled_intel_this_run = False
 
         while not self._stop_ev.is_set():
             if self._pause_ev.is_set():
@@ -695,7 +700,19 @@ class Reverse1999AutoPlayer:
                 if self.config.mode == "bloodtithe":
                     bt_state = sense_bloodtithe_state(boxes, bt_state)
                 joined_now = " | ".join(t.strip().lower() for _, t, _ in boxes if t.strip())
-                if "battle intel" in joined_now and any(k in joined_now for k in ("mental", "reality", "counter", "summon", "heal")):
+                # If previous tick tapped an unknown buff/debuff icon out of curiosity, learn its tooltip now!
+                if pending_curiosity_crop is not None and joined_now:
+                    learned = self.constraint_mem.upsert_from_tooltip(pending_curiosity_crop, joined_now)
+                    self._emit_log(
+                        "INFO",
+                        f"Curiosity: đã học icon '{learned.name}' (risk={learned.risk_delta:+.1f}, rew={learned.reward_delta:+.1f})",
+                    )
+                    pending_curiosity_crop = None
+
+                is_intel_modal = "battle intel" in joined_now and any(
+                    k in joined_now for k in ("mental", "reality", "counter", "summon", "heal", "phase")
+                )
+                if is_intel_modal:
                     intel_rules = parse_battle_intel_rules(joined_now)
                 decision = classify_screen_and_decide(
                     boxes,
@@ -708,6 +725,38 @@ class Reverse1999AutoPlayer:
                     bloodtithe_state=bt_state,
                     intel_rules=intel_rules,
                 )
+
+                # Curiosity 1: Swipe Battle Intel / clipped modal downward to read hidden rules
+                if is_intel_modal and not scrolled_intel_this_run and needs_scroll_to_read_more(boxes):
+                    decision = AutoPlayDecision(
+                        "curiosity_scroll",
+                        "drag",
+                        target_xy=(640, 490),
+                        drag_to_xy=(640, 230),
+                        label="Scroll-Intel",
+                        reason="Tò mò cuộn xuống đọc hết chữ bị khuất trong Battle Intel",
+                    )
+                    scrolled_intel_this_run = True
+                # Curiosity 2: Inspect 1 unknown buff/debuff icon on enemy per battle to learn its effect
+                elif (
+                    curiosity_used_this_run < 1
+                    and self.config.auto_collect_dataset
+                    and decision.screen_state == "combat"
+                    and decision.label.startswith("CardSlot-")
+                ):
+                    de, _ = detect_battlefield_targets(norm)
+                    for ic_xy, ic_crop in extract_aura_icon_crops(norm, de):
+                        if self.constraint_mem.lookup(ic_crop) is None:
+                            pending_curiosity_crop = ic_crop
+                            curiosity_used_this_run += 1
+                            decision = AutoPlayDecision(
+                                "curiosity_inspect",
+                                "click",
+                                target_xy=ic_xy,
+                                label="Inspect-Aura",
+                                reason="Tò mò bấm kiểm tra icon buff/debuff lạ trên Boss",
+                            )
+                            break
 
                 # If we just clicked a card and the hand bar didn't change, try target clicks or rotate card slot
                 cur_hand_crop = norm[550:690, 420:980]
@@ -768,6 +817,8 @@ class Reverse1999AutoPlayer:
                     self._runs_done += 1
                     bt_state = BloodtitheState()
                     intel_rules = BattleIntelRules()
+                    curiosity_used_this_run = 0
+                    scrolled_intel_this_run = False
                 prev_screen = decision.screen_state
                 self._last_screen = decision.screen_state
 
