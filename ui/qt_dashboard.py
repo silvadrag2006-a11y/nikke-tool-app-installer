@@ -960,13 +960,19 @@ class Reverse1999StudioWindow(QMainWindow):
         if self.web_view is None:
             self._append_log("WARN", "Cần PySide6 WebEngine để Sync Prydwen trực tiếp.")
             return
+        if getattr(self, "_prydwen_sync_running", False):
+            self._append_log("INFO", "Prydwen Sync đang chạy, vui lòng đợi hoàn tất...")
+            return
         cur_url = self.web_view.url().toString()
         if "prydwen.gg" not in cur_url:
             self.web_view.setUrl(QUrl("https://www.prydwen.gg/re1999/characters"))
             self._append_log("INFO", "Đang mở Prydwen.gg... hãy bấm lại '📥 Sync Prydwen' sau khi trang tải xong.")
             return
 
-        js = """
+        self._prydwen_sync_running = True
+        self._append_log("INFO", "Prydwen Sync: đang lấy danh sách nhân vật A-Z...")
+
+        js_list = """
         (() => {
             const out = {dom_characters: [], url: location.href};
             try {
@@ -997,26 +1003,179 @@ class Reverse1999StudioWindow(QMainWindow):
         })();
         """
 
-        def _on_js_done(raw: Any) -> None:
+        def _on_list_done(raw: Any) -> None:
             try:
-                from core.autonomous.prydwen_sync import PrydwenKnowledgeStore, parse_prydwen_characters_page_data
+                from core.autonomous.prydwen_sync import (
+                    PrydwenKnowledgeStore,
+                    parse_prydwen_character_detail,
+                    parse_prydwen_characters_page_data,
+                    save_prydwen_image_data_url,
+                )
 
                 data = json.loads(str(raw or "{}"))
-                if data.get("error"):
-                    self._append_log("WARN", f"Sync Prydwen lỗi: {data['error']}")
-                    return
                 entries = parse_prydwen_characters_page_data(data)
                 store = PrydwenKnowledgeStore(ROOT_DIR / "games" / "reverse_1999" / "knowledge" / "prydwen_skills.json")
-                cnt = store.save_characters(entries)
-                if cnt == 0:
-                    keys = list((data.get("result") or {}).get("data", {}).keys())
-                    self._append_log("WARN", f"Prydwen Sync: 0 nhân vật (keys={keys}). Hãy cuộn trang nhân vật rồi thử lại.")
-                else:
-                    self._append_log("INFO", f"Prydwen Sync: đã lưu {cnt} nhân vật vào prydwen_skills.json!")
+                if entries:
+                    store.save_characters(entries)
+
+                # Build ordered slug list (prefer parsed entries, fallback to existing store)
+                slugs = [str(e.get("slug", "")).strip() for e in entries if e.get("slug")]
+                if not slugs:
+                    slugs = [
+                        str(v.get("slug", "")).strip()
+                        for v in (store._data.get("characters") or {}).values()
+                        if isinstance(v, dict) and v.get("slug")
+                    ]
+                if not slugs:
+                    self._prydwen_sync_running = False
+                    self._append_log("WARN", "Prydwen Sync: chưa tìm thấy danh sách nhân vật. Hãy mở trang /re1999/characters rồi thử lại.")
+                    return
+
+                assets_root = ROOT_DIR / "datasets" / "cv_classifier" / "prydwen_assets"
+                total = len(slugs)
+                batch_size = 4
+                state = {"idx": 0, "saved_chars": 0, "saved_imgs": 0}
+                self._append_log("INFO", f"Prydwen Sync: bắt đầu cào chi tiết & ảnh cho {total} nhân vật...")
+
+                def _run_next_batch() -> None:
+                    if not getattr(self, "_prydwen_sync_running", False):
+                        return
+                    start = state["idx"]
+                    if start >= total:
+                        self._prydwen_sync_running = False
+                        self._append_log(
+                            "INFO",
+                            f"Prydwen Sync HOÀN TẤT: {state['saved_chars']}/{total} nhân vật, "
+                            f"{state['saved_imgs']} ảnh -> datasets/cv_classifier/prydwen_assets/",
+                        )
+                        return
+
+                    batch_slugs = slugs[start : start + batch_size]
+                    state["idx"] = start + len(batch_slugs)
+                    js_batch = f"""
+                    (() => {{
+                        window.__r1999Batch = {{done: false, items: []}};
+                        const slugs = {json.dumps(batch_slugs)};
+                        const toDataUrl = (blob) => new Promise((res) => {{
+                            const fr = new FileReader();
+                            fr.onloadend = () => res(fr.result || '');
+                            fr.onerror = () => res('');
+                            fr.readAsDataURL(blob);
+                        }});
+                        Promise.all(slugs.map(async (slug) => {{
+                            try {{
+                                const r = await fetch('/page-data/re1999/characters/' + slug + '/page-data.json', {{credentials: 'include'}});
+                                if (!r.ok) return {{slug, ok: false}};
+                                const pd = await r.json();
+                                return {{slug, ok: true, pd}};
+                            }} catch (e) {{
+                                return {{slug, ok: false}};
+                            }}
+                        }})).then(async (items) => {{
+                            window.__r1999Batch = {{done: true, items, toDataUrlReady: true}};
+                        }});
+                    }})();
+                    """
+                    self.web_view.page().runJavaScript(js_batch)
+                    QTimer.singleShot(250, _poll_batch)
+
+                def _poll_batch() -> None:
+                    self.web_view.page().runJavaScript(
+                        "JSON.stringify(window.__r1999Batch || {done: false})",
+                        _on_batch_polled,
+                    )
+
+                def _on_batch_polled(raw_b: Any) -> None:
+                    try:
+                        res = json.loads(str(raw_b or "{}"))
+                    except Exception:
+                        res = {}
+                    if not res.get("done"):
+                        QTimer.singleShot(250, _poll_batch)
+                        return
+
+                    parsed_batch: list[dict[str, Any]] = []
+                    img_jobs: list[dict[str, str]] = []
+                    for item in res.get("items") or []:
+                        slug = str(item.get("slug", ""))
+                        if not item.get("ok"):
+                            continue
+                        detail = parse_prydwen_character_detail(item.get("pd") or {}, fallback_slug=slug)
+                        if detail is None:
+                            continue
+                        parsed_batch.append(detail)
+                        char_dir = assets_root / slug
+                        if detail.get("portrait_url") and not (char_dir / "portrait.png").exists():
+                            img_jobs.append({"url": detail["portrait_url"], "dest": str(char_dir / "portrait.png")})
+                        for sk in detail.get("skills") or []:
+                            slot_safe = re.sub(r"[^a-z0-9_]+", "_", str(sk.get("slot", "skill")).lower()).strip("_") or "skill"
+                            dest_f = char_dir / f"{slot_safe}.png"
+                            if sk.get("image_url") and not dest_f.exists():
+                                img_jobs.append({"url": sk["image_url"], "dest": str(dest_f)})
+
+                    if parsed_batch:
+                        state["saved_chars"] += store.save_characters(parsed_batch)
+
+                    if not img_jobs:
+                        self._append_log("INFO", f"Prydwen Sync: {state['idx']}/{total} nhân vật...")
+                        QTimer.singleShot(80, _run_next_batch)
+                        return
+
+                    js_imgs = f"""
+                    (() => {{
+                        window.__r1999Imgs = {{done: false, files: []}};
+                        const jobs = {json.dumps(img_jobs)};
+                        const toDataUrl = (blob) => new Promise((res) => {{
+                            const fr = new FileReader();
+                            fr.onloadend = () => res(fr.result || '');
+                            fr.onerror = () => res('');
+                            fr.readAsDataURL(blob);
+                        }});
+                        Promise.all(jobs.map(async (j) => {{
+                            try {{
+                                const r = await fetch(j.url, {{credentials: 'include'}});
+                                if (!r.ok) return {{dest: j.dest, data_url: ''}};
+                                const b = await r.blob();
+                                const d = await toDataUrl(b);
+                                return {{dest: j.dest, data_url: d}};
+                            }} catch (e) {{
+                                return {{dest: j.dest, data_url: ''}};
+                            }}
+                        }})).then((files) => {{
+                            window.__r1999Imgs = {{done: true, files}};
+                        }});
+                    }})();
+                    """
+                    self.web_view.page().runJavaScript(js_imgs)
+                    QTimer.singleShot(250, _poll_imgs)
+
+                def _poll_imgs() -> None:
+                    self.web_view.page().runJavaScript(
+                        "JSON.stringify(window.__r1999Imgs || {done: false})",
+                        _on_imgs_polled,
+                    )
+
+                def _on_imgs_polled(raw_i: Any) -> None:
+                    try:
+                        res = json.loads(str(raw_i or "{}"))
+                    except Exception:
+                        res = {}
+                    if not res.get("done"):
+                        QTimer.singleShot(250, _poll_imgs)
+                        return
+                    for f in res.get("files") or []:
+                        if f.get("data_url") and f.get("dest"):
+                            if save_prydwen_image_data_url(f["data_url"], Path(f["dest"])) is not None:
+                                state["saved_imgs"] += 1
+                    self._append_log("INFO", f"Prydwen Sync: {state['idx']}/{total} nhân vật (đã tải {state['saved_imgs']} ảnh)...")
+                    QTimer.singleShot(80, _run_next_batch)
+
+                _run_next_batch()
             except Exception as exc:
+                self._prydwen_sync_running = False
                 self._append_log("WARN", f"Sync Prydwen lỗi: {exc}")
 
-        self.web_view.page().runJavaScript(js, _on_js_done)
+        self.web_view.page().runJavaScript(js_list, _on_list_done)
 
     def _learn_from_video_or_youtube(self) -> None:
         choice, ok = QInputDialog.getItem(

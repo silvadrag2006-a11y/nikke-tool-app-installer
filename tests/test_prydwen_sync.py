@@ -1,0 +1,72 @@
+from __future__ import annotations
+
+import base64
+import io
+import sys
+from pathlib import Path
+
+from PIL import Image
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from core.autonomous.prydwen_sync import (
+    _extract_image_url,
+    parse_prydwen_character_detail,
+    save_prydwen_image_data_url,
+)
+
+
+def test_parse_prydwen_character_detail_and_image_urls(tmp_path: Path) -> None:
+    page_data = {
+        "result": {
+            "data": {
+                "currentUnit": {
+                    "name": "Semmelweis",
+                    "slug": "semmelweis",
+                    "rarity": 6,
+                    "afflatus": "Mineral",
+                    "dmgType": "Reality",
+                    "role": ["Support", "Buffer"],
+                    "cardImage": {
+                        "localFile": {
+                            "childImageSharp": {
+                                "gatsbyImageData": {
+                                    "images": {"fallback": {"src": "/static/semmelweis.webp"}}
+                                }
+                            }
+                        }
+                    },
+                    "skill1": {
+                        "name": "Crimson Blood",
+                        "type": "Attack",
+                        "desc": "Deals Reality DMG and consumes HP.",
+                        "image": {"file": {"url": "//images.ctfassets.net/re1999/s1.png"}},
+                    },
+                    "ultimate": {
+                        "name": "Bloodtithe",
+                        "type": "Ultimate",
+                        "desc": "Grants Bloodtithe array.",
+                        "image": {"src": "/static/semmelweis_ult.png"},
+                    },
+                }
+            }
+        }
+    }
+    detail = parse_prydwen_character_detail(page_data, fallback_slug="semmelweis")
+    assert detail is not None
+    assert detail["name"] == "Semmelweis"
+    assert detail["rarity"] == 6
+    assert detail["portrait_url"] == "https://www.prydwen.gg/static/semmelweis.webp"
+    assert len(detail["skills"]) == 2
+    assert detail["skills"][0]["image_url"] == "https://images.ctfassets.net/re1999/s1.png"
+    assert detail["skills"][1]["image_url"] == "https://www.prydwen.gg/static/semmelweis_ult.png"
+    assert _extract_image_url({"url": "/static/x.png"}) == "https://www.prydwen.gg/static/x.png"
+
+    # Test DataURL decoding to PNG
+    buf = io.BytesIO()
+    Image.new("RGB", (32, 32), (200, 30, 30)).save(buf, format="PNG")
+    data_url = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+    out = save_prydwen_image_data_url(data_url, tmp_path / "semmelweis" / "portrait.png")
+    assert out is not None and out.exists() and out.suffix == ".png"

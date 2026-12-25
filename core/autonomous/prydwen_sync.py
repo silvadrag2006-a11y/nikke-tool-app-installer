@@ -2,11 +2,75 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import re
 from pathlib import Path
 from typing import Any
+
+
+def _extract_image_url(obj: Any, base_url: str = "https://www.prydwen.gg") -> str:
+    """Extract an image URL from Gatsby/Contentful image nodes or direct strings."""
+    if not obj:
+        return ""
+    if isinstance(obj, str):
+        u = obj.strip()
+    elif isinstance(obj, dict):
+        u = (
+            ((obj.get("localFile") or {}).get("childImageSharp") or {})
+            .get("gatsbyImageData", {})
+            .get("images", {})
+            .get("fallback", {})
+            .get("src")
+            or ((obj.get("gatsbyImageData") or {}).get("images", {}).get("fallback", {}).get("src"))
+            or (obj.get("file") or {}).get("url")
+            or obj.get("src")
+            or obj.get("url")
+            or ""
+        )
+        u = str(u).strip()
+        if not u:
+            for k in ("image", "icon", "cardImage", "avatar", "smallImage", "portrait"):
+                if k in obj and obj[k]:
+                    u = _extract_image_url(obj[k], base_url=base_url)
+                    if u:
+                        return u
+    else:
+        return ""
+    if not u:
+        return ""
+    if u.startswith("//"):
+        return f"https:{u}"
+    if u.startswith("/"):
+        return f"{base_url.rstrip('/')}{u}"
+    return u
+
+
+def save_prydwen_image_data_url(data_url: str, dest_path: Path) -> Path | None:
+    """Decode a base64 DataURL from WebEngine and write it to dest_path (PNG)."""
+    if not data_url or "," not in data_url:
+        return None
+    try:
+        _header, b64 = data_url.split(",", 1)
+        raw = base64.b64decode(b64)
+        if not raw:
+            return None
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+        # Try normalizing to PNG via Pillow/OpenCV when possible
+        try:
+            import io
+            from PIL import Image
+
+            im = Image.open(io.BytesIO(raw)).convert("RGBA")
+            out = dest_path.with_suffix(".png")
+            im.save(out, format="PNG")
+            return out
+        except Exception:
+            dest_path.write_bytes(raw)
+            return dest_path
+    except Exception:
+        return None
 
 
 def _strip_html(raw: str) -> str:
@@ -101,11 +165,65 @@ def parse_prydwen_characters_page_data(page_data: dict[str, Any]) -> list[dict[s
                 "dmg_type": str(n.get("dmgType") or n.get("damageType") or ""),
                 "roles": [str(r) for r in roles if r],
                 "tier": str(n.get("tier") or ""),
+                "portrait_url": _extract_image_url(n),
                 "skills": skills,
                 "inheritance": _extract_rich_text(n.get("inheritance") or n.get("passive")),
             }
         )
     return parsed
+
+
+def parse_prydwen_character_detail(page_data: dict[str, Any], fallback_slug: str = "") -> dict[str, Any] | None:
+    """Parse a single Prydwen character `/page-data/re1999/characters/<slug>/page-data.json`."""
+    data = (page_data.get("result") or {}).get("data") or {}
+    node: dict[str, Any] | None = None
+    for val in data.values():
+        if isinstance(val, dict) and (val.get("name") or val.get("Name")) and any(
+            k in val for k in ("skills", "skill1", "skill2", "ultimate", "afflatus", "rarity")
+        ):
+            node = val
+            break
+    if node is None:
+        return None
+
+    name = str(node.get("name") or node.get("Name") or fallback_slug).strip()
+    if not name:
+        return None
+    slug = str(node.get("slug") or fallback_slug or re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"))
+    roles = node.get("role") or node.get("roles") or []
+    if isinstance(roles, str):
+        roles = [roles]
+
+    skills: list[dict[str, Any]] = []
+    for sk_key in ("skill1", "skill2", "ultimate", "skills"):
+        sk_val = node.get(sk_key)
+        items = sk_val if isinstance(sk_val, list) else ([sk_val] if isinstance(sk_val, dict) else [])
+        for idx, item in enumerate(items):
+            if not isinstance(item, dict):
+                continue
+            slot = str(item.get("slot") or (sk_key if sk_key != "skills" else f"skill{idx + 1}"))
+            skills.append(
+                {
+                    "slot": slot,
+                    "name": str(item.get("name") or slot),
+                    "type": str(item.get("type") or item.get("cardType") or ""),
+                    "desc": _extract_rich_text(item.get("description") or item.get("desc") or item.get("ranks") or item),
+                    "image_url": _extract_image_url(item),
+                }
+            )
+
+    return {
+        "name": name,
+        "slug": slug,
+        "rarity": node.get("rarity"),
+        "afflatus": str(node.get("afflatus", "")),
+        "dmg_type": str(node.get("dmgType") or node.get("damageType") or ""),
+        "roles": [str(r) for r in roles if r],
+        "tier": str(node.get("tier") or ""),
+        "portrait_url": _extract_image_url(node),
+        "skills": skills,
+        "inheritance": _extract_rich_text(node.get("inheritance") or node.get("passive")),
+    }
 
 
 class PrydwenKnowledgeStore:
