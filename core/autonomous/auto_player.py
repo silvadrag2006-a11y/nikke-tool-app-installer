@@ -738,29 +738,42 @@ class Reverse1999AutoPlayer:
                 else:
                     unknown_streak = 0
 
-                # If stuck on an unfamiliar animation/QTE (e.g. Nautika Ult sigil '27') or unknown screen,
-                # save frame to _needs_review for future training and probe salient glowing UI element.
-                if decision.screen_state in ("unknown", "battling_anim") and unknown_streak >= 4 and stuck_clicks >= 3:
-                    saved_unk = auto_capture_unique_screen(norm, "_needs_review")
-                    if saved_unk is not None:
-                        self._emit_log("INFO", f"Auto-Dataset: đã lưu frame lạ mới -> _needs_review/{saved_unk.name}")
-                    probe_xy = _find_salient_interactive_point(norm)
-                    if probe_xy is not None:
+                # Fast ROI Crop Matcher (<5ms): instant click on known crops, or save compact 96x96 unknown crop when stuck
+                if decision.screen_state in ("unknown", "battling_anim"):
+                    from .roi_crop_matcher import match_or_save_unknown_crop
+
+                    should_save = unknown_streak >= 4 and stuck_clicks >= 3
+                    matched_lbl, crop_xy, saved_crop = match_or_save_unknown_crop(
+                        norm, save_unknown=should_save
+                    )
+                    if saved_crop is not None:
+                        self._emit_log("INFO", f"Auto-Dataset: đã crop nút lạ -> unknown_crops/{saved_crop.name}")
+                    if matched_lbl is not None and crop_xy is not None:
+                        decision = AutoPlayDecision(
+                            "known_crop",
+                            "click",
+                            target_xy=crop_xy,
+                            label=f"Crop-{matched_lbl}",
+                            reason=f"[ROI Crop] Nhận diện nút quen '{matched_lbl}' (<5ms)",
+                        )
+                        unknown_streak = 0
+                        stuck_clicks = 0
+                    elif should_save and crop_xy is not None:
                         risk = self.safety_guard.assess(
                             text="",
                             screen_type="unknown",
                             box_norm=[
-                                max(0.0, probe_xy[0] / 1280.0 - 0.03),
-                                max(0.0, probe_xy[1] / 720.0 - 0.03),
-                                min(1.0, probe_xy[0] / 1280.0 + 0.03),
-                                min(1.0, probe_xy[1] / 720.0 + 0.03),
+                                max(0.0, crop_xy[0] / 1280.0 - 0.03),
+                                max(0.0, crop_xy[1] / 720.0 - 0.03),
+                                min(1.0, crop_xy[0] / 1280.0 + 0.03),
+                                min(1.0, crop_xy[1] / 720.0 + 0.03),
                             ],
                         )
                         if risk.level != "forbidden":
                             decision = AutoPlayDecision(
                                 "probe_salient",
                                 "click",
-                                target_xy=probe_xy,
+                                target_xy=crop_xy,
                                 label="Probe-UI",
                                 reason="Mò nút/vòng sáng nổi bật khi kẹt frame lạ/QTE",
                             )
