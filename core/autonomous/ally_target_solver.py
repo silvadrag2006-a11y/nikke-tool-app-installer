@@ -24,11 +24,35 @@ DEFAULT_PORTRAITS_DIR = ROOT_DIR / "datasets" / "cv_classifier" / "cleaned" / "p
 DEFAULT_PRYDWEN_JSON = ROOT_DIR / "games" / "reverse_1999" / "knowledge" / "prydwen_skills.json"
 
 MODAL_ALLY_BOXES_1280: tuple[tuple[int, int, int, int], ...] = (
-    (185, 345, 295, 455),
-    (355, 345, 465, 455),
-    (525, 345, 635, 455),
-    (695, 345, 805, 455),
+    (205, 330, 325, 450),
+    (370, 330, 490, 450),
+    (535, 330, 655, 450),
+    (700, 330, 820, 450),
 )
+
+
+def detect_modal_portrait_boxes(norm_bgr: np.ndarray) -> list[tuple[int, int, int, int]]:
+    """Dynamically locate the 4 bright portrait squares in the 'Select a skill target' modal."""
+    if norm_bgr is None or norm_bgr.size == 0:
+        return list(MODAL_ALLY_BOXES_1280)
+    h, w = norm_bgr.shape[:2]
+    y1, y2 = int(h * 0.40), int(h * 0.68)
+    x1, x2 = int(w * 0.12), int(w * 0.72)
+    band = norm_bgr[y1:y2, x1:x2]
+    if band.size == 0:
+        return list(MODAL_ALLY_BOXES_1280)
+    gray = cv2.cvtColor(band, cv2.COLOR_BGR2GRAY)
+    # Portraits are bright, high-contrast squares over the dark blurred overlay
+    _, mask = cv2.threshold(gray, 95, 255, cv2.THRESH_BINARY)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    boxes: list[tuple[int, int, int, int]] = []
+    for cnt in contours:
+        bx, by, bw, bh = cv2.boundingRect(cnt)
+        if 75 <= bw <= 155 and 75 <= bh <= 155 and 0.75 <= (bw / max(1, bh)) <= 1.35:
+            boxes.append((x1 + bx, y1 + by, x1 + bx + bw, y1 + by + bh))
+    boxes.sort(key=lambda b: b[0])
+    return boxes if len(boxes) == 4 else list(MODAL_ALLY_BOXES_1280)
 
 _PORTRAIT_INDEX_CACHE: dict[str, list[tuple[str, np.ndarray, np.ndarray]]] = {}
 _ROLES_CACHE: dict[str, list[str]] | None = None
@@ -87,7 +111,8 @@ def identify_modal_allies(
     refs = load_portrait_index(portraits_dir)
     out: list[tuple[int, tuple[int, int], str, float]] = []
     h, w = norm_bgr.shape[:2]
-    for idx, (x1, y1, x2, y2) in enumerate(MODAL_ALLY_BOXES_1280):
+    boxes = detect_modal_portrait_boxes(norm_bgr)
+    for idx, (x1, y1, x2, y2) in enumerate(boxes):
         cx, cy = (x1 + x2) // 2, (y1 + y2) // 2
         crop = norm_bgr[max(0, y1) : min(h, y2), max(0, x1) : min(w, x2)]
         if crop.size == 0 or float(np.std(crop)) < 12.0:

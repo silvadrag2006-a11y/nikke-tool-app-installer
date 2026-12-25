@@ -14,16 +14,26 @@ if str(ROOT_DIR) not in sys.path:
 from core.autonomous.ally_target_solver import (
     MODAL_ALLY_BOXES_1280,
     choose_ally_by_constraints,
+    detect_modal_portrait_boxes,
     identify_modal_allies,
 )
+
+
+def test_detect_modal_portrait_boxes_dynamic() -> None:
+    frame = np.full((720, 1280, 3), 25, dtype=np.uint8)
+    for bx in (210, 375, 540, 705):
+        frame[335:445, bx : bx + 110] = 200
+    boxes = detect_modal_portrait_boxes(frame)
+    assert len(boxes) == 4
+    assert abs((boxes[0][0] + boxes[0][2]) // 2 - 265) <= 4
 
 
 def test_constraint_based_ally_target_selection(tmp_path: Path) -> None:
     portraits = tmp_path / "portraits"
     portraits.mkdir()
     rng = np.random.default_rng(11)
-    p_sem = rng.integers(0, 255, (110, 110, 3), dtype=np.uint8)
-    p_nau = rng.integers(0, 255, (110, 110, 3), dtype=np.uint8)
+    p_sem = rng.integers(0, 255, (120, 120, 3), dtype=np.uint8)
+    p_nau = rng.integers(0, 255, (120, 120, 3), dtype=np.uint8)
     cv2.imwrite(str(portraits / "semmelweis.png"), p_sem)
     cv2.imwrite(str(portraits / "nautika.png"), p_nau)
 

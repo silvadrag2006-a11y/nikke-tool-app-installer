@@ -37,7 +37,7 @@ DEFAULT_CARD_SLOTS_1280: tuple[tuple[int, int], ...] = (
 )
 ENEMY_TARGET_POINTS_1280: tuple[tuple[int, int], ...] = ((215, 415), (105, 340), (285, 420), (160, 410))
 ALLY_TARGET_POINTS_1280: tuple[tuple[int, int], ...] = ((595, 385), (695, 420), (745, 420), (815, 420))
-MODAL_ALLY_PORTRAITS_1280: tuple[tuple[int, int], ...] = ((240, 400), (410, 400), (580, 400), (750, 400))
+MODAL_ALLY_PORTRAITS_1280: tuple[tuple[int, int], ...] = ((265, 390), (430, 390), (595, 390), (760, 390))
 TARGET_PROMPT_KEYWORDS = (
     "select a skill target",
     "skill target",
@@ -252,6 +252,7 @@ def classify_screen_and_decide(
     pending_target_side: str | None = None,
     bloodtithe_state: BloodtitheState | None = None,
     intel_rules: BattleIntelRules | None = None,
+    avoid_modal_slots: set[int] | None = None,
 ) -> AutoPlayDecision:
     """Pure decision function: classify a 1280x720 OCR frame and pick the next safe action."""
     joined = " | ".join(t.strip().lower() for _, t, _ in boxes if t.strip())
@@ -338,8 +339,10 @@ def classify_screen_and_decide(
     if any(tp in joined for tp in TARGET_PROMPT_KEYWORDS):
         is_modal_ally = "skill target" in joined or (pending_target_side == "ally")
         if is_modal_ally:
-            xy = MODAL_ALLY_PORTRAITS_1280[0]
-            reason = "Chọn đồng minh #1 trên bảng 'Select a skill target'"
+            avoid_set = avoid_modal_slots or set()
+            fallback_idx = next((i for i in range(len(MODAL_ALLY_PORTRAITS_1280)) if i not in avoid_set), 0)
+            xy = MODAL_ALLY_PORTRAITS_1280[fallback_idx]
+            reason = f"Chọn đồng minh #{fallback_idx + 1} trên bảng 'Select a skill target'"
             if norm_bgr is not None:
                 try:
                     from .ally_target_solver import choose_ally_by_constraints, identify_modal_allies
@@ -351,9 +354,11 @@ def classify_screen_and_decide(
                             allies,
                             skill_kind="buff",
                             ally_hp_ratios=[hp_est] * len(allies),
+                            avoid_slots=avoid_set,
                         )
                         if choice is not None:
                             xy = choice.xy
+                            fallback_idx = choice.slot_idx
                             reason = f"[Ràng buộc] Chọn {choice.reason}"
                 except Exception:
                     pass
@@ -361,7 +366,7 @@ def classify_screen_and_decide(
                 "combat_target",
                 "click",
                 target_xy=xy,
-                label="Target-ally",
+                label=f"Target-ally-{fallback_idx + 1}",
                 reason=reason,
             )
         xy = ENEMY_TARGET_POINTS_1280[0]
@@ -674,8 +679,7 @@ class Reverse1999AutoPlayer:
         vlm_provider: Any = None
         bt_state = BloodtitheState()
         intel_rules = BattleIntelRules()
-        pending_curiosity_crop: np.ndarray | None = None
-        curiosity_used_this_run = 0
+        avoid_modal_slots: set[int] = set()
         scrolled_intel_this_run = False
 
         while not self._stop_ev.is_set():
@@ -699,21 +703,14 @@ class Reverse1999AutoPlayer:
                 boxes = ocr.read_boxes(norm)
                 if self.config.mode == "bloodtithe":
                     bt_state = sense_bloodtithe_state(boxes, bt_state)
+                # Stage 1 (PERCEIVE) & Stage 2 (EVALUATE) — single non-overlapping decision flow
                 joined_now = " | ".join(t.strip().lower() for _, t, _ in boxes if t.strip())
-                # If previous tick tapped an unknown buff/debuff icon out of curiosity, learn its tooltip now!
-                if pending_curiosity_crop is not None and joined_now:
-                    learned = self.constraint_mem.upsert_from_tooltip(pending_curiosity_crop, joined_now)
-                    self._emit_log(
-                        "INFO",
-                        f"Curiosity: đã học icon '{learned.name}' (risk={learned.risk_delta:+.1f}, rew={learned.reward_delta:+.1f})",
-                    )
-                    pending_curiosity_crop = None
-
                 is_intel_modal = "battle intel" in joined_now and any(
                     k in joined_now for k in ("mental", "reality", "counter", "summon", "heal", "phase")
                 )
                 if is_intel_modal:
                     intel_rules = parse_battle_intel_rules(joined_now)
+
                 decision = classify_screen_and_decide(
                     boxes,
                     self.config,
@@ -724,9 +721,13 @@ class Reverse1999AutoPlayer:
                     pending_target_side=pending_target_side,
                     bloodtithe_state=bt_state,
                     intel_rules=intel_rules,
+                    avoid_modal_slots=avoid_modal_slots,
                 )
 
-                # Curiosity 1: Swipe Battle Intel / clipped modal downward to read hidden rules
+                if decision.screen_state != "combat_target":
+                    avoid_modal_slots.clear()
+
+                # Only scroll Battle Intel if clipped text is open and not yet scrolled this battle
                 if is_intel_modal and not scrolled_intel_this_run and needs_scroll_to_read_more(boxes):
                     decision = AutoPlayDecision(
                         "curiosity_scroll",
@@ -734,29 +735,9 @@ class Reverse1999AutoPlayer:
                         target_xy=(640, 490),
                         drag_to_xy=(640, 230),
                         label="Scroll-Intel",
-                        reason="Tò mò cuộn xuống đọc hết chữ bị khuất trong Battle Intel",
+                        reason="Cuộn xuống đọc hết chữ bị khuất trong Battle Intel",
                     )
                     scrolled_intel_this_run = True
-                # Curiosity 2: Inspect 1 unknown buff/debuff icon on enemy per battle to learn its effect
-                elif (
-                    curiosity_used_this_run < 1
-                    and self.config.auto_collect_dataset
-                    and decision.screen_state == "combat"
-                    and decision.label.startswith("CardSlot-")
-                ):
-                    de, _ = detect_battlefield_targets(norm)
-                    for ic_xy, ic_crop in extract_aura_icon_crops(norm, de):
-                        if self.constraint_mem.lookup(ic_crop) is None:
-                            pending_curiosity_crop = ic_crop
-                            curiosity_used_this_run += 1
-                            decision = AutoPlayDecision(
-                                "curiosity_inspect",
-                                "click",
-                                target_xy=ic_xy,
-                                label="Inspect-Aura",
-                                reason="Tò mò bấm kiểm tra icon buff/debuff lạ trên Boss",
-                            )
-                            break
 
                 # If we just clicked a card and the hand bar didn't change, try target clicks or rotate card slot
                 cur_hand_crop = norm[550:690, 420:980]
@@ -817,7 +798,7 @@ class Reverse1999AutoPlayer:
                     self._runs_done += 1
                     bt_state = BloodtitheState()
                     intel_rules = BattleIntelRules()
-                    curiosity_used_this_run = 0
+                    avoid_modal_slots.clear()
                     scrolled_intel_this_run = False
                 prev_screen = decision.screen_state
                 self._last_screen = decision.screen_state
@@ -986,6 +967,11 @@ class Reverse1999AutoPlayer:
                             elif "golden burst" in decision.reason.lower():
                                 bt_state.bloodtithe_points = 0
                                 bt_state.buff_ready = False
+                        if decision.label.startswith("Target-ally-"):
+                            try:
+                                avoid_modal_slots.add(int(decision.label.rsplit("-", 1)[-1]) - 1)
+                            except ValueError:
+                                pass
                         if decision.label.startswith("CardSlot-"):
                             pending_target_side = decision.target_hint or "enemy"
                             last_card_label = decision.label
