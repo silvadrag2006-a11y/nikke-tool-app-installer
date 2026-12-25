@@ -175,7 +175,9 @@ def export_sft_jsonl(
                 }
             )
 
-    cleaned_csv = knowledge_dir / "re1999_videos_cleaned.csv"
+    cleaned_csv = knowledge_dir / "datasets" / "re1999_videos_cleaned.csv"
+    if not cleaned_csv.exists():
+        cleaned_csv = knowledge_dir / "re1999_videos_cleaned.csv"
     if cleaned_csv.exists():
         with cleaned_csv.open(mode="r", encoding="utf-8-sig", newline="") as f:
             for row in csv.DictReader(f):
@@ -215,10 +217,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     kb_dir = ROOT_DIR / "games" / args.game_id / "knowledge"
+    ds_dir = kb_dir / "datasets"
 
     if args.search_youtube:
         videos = search_youtube_links(max_total=args.max_videos)
-        out_csv = kb_dir / "re1999_1000_videos.csv"
+        out_csv = ds_dir / "re1999_1000_videos.csv"
         out_csv.parent.mkdir(parents=True, exist_ok=True)
         with out_csv.open(mode="w", encoding="utf-8-sig", newline="") as f:
             w = csv.DictWriter(f, fieldnames=["title", "url", "channel", "duration", "transcript"])
@@ -227,7 +230,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Đã lưu {len(videos)} video -> {out_csv}")
 
     if args.fetch_transcripts:
-        target_csv = Path(args.clean_csv) if args.clean_csv else (kb_dir / "re1999_1000_videos.csv")
+        target_csv = Path(args.clean_csv) if args.clean_csv else (ds_dir / "re1999_1000_videos.csv")
         fetched, attempted = fetch_youtube_transcripts(
             target_csv,
             limit=args.limit,
@@ -238,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.clean_csv:
         summary = process_csv_batch(
             input_csv=Path(args.clean_csv),
-            output_dir=kb_dir,
+            output_dir=ds_dir,
             prydwen_json=kb_dir / "prydwen_skills.json",
             kornblume_arcanists_json=kb_dir / "kornblume" / "arcanists.json",
             threshold=args.threshold,
@@ -247,7 +250,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(summary, ensure_ascii=False, indent=2))
 
     if args.export_sft:
-        out_jsonl = kb_dir / "train_re1999.jsonl"
+        ds_dir.mkdir(parents=True, exist_ok=True)
+        out_jsonl = ds_dir / "train_re1999.jsonl"
         cnt = export_sft_jsonl(kb_dir, out_jsonl)
         print(f"Đã xuất {cnt} mẫu SFT -> {out_jsonl}")
 
