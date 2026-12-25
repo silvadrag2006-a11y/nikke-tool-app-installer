@@ -10,12 +10,26 @@ from pathlib import Path
 from typing import Any
 
 
+_IMG_EXT_RE = re.compile(r"\.(png|jpe?g|webp|gif|avif)(?:\?|$)", re.IGNORECASE)
+
+
+def _looks_like_image_url(url: str) -> bool:
+    low = (url or "").lower()
+    if not low or low.startswith("data:image/svg"):
+        return False
+    if _IMG_EXT_RE.search(low):
+        return True
+    return "ctfassets.net" in low or "/static/" in low
+
+
 def _extract_image_url(obj: Any, base_url: str = "https://www.prydwen.gg") -> str:
-    """Extract an image URL from Gatsby/Contentful image nodes or direct strings."""
+    """Extract an image URL from Gatsby/Contentful image nodes or direct image strings."""
     if not obj:
         return ""
     if isinstance(obj, str):
         u = obj.strip()
+        if not _looks_like_image_url(u):
+            return ""
     elif isinstance(obj, dict):
         u = (
             ((obj.get("localFile") or {}).get("childImageSharp") or {})
@@ -26,7 +40,7 @@ def _extract_image_url(obj: Any, base_url: str = "https://www.prydwen.gg") -> st
             or ((obj.get("gatsbyImageData") or {}).get("images", {}).get("fallback", {}).get("src"))
             or (obj.get("file") or {}).get("url")
             or obj.get("src")
-            or obj.get("url")
+            or (obj.get("url") if _looks_like_image_url(str(obj.get("url") or "")) else "")
             or ""
         )
         u = str(u).strip()
@@ -38,7 +52,7 @@ def _extract_image_url(obj: Any, base_url: str = "https://www.prydwen.gg") -> st
                         return u
     else:
         return ""
-    if not u:
+    if not u or not _looks_like_image_url(u):
         return ""
     if u.startswith("//"):
         return f"https:{u}"
@@ -223,6 +237,43 @@ def parse_prydwen_character_detail(page_data: dict[str, Any], fallback_slug: str
         "portrait_url": _extract_image_url(node),
         "skills": skills,
         "inheritance": _extract_rich_text(node.get("inheritance") or node.get("passive")),
+    }
+
+
+def parse_prydwen_dom_character(dom_obj: dict[str, Any], fallback_slug: str = "") -> dict[str, Any] | None:
+    """Normalize character & skill data scraped via DOMParser from /re1999/characters/<slug>."""
+    name = str(dom_obj.get("name") or fallback_slug).strip()
+    if not name:
+        return None
+    slug = str(dom_obj.get("slug") or fallback_slug).strip()
+    skills: list[dict[str, Any]] = []
+    for idx, sk in enumerate(dom_obj.get("skills") or []):
+        if not isinstance(sk, dict):
+            continue
+        desc = re.sub(r"\s+", " ", str(sk.get("desc", ""))).strip()
+        sk_name = str(sk.get("name") or f"Skill {idx + 1}").strip()
+        if not desc and not sk.get("image_url"):
+            continue
+        skills.append(
+            {
+                "slot": str(sk.get("slot") or f"skill{idx + 1}"),
+                "name": sk_name,
+                "type": str(sk.get("type") or ""),
+                "desc": desc,
+                "image_url": _extract_image_url(sk.get("image_url") or ""),
+            }
+        )
+    return {
+        "name": name,
+        "slug": slug,
+        "rarity": dom_obj.get("rarity"),
+        "afflatus": str(dom_obj.get("afflatus") or ""),
+        "dmg_type": str(dom_obj.get("dmg_type") or ""),
+        "roles": [str(r) for r in (dom_obj.get("roles") or []) if r],
+        "tier": str(dom_obj.get("tier") or ""),
+        "portrait_url": _extract_image_url(dom_obj.get("portrait_url") or ""),
+        "skills": skills,
+        "inheritance": re.sub(r"\s+", " ", str(dom_obj.get("inheritance") or "")).strip(),
     }
 
 

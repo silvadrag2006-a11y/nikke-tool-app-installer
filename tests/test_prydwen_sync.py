@@ -14,6 +14,7 @@ if str(ROOT_DIR) not in sys.path:
 from core.autonomous.prydwen_sync import (
     _extract_image_url,
     parse_prydwen_character_detail,
+    parse_prydwen_dom_character,
     save_prydwen_image_data_url,
 )
 
@@ -63,6 +64,26 @@ def test_parse_prydwen_character_detail_and_image_urls(tmp_path: Path) -> None:
     assert detail["skills"][0]["image_url"] == "https://images.ctfassets.net/re1999/s1.png"
     assert detail["skills"][1]["image_url"] == "https://www.prydwen.gg/static/semmelweis_ult.png"
     assert _extract_image_url({"url": "/static/x.png"}) == "https://www.prydwen.gg/static/x.png"
+    # Must NOT treat character page URL as portrait image URL
+    assert _extract_image_url({"url": "https://www.prydwen.gg/re1999/characters/semmelweis"}) == ""
+
+    dom_char = parse_prydwen_dom_character(
+        {
+            "name": "Nautika",
+            "slug": "nautika",
+            "rarity": 6,
+            "afflatus": "Spirit",
+            "dmg_type": "Reality",
+            "portrait_url": "/static/nautika.png",
+            "skills": [
+                {"slot": "skill1", "name": "Martyr", "desc": "Depletes HP.", "image_url": "/static/nautika_s1.png"}
+            ],
+            "inheritance": "Bloodtithe carry.",
+        }
+    )
+    assert dom_char is not None
+    assert dom_char["portrait_url"] == "https://www.prydwen.gg/static/nautika.png"
+    assert len(dom_char["skills"]) == 1
 
     # Test DataURL decoding to PNG
     buf = io.BytesIO()

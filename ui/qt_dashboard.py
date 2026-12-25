@@ -1009,6 +1009,7 @@ class Reverse1999StudioWindow(QMainWindow):
                     PrydwenKnowledgeStore,
                     parse_prydwen_character_detail,
                     parse_prydwen_characters_page_data,
+                    parse_prydwen_dom_character,
                     save_prydwen_image_data_url,
                 )
 
@@ -1056,23 +1057,82 @@ class Reverse1999StudioWindow(QMainWindow):
                     (() => {{
                         window.__r1999Batch = {{done: false, items: []}};
                         const slugs = {json.dumps(batch_slugs)};
-                        const toDataUrl = (blob) => new Promise((res) => {{
-                            const fr = new FileReader();
-                            fr.onloadend = () => res(fr.result || '');
-                            fr.onerror = () => res('');
-                            fr.readAsDataURL(blob);
-                        }});
+                        const pickImg = (el) => {{
+                            if (!el) return '';
+                            const imgs = Array.from(el.querySelectorAll('img'));
+                            for (const im of imgs) {{
+                                const s = im.currentSrc || im.getAttribute('src') || im.getAttribute('data-src') || '';
+                                if (s && !s.startsWith('data:image/svg') && !/logo|discord|kofi|twitter|youtube/i.test(s)) {{
+                                    return s;
+                                }}
+                            }}
+                            return '';
+                        }};
+                        const parseHtmlChar = (html, slug) => {{
+                            const doc = new DOMParser().parseFromString(html, 'text/html');
+                            const h1 = doc.querySelector('h1');
+                            const name = (h1 ? h1.textContent : slug).trim();
+                            const mainEl = doc.querySelector('main') || doc.body;
+                            const portrait_url = pickImg(doc.querySelector('.character-header, .unit-header, .avatar, .portrait') || mainEl);
+                            const bodyText = (mainEl ? mainEl.innerText || mainEl.textContent || '' : '');
+                            const rarityM = bodyText.match(/([2-6])\\s*(?:★|Star)/i);
+                            const affM = bodyText.match(/\\b(Mineral|Star|Beast|Plant|Spirit|Intellect)\\b/i);
+                            const dmgM = bodyText.match(/\\b(Reality|Mental)\\b/i);
+                            const skills = [];
+                            const boxes = Array.from(doc.querySelectorAll('.skill-box, .skill, [class*="skill-"], [class*="Skill"]'));
+                            const seenSk = new Set();
+                            for (let i = 0; i < boxes.length; i++) {{
+                                const b = boxes[i];
+                                const txt = (b.innerText || b.textContent || '').replace(/\\s+/g, ' ').trim();
+                                if (txt.length < 15 || txt.length > 2500) continue;
+                                const titleEl = b.querySelector('h2, h3, h4, strong, .skill-name, [class*="name"]');
+                                const skName = (titleEl ? titleEl.textContent : ('Skill ' + (skills.length + 1))).trim();
+                                if (seenSk.has(skName)) continue;
+                                seenSk.add(skName);
+                                const imgUrl = pickImg(b);
+                                skills.push({{
+                                    slot: 'skill' + (skills.length + 1),
+                                    name: skName,
+                                    type: '',
+                                    desc: txt,
+                                    image_url: imgUrl
+                                }});
+                                if (skills.length >= 6) break;
+                            }}
+                            const inhEl = doc.querySelector('.inheritance, [class*="inheritance"], [class*="passive"]');
+                            const inheritance = inhEl ? (inhEl.innerText || inhEl.textContent || '').replace(/\\s+/g, ' ').trim() : '';
+                            return {{
+                                name,
+                                slug,
+                                rarity: rarityM ? parseInt(rarityM[1], 10) : null,
+                                afflatus: affM ? affM[1] : '',
+                                dmg_type: dmgM ? dmgM[1] : '',
+                                portrait_url,
+                                skills,
+                                inheritance
+                            }};
+                        }};
                         Promise.all(slugs.map(async (slug) => {{
+                            let pdStatus = 0;
                             try {{
                                 const r = await fetch('/page-data/re1999/characters/' + slug + '/page-data.json', {{credentials: 'include'}});
-                                if (!r.ok) return {{slug, ok: false}};
-                                const pd = await r.json();
-                                return {{slug, ok: true, pd}};
-                            }} catch (e) {{
-                                return {{slug, ok: false}};
+                                pdStatus = r.status;
+                                if (r.ok) {{
+                                    const pd = await r.json();
+                                    return {{slug, ok: true, mode: 'json', pd}};
+                                }}
+                            }} catch (e) {{}}
+                            try {{
+                                const r2 = await fetch('/re1999/characters/' + slug, {{credentials: 'include'}});
+                                if (!r2.ok) return {{slug, ok: false, status: r2.status, pdStatus}};
+                                const html = await r2.text();
+                                const domObj = parseHtmlChar(html, slug);
+                                return {{slug, ok: true, mode: 'dom', domObj, pdStatus}};
+                            }} catch (e2) {{
+                                return {{slug, ok: false, status: 0, pdStatus}};
                             }}
-                        }})).then(async (items) => {{
-                            window.__r1999Batch = {{done: true, items, toDataUrlReady: true}};
+                        }})).then((items) => {{
+                            window.__r1999Batch = {{done: true, items}};
                         }});
                     }})();
                     """
@@ -1099,8 +1159,13 @@ class Reverse1999StudioWindow(QMainWindow):
                     for item in res.get("items") or []:
                         slug = str(item.get("slug", ""))
                         if not item.get("ok"):
+                            if state["idx"] <= batch_size:
+                                self._append_log("WARN", f"Prydwen Sync debug ({slug}): json={item.get('pdStatus')} html={item.get('status')}")
                             continue
-                        detail = parse_prydwen_character_detail(item.get("pd") or {}, fallback_slug=slug)
+                        if item.get("mode") == "dom":
+                            detail = parse_prydwen_dom_character(item.get("domObj") or {}, fallback_slug=slug)
+                        else:
+                            detail = parse_prydwen_character_detail(item.get("pd") or {}, fallback_slug=slug)
                         if detail is None:
                             continue
                         parsed_batch.append(detail)
