@@ -382,7 +382,12 @@ def send_ollama_chat(
                 txt = f"{ctx}\n\n[CÂU HỎI]\n{txt}"
         ollama_msgs.append({"role": role, "content": txt})
 
-    payload = {"model": model_name, "messages": ollama_msgs, "stream": False}
+    payload = {
+        "model": model_name,
+        "messages": ollama_msgs,
+        "stream": False,
+        "options": {"num_predict": 320, "num_ctx": 2048},
+    }
     req = urllib.request.Request(
         f"{base_url.rstrip('/')}/api/chat",
         data=json.dumps(payload).encode("utf-8"),
@@ -427,7 +432,7 @@ def send_gemini_chat(
             model_name=ollama_name,
             game_dir=game_dir,
             use_db_context=use_db_context,
-            timeout_sec=max(timeout_sec, 90.0),
+            timeout_sec=max(timeout_sec, 180.0),
         )
 
     load_dotenv_if_present()

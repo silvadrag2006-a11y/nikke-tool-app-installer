@@ -152,6 +152,7 @@ def ask_local_ollama_action(
         "model": model_name,
         "messages": [{"role": "user", "content": prompt}],
         "stream": False,
+        "options": {"num_predict": 90, "num_ctx": 1024},
     }
     req = urllib.request.Request(
         f"{base_url.rstrip('/')}/api/chat",
@@ -204,10 +205,13 @@ def sense_bloodtithe_state(
         r_val = int(m_round.group(1))
         if r_val != st.round_num:
             st.round_num = r_val
-    m_gauge = re.search(r"\b(\d{1,2})\s*/\s*(64|60|50)\b", joined)
+    m_gauge = re.search(r"\b(\d{1,3})\s*/\s*(\d{2,3})\b", joined)
     if m_gauge:
-        st.bloodtithe_points = int(m_gauge.group(1))
-        st.max_bloodtithe = int(m_gauge.group(2))
+        cur_bt = int(m_gauge.group(1))
+        max_bt = int(m_gauge.group(2))
+        if max_bt >= 50 and cur_bt <= max_bt:
+            st.bloodtithe_points = cur_bt
+            st.max_bloodtithe = max_bt
     elif "bloodtithe" in joined or "chalice" in joined:
         nums = [int(x) for x in re.findall(r"\b(\d{1,2})\b", joined) if 0 <= int(x) <= 64]
         if nums:
