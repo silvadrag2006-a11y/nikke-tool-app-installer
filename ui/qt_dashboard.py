@@ -1324,18 +1324,22 @@ class Reverse1999StudioWindow(QMainWindow):
                         const slugs = {json.dumps(batch_slugs)};
                         const parseGuide = (html, slug) => {{
                             const doc = new DOMParser().parseFromString(html, 'text/html');
-                            const mainEl = doc.querySelector('main, article, .content') || doc.body;
                             const h1 = doc.querySelector('h1');
-                            const title = (h1 ? h1.textContent : slug).trim();
+                            const title = (h1 ? h1.textContent : slug).replace(/\\s+/g, ' ').trim();
+                            let mainEl = doc.querySelector('.single-guide, .guide-content, main, article') || doc.body;
+                            if (mainEl && mainEl.querySelectorAll('p, li').length < 2) {{
+                                mainEl = doc.body;
+                            }}
                             const sections = [];
-                            const blocks = Array.from(mainEl.querySelectorAll('h2, h3, p, li, .guide-section'));
+                            const blocks = Array.from(mainEl.querySelectorAll('h2, h3, h4, p, li, blockquote'));
                             let curHeading = 'Overview';
                             let buf = [];
                             for (const el of blocks) {{
+                                if (el.closest('nav, header, footer, .sidebar, .menu')) continue;
                                 const tag = el.tagName.toLowerCase();
-                                const txt = (el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim();
-                                if (!txt) continue;
-                                if (tag === 'h2' || tag === 'h3') {{
+                                const txt = (el.textContent || '').replace(/\\s+/g, ' ').trim();
+                                if (!txt || txt.length < 3) continue;
+                                if (tag === 'h2' || tag === 'h3' || tag === 'h4') {{
                                     if (buf.length) {{
                                         sections.push({{heading: curHeading, text: buf.join(' ')}});
                                         buf = [];
@@ -1347,11 +1351,28 @@ class Reverse1999StudioWindow(QMainWindow):
                             }}
                             if (buf.length) sections.push({{heading: curHeading, text: buf.join(' ')}});
                             const image_urls = [];
-                            for (const im of Array.from(mainEl.querySelectorAll('img'))) {{
-                                const s = im.currentSrc || im.getAttribute('src') || im.getAttribute('data-src') || '';
-                                if (s && !s.startsWith('data:image/svg') && !/logo|discord|kofi|twitter|youtube/i.test(s)) {{
+                            const seenImgs = new Set();
+                            const pushImg = (raw) => {{
+                                if (!raw) return;
+                                const s = raw.trim().split(/\\s+/)[0];
+                                if (!s || s.startsWith('data:image/svg')) return;
+                                if (/logo|discord|kofi|twitter|youtube|favicon|patreon/i.test(s)) return;
+                                if (!seenImgs.has(s)) {{
+                                    seenImgs.add(s);
                                     image_urls.push(s);
                                 }}
+                            }};
+                            for (const im of Array.from(mainEl.querySelectorAll('img'))) {{
+                                if (im.closest('nav, header, footer, .sidebar')) continue;
+                                pushImg(im.getAttribute('src') || '');
+                                pushImg(im.getAttribute('data-src') || '');
+                                pushImg(im.getAttribute('data-lazy-src') || '');
+                                pushImg(im.getAttribute('srcset') || '');
+                            }}
+                            for (const srcEl of Array.from(mainEl.querySelectorAll('picture source'))) {{
+                                if (srcEl.closest('nav, header, footer, .sidebar')) continue;
+                                pushImg(srcEl.getAttribute('srcset') || '');
+                                pushImg(srcEl.getAttribute('data-srcset') || '');
                             }}
                             return {{slug, title, sections, image_urls}};
                         }};
@@ -2117,6 +2138,8 @@ class Reverse1999StudioWindow(QMainWindow):
         flt = self.log_filter.currentText()
         lines = [f"[{t}] [{lvl}] {msg}" for t, lvl, msg in self._log_buffer if flt == "ALL" or lvl == flt]
         self.log_out.setPlainText("\n".join(lines[-200:]))
+        sb = self.log_out.verticalScrollBar()
+        sb.setValue(sb.maximum())
 
     def _poll_telemetry(self) -> None:
         updated = False
