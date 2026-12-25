@@ -61,6 +61,43 @@ def _extract_image_url(obj: Any, base_url: str = "https://www.prydwen.gg") -> st
     return u
 
 
+def save_prydwen_image_bytes(raw: bytes, dest_path: Path) -> Path | None:
+    """Normalize raw image bytes (WebP/PNG/JPG) and write as PNG to dest_path."""
+    if not raw:
+        return None
+    dest_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        import io
+        from PIL import Image
+
+        im = Image.open(io.BytesIO(raw)).convert("RGBA")
+        out = dest_path.with_suffix(".png")
+        im.save(out, format="PNG")
+        return out
+    except Exception:
+        dest_path.write_bytes(raw)
+        return dest_path
+
+
+def download_prydwen_image(url: str, dest_path: Path, timeout_sec: float = 15.0) -> Path | None:
+    """Download a public Prydwen/Contentful CDN image directly via Python and save as PNG."""
+    if not url or not _looks_like_image_url(url):
+        return None
+    try:
+        import urllib.request
+
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"},
+        )
+        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+            if getattr(resp, "status", 200) >= 400:
+                return None
+            return save_prydwen_image_bytes(resp.read(), dest_path)
+    except Exception:
+        return None
+
+
 def save_prydwen_image_data_url(data_url: str, dest_path: Path) -> Path | None:
     """Decode a base64 DataURL from WebEngine and write it to dest_path (PNG)."""
     if not data_url or "," not in data_url:
@@ -68,21 +105,7 @@ def save_prydwen_image_data_url(data_url: str, dest_path: Path) -> Path | None:
     try:
         _header, b64 = data_url.split(",", 1)
         raw = base64.b64decode(b64)
-        if not raw:
-            return None
-        dest_path.parent.mkdir(parents=True, exist_ok=True)
-        # Try normalizing to PNG via Pillow/OpenCV when possible
-        try:
-            import io
-            from PIL import Image
-
-            im = Image.open(io.BytesIO(raw)).convert("RGBA")
-            out = dest_path.with_suffix(".png")
-            im.save(out, format="PNG")
-            return out
-        except Exception:
-            dest_path.write_bytes(raw)
-            return dest_path
+        return save_prydwen_image_bytes(raw, dest_path)
     except Exception:
         return None
 
@@ -242,7 +265,8 @@ def parse_prydwen_character_detail(page_data: dict[str, Any], fallback_slug: str
 
 def parse_prydwen_dom_character(dom_obj: dict[str, Any], fallback_slug: str = "") -> dict[str, Any] | None:
     """Normalize character & skill data scraped via DOMParser from /re1999/characters/<slug>."""
-    name = str(dom_obj.get("name") or fallback_slug).strip()
+    raw_name = str(dom_obj.get("name") or fallback_slug).strip()
+    name = re.sub(r"\s*build\s+and\s+guide\s*$", "", raw_name, flags=re.IGNORECASE).strip()
     if not name:
         return None
     slug = str(dom_obj.get("slug") or fallback_slug).strip()
@@ -296,11 +320,15 @@ class PrydwenKnowledgeStore:
 
     def save_characters(self, entries: list[dict[str, Any]]) -> int:
         chars = self._data.setdefault("characters", {})
+        # Remove legacy keys accidentally suffixed with 'build and guide'
+        for bad_k in [k for k in list(chars.keys()) if k.endswith("build and guide")]:
+            chars.pop(bad_k, None)
         count = 0
         for e in entries:
-            name = str(e.get("name", "")).strip()
+            name = re.sub(r"\s*build\s+and\s+guide\s*$", "", str(e.get("name", "")), flags=re.IGNORECASE).strip()
             if not name:
                 continue
+            e["name"] = name
             chars[name.lower()] = e
             count += 1
         self.path.parent.mkdir(parents=True, exist_ok=True)

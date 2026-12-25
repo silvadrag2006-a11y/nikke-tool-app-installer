@@ -1007,10 +1007,10 @@ class Reverse1999StudioWindow(QMainWindow):
             try:
                 from core.autonomous.prydwen_sync import (
                     PrydwenKnowledgeStore,
+                    download_prydwen_image,
                     parse_prydwen_character_detail,
                     parse_prydwen_characters_page_data,
                     parse_prydwen_dom_character,
-                    save_prydwen_image_data_url,
                 )
 
                 data = json.loads(str(raw or "{}"))
@@ -1057,12 +1057,13 @@ class Reverse1999StudioWindow(QMainWindow):
                     (() => {{
                         window.__r1999Batch = {{done: false, items: []}};
                         const slugs = {json.dumps(batch_slugs)};
-                        const pickImg = (el) => {{
+                        const pickImg = (el, disallowRe) => {{
                             if (!el) return '';
                             const imgs = Array.from(el.querySelectorAll('img'));
                             for (const im of imgs) {{
                                 const s = im.currentSrc || im.getAttribute('src') || im.getAttribute('data-src') || '';
                                 if (s && !s.startsWith('data:image/svg') && !/logo|discord|kofi|twitter|youtube/i.test(s)) {{
+                                    if (disallowRe && disallowRe.test(s)) continue;
                                     return s;
                                 }}
                             }}
@@ -1071,25 +1072,32 @@ class Reverse1999StudioWindow(QMainWindow):
                         const parseHtmlChar = (html, slug) => {{
                             const doc = new DOMParser().parseFromString(html, 'text/html');
                             const h1 = doc.querySelector('h1');
-                            const name = (h1 ? h1.textContent : slug).trim();
+                            const rawH1 = (h1 ? h1.textContent : slug).replace(/Build and Guide/ig, '').trim();
+                            const name = rawH1 || slug;
                             const mainEl = doc.querySelector('main') || doc.body;
-                            const portrait_url = pickImg(doc.querySelector('.character-header, .unit-header, .avatar, .portrait') || mainEl);
+                            let portrait_url = pickImg(doc.querySelector('.character-header, .unit-header, .avatar, .portrait, .character-intro'), /psychube|Skill-|material|insight/i);
+                            if (!portrait_url) {{
+                                portrait_url = pickImg(mainEl, /psychube|Skill-|material|insight|afflatus/i);
+                            }}
                             const bodyText = (mainEl ? mainEl.innerText || mainEl.textContent || '' : '');
                             const rarityM = bodyText.match(/([2-6])\\s*(?:★|Star)/i);
                             const affM = bodyText.match(/\\b(Mineral|Star|Beast|Plant|Spirit|Intellect)\\b/i);
                             const dmgM = bodyText.match(/\\b(Reality|Mental)\\b/i);
                             const skills = [];
-                            const boxes = Array.from(doc.querySelectorAll('.skill-box, .skill, [class*="skill-"], [class*="Skill"]'));
+                            const rawBoxes = Array.from(doc.querySelectorAll('.skill-box, .skill, [class*="skill-"], [class*="Skill"]'));
+                            const boxes = rawBoxes.filter((b) => !rawBoxes.some((other) => other !== b && other.contains(b)));
                             const seenSk = new Set();
                             for (let i = 0; i < boxes.length; i++) {{
                                 const b = boxes[i];
                                 const txt = (b.innerText || b.textContent || '').replace(/\\s+/g, ' ').trim();
                                 if (txt.length < 15 || txt.length > 2500) continue;
-                                const titleEl = b.querySelector('h2, h3, h4, strong, .skill-name, [class*="name"]');
+                                const titleEl = b.querySelector('h2, h3, h4, .skill-name, [class*="name"]');
                                 const skName = (titleEl ? titleEl.textContent : ('Skill ' + (skills.length + 1))).trim();
-                                if (seenSk.has(skName)) continue;
-                                seenSk.add(skName);
-                                const imgUrl = pickImg(b);
+                                const imgUrl = pickImg(b, /psychube|material/i);
+                                if (!imgUrl && skills.length >= 3) continue;
+                                const dedupKey = imgUrl || skName;
+                                if (seenSk.has(dedupKey)) continue;
+                                seenSk.add(dedupKey);
                                 skills.push({{
                                     slot: 'skill' + (skills.length + 1),
                                     name: skName,
@@ -1181,57 +1189,11 @@ class Reverse1999StudioWindow(QMainWindow):
                     if parsed_batch:
                         state["saved_chars"] += store.save_characters(parsed_batch)
 
-                    if not img_jobs:
-                        self._append_log("INFO", f"Prydwen Sync: {state['idx']}/{total} nhân vật...")
-                        QTimer.singleShot(80, _run_next_batch)
-                        return
+                    # Download CDN images directly in Python (avoids WebEngine cross-origin CORS on ctfassets/cdn.prydwen.gg)
+                    for job in img_jobs:
+                        if download_prydwen_image(job["url"], Path(job["dest"])) is not None:
+                            state["saved_imgs"] += 1
 
-                    js_imgs = f"""
-                    (() => {{
-                        window.__r1999Imgs = {{done: false, files: []}};
-                        const jobs = {json.dumps(img_jobs)};
-                        const toDataUrl = (blob) => new Promise((res) => {{
-                            const fr = new FileReader();
-                            fr.onloadend = () => res(fr.result || '');
-                            fr.onerror = () => res('');
-                            fr.readAsDataURL(blob);
-                        }});
-                        Promise.all(jobs.map(async (j) => {{
-                            try {{
-                                const r = await fetch(j.url, {{credentials: 'include'}});
-                                if (!r.ok) return {{dest: j.dest, data_url: ''}};
-                                const b = await r.blob();
-                                const d = await toDataUrl(b);
-                                return {{dest: j.dest, data_url: d}};
-                            }} catch (e) {{
-                                return {{dest: j.dest, data_url: ''}};
-                            }}
-                        }})).then((files) => {{
-                            window.__r1999Imgs = {{done: true, files}};
-                        }});
-                    }})();
-                    """
-                    self.web_view.page().runJavaScript(js_imgs)
-                    QTimer.singleShot(250, _poll_imgs)
-
-                def _poll_imgs() -> None:
-                    self.web_view.page().runJavaScript(
-                        "JSON.stringify(window.__r1999Imgs || {done: false})",
-                        _on_imgs_polled,
-                    )
-
-                def _on_imgs_polled(raw_i: Any) -> None:
-                    try:
-                        res = json.loads(str(raw_i or "{}"))
-                    except Exception:
-                        res = {}
-                    if not res.get("done"):
-                        QTimer.singleShot(250, _poll_imgs)
-                        return
-                    for f in res.get("files") or []:
-                        if f.get("data_url") and f.get("dest"):
-                            if save_prydwen_image_data_url(f["data_url"], Path(f["dest"])) is not None:
-                                state["saved_imgs"] += 1
                     self._append_log("INFO", f"Prydwen Sync: {state['idx']}/{total} nhân vật (đã tải {state['saved_imgs']} ảnh)...")
                     QTimer.singleShot(80, _run_next_batch)
 
