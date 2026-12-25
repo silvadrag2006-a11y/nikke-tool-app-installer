@@ -103,7 +103,7 @@ def _get_character_roles(slug: str, prydwen_json: Path = DEFAULT_PRYDWEN_JSON) -
 def identify_modal_allies(
     norm_bgr: np.ndarray,
     portraits_dir: Path = DEFAULT_PORTRAITS_DIR,
-    min_score: float = 0.48,
+    min_score: float = 0.62,
 ) -> list[tuple[int, tuple[int, int], str, float]]:
     """Identify the 4 ally portraits in the 'Select a skill target' modal."""
     if norm_bgr is None or norm_bgr.size == 0:

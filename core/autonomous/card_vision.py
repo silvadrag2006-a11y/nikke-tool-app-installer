@@ -54,14 +54,13 @@ def is_auto_active(
 
 
 def estimate_team_hp_ratio(norm_bgr: np.ndarray) -> float:
-    """Estimate lowest visible ally HP ratio from green/red bar pixels (defaults to 0.85)."""
+    """Estimate ally HP ratio from battlefield ally green HP bars (y=230..430, x=540..1080)."""
     if norm_bgr.size == 0:
         return 0.85
-    roi = norm_bgr[55:115, 40:360]
-    if roi.size == 0:
-        return 0.85
+    # Prefer battlefield ally HP bars on the right side; fallback to legacy region for synthetic tests
+    roi = norm_bgr[230:430, 540:1080]
     hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
-    green_px = int(np.sum((hsv[:, :, 0] >= 40) & (hsv[:, :, 0] <= 85) & (hsv[:, :, 1] >= 90) & (hsv[:, :, 2] >= 90)))
+    green_px = int(np.sum((hsv[:, :, 0] >= 35) & (hsv[:, :, 0] <= 90) & (hsv[:, :, 1] >= 80) & (hsv[:, :, 2] >= 90)))
     red_px = int(
         np.sum(
             ((hsv[:, :, 0] <= 10) | (hsv[:, :, 0] >= 165))
@@ -69,6 +68,19 @@ def estimate_team_hp_ratio(norm_bgr: np.ndarray) -> float:
             & (hsv[:, :, 2] >= 90)
         )
     )
+    if green_px + red_px < 40:
+        roi = norm_bgr[55:115, 40:360]
+        if roi.size == 0:
+            return 0.85
+        hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
+        green_px = int(np.sum((hsv[:, :, 0] >= 40) & (hsv[:, :, 0] <= 85) & (hsv[:, :, 1] >= 90) & (hsv[:, :, 2] >= 90)))
+        red_px = int(
+            np.sum(
+                ((hsv[:, :, 0] <= 10) | (hsv[:, :, 0] >= 165))
+                & (hsv[:, :, 1] >= 100)
+                & (hsv[:, :, 2] >= 90)
+            )
+        )
     total = green_px + red_px
     if total < 40:
         return 0.85

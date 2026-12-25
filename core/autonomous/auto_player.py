@@ -223,22 +223,24 @@ def sense_bloodtithe_state(
         round_num=prev.round_num if prev else 1,
     )
     joined = " | ".join(t.strip().lower() for _, t, _ in boxes if t.strip())
-    m_round = re.search(r"round\s*(\d+)", joined)
+    m_round = re.search(r"\bround\s*:?\s*(\d+)", joined)
     if m_round:
         r_val = int(m_round.group(1))
         if r_val != st.round_num:
             st.round_num = r_val
-    m_gauge = re.search(r"\b(\d{1,3})\s*/\s*(\d{2,3})\b", joined)
-    if m_gauge:
-        cur_bt = int(m_gauge.group(1))
-        max_bt = int(m_gauge.group(2))
+    # Scan ALL x/y pairs so Round (e.g. 10/21) never shadows Bloodtithe gauge (e.g. 17/126)
+    for cur_s, max_s in re.findall(r"\b(\d{1,3})\s*/\s*(\d{2,3})\b", joined):
+        cur_bt = int(cur_s)
+        max_bt = int(max_s)
         if max_bt >= 50 and cur_bt <= max_bt:
             st.bloodtithe_points = cur_bt
             st.max_bloodtithe = max_bt
-    elif "bloodtithe" in joined or "chalice" in joined:
-        nums = [int(x) for x in re.findall(r"\b(\d{1,2})\b", joined) if 0 <= int(x) <= 64]
-        if nums:
-            st.bloodtithe_points = max(nums)
+            break
+    else:
+        if "bloodtithe" in joined or "chalice" in joined:
+            nums = [int(x) for x in re.findall(r"\b(\d{1,2})\b", joined) if 0 <= int(x) <= 64]
+            if nums:
+                st.bloodtithe_points = max(nums)
     return st
 
 

@@ -53,11 +53,12 @@ def resolve_skill_spec(card: IncantationCard, kb: dict[str, Any]) -> SkillSpec:
     c_entry = chars.get(card.character.strip().lower()) or {}
     skills: dict[str, Any] = c_entry.get("skills") or {}
 
+    is_ult = card.is_ultimate or card.card_type.lower() == "ultimate"
     sid = card.skill_id.strip().lower()
-    raw = skills.get(sid)
+    raw = None if is_ult else skills.get(sid)
     if raw is None:
         # Fallback match by card_type (or ultimate)
-        want_type = "ultimate" if (card.is_ultimate or card.card_type.lower() == "ultimate") else card.card_type.lower()
+        want_type = "ultimate" if is_ult else card.card_type.lower()
         for sk in skills.values():
             if str(sk.get("card_type", "")).lower() == want_type:
                 raw = sk
