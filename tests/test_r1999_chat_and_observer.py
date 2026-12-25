@@ -304,3 +304,31 @@ def test_markdown_to_html_rendering() -> None:
     assert "<ul" in out and "<li" in out
     assert "<table" in out and "<th" in out and "<td" in out
     assert "<pre" in out and "print(&#x27;ok&#x27;)" in out
+
+
+def test_send_ollama_chat_offline_mocked(monkeypatch, tmp_path: Path) -> None:
+    game_dir = _setup_mock_game_dir(tmp_path)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    captured: dict = {}
+
+    def fake_urlopen(req, timeout_sec=90.0):
+        captured["url"] = req.full_url
+        captured["body"] = json.loads(req.data.decode("utf-8"))
+        return {
+            "message": {"role": "assistant", "content": "6 dùng Balance, Please."},
+            "prompt_eval_count": 40,
+            "eval_count": 12,
+        }
+
+    monkeypatch.setattr("core.autonomous.gemini_chat.urlopen_json_with_retry", fake_urlopen)
+    reply = send_gemini_chat(
+        [{"role": "user", "text": "Build 6"}],
+        model="ollama:r1999-bot [Local Offline]",
+        game_dir=game_dir,
+        use_db_context=True,
+    )
+    assert captured["url"] == "http://127.0.0.1:11434/api/chat"
+    assert captured["body"]["model"] == "r1999-bot"
+    assert "[Arcanist] 6" in captured["body"]["messages"][-1]["content"]
+    assert reply.model_id == "ollama:r1999-bot"
+    assert reply.total_tokens == 52

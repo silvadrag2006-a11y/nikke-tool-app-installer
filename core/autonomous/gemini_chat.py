@@ -46,6 +46,7 @@ CHAT_MODEL_OPTIONS: tuple[str, ...] = (
     "gemini-4-neon [Paid Tier 1+]",
     "gemini-4-argon [Paid Tier 1+]",
     "gemini-4-carbon [Paid Tier 1+]",
+    "ollama:r1999-bot [Local Offline]",
 )
 
 FALLBACK_CHAT_MODELS: tuple[str, ...] = (
@@ -61,16 +62,32 @@ def normalize_chat_model_choice(choice: str) -> str:
     return resolve_gemini_model(clean)
 
 
+def list_available_ollama_models(base_url: str = "http://127.0.0.1:11434") -> list[str]:
+    """Return installed local Ollama models prefixed with `ollama:`, or [] if Ollama is offline."""
+    try:
+        req = urllib.request.Request(f"{base_url.rstrip('/')}/api/tags", method="GET")
+        data = urlopen_json_with_retry(req, timeout_sec=2.0)
+        return [
+            f"ollama:{m['name']}"
+            for m in (data.get("models") or [])
+            if isinstance(m, dict) and m.get("name") and not str(m["name"]).startswith("models/")
+        ]
+    except Exception:
+        return []
+
+
 def list_available_gemini_models(timeout_sec: float = 15.0) -> list[str]:
-    """Query Gemini API `v1beta/models` for generateContent-capable models on the active key."""
+    """Query Gemini API `v1beta/models` + local Ollama models."""
+    out: list[str] = list(list_available_ollama_models())
     load_dotenv_if_present()
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
-        raise RuntimeError("Thiếu GEMINI_API_KEY trong file .env")
+        if out:
+            return out
+        raise RuntimeError("Thiếu GEMINI_API_KEY trong file .env (và chưa thấy Ollama chạy cục bộ)")
     url = f"https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key={api_key}"
     req = urllib.request.Request(url, method="GET")
     data = urlopen_json_with_retry(req, timeout_sec=timeout_sec)
-    out: list[str] = []
     for m in data.get("models") or []:
         methods = m.get("supportedGenerationMethods") or []
         if "generateContent" not in methods:
@@ -345,6 +362,54 @@ def _extract_http_error_detail(exc: urllib.error.HTTPError) -> str:
     return f"HTTP {exc.code}: {exc.reason}"
 
 
+def send_ollama_chat(
+    messages: list[dict[str, Any]],
+    model_name: str = "r1999-bot",
+    game_dir: Path | None = None,
+    use_db_context: bool = True,
+    base_url: str = "http://127.0.0.1:11434",
+    timeout_sec: float = 90.0,
+) -> ChatReply:
+    """Send multi-turn chat history to a local Ollama server with DB/Prydwen grounding."""
+    ollama_msgs: list[dict[str, str]] = [{"role": "system", "content": R1999_SYSTEM_INSTRUCTION}]
+    recent = messages[-16:]
+    for idx, m in enumerate(recent):
+        role = "assistant" if m.get("role") == "model" else "user"
+        txt = str(m.get("text", ""))
+        if idx == len(recent) - 1 and role == "user" and use_db_context and game_dir is not None:
+            ctx = build_r1999_context(txt, game_dir)
+            if ctx:
+                txt = f"{ctx}\n\n[CÂU HỎI]\n{txt}"
+        ollama_msgs.append({"role": role, "content": txt})
+
+    payload = {"model": model_name, "messages": ollama_msgs, "stream": False}
+    req = urllib.request.Request(
+        f"{base_url.rstrip('/')}/api/chat",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        resp = urlopen_json_with_retry(req, timeout_sec=timeout_sec)
+    except Exception as exc:
+        raise RuntimeError(
+            f"Không kết nối được Ollama tại {base_url} (model '{model_name}'). "
+            f"Hãy chắc chắn Ollama đang chạy và đã tạo model: {exc}"
+        ) from exc
+
+    msg = resp.get("message") or {}
+    reply_text = str(msg.get("content", "")).strip() or "(Không có nội dung phản hồi)"
+    pt = int(resp.get("prompt_eval_count", 0) or 0)
+    ot = int(resp.get("eval_count", 0) or 0)
+    return ChatReply(
+        text=reply_text,
+        model_id=f"ollama:{model_name}",
+        prompt_tokens=pt,
+        output_tokens=ot,
+        total_tokens=pt + ot,
+    )
+
+
 def send_gemini_chat(
     messages: list[dict[str, Any]],
     model: str = "gemini-2.5-flash",
@@ -353,13 +418,23 @@ def send_gemini_chat(
     use_web_search: bool = True,
     timeout_sec: float = 60.0,
 ) -> ChatReply:
-    """Send multi-turn chat history (with optional image/clip/file attachments) to Gemini API."""
+    """Send multi-turn chat history (with optional image/clip/file attachments) to Gemini API or local Ollama."""
+    primary_model = normalize_chat_model_choice(model)
+    if primary_model.lower().startswith("ollama:"):
+        ollama_name = primary_model.split(":", 1)[1].strip() or "r1999-bot"
+        return send_ollama_chat(
+            messages=messages,
+            model_name=ollama_name,
+            game_dir=game_dir,
+            use_db_context=use_db_context,
+            timeout_sec=max(timeout_sec, 90.0),
+        )
+
     load_dotenv_if_present()
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("Thiếu GEMINI_API_KEY trong file .env")
 
-    primary_model = normalize_chat_model_choice(model)
     contents: list[dict[str, Any]] = []
 
     recent = messages[-16:]
