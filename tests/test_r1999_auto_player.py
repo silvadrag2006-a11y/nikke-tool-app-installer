@@ -459,3 +459,16 @@ def test_unique_skill_ocr_marks_ultimate_and_phasegate_blocks_anim() -> None:
     dec = classify_screen_and_decide([((20, 20, 100, 50), "moxie", 0.90)], AutoPlayConfig(mode="bloodtithe"), 0, norm_bgr=frame)
     assert dec.screen_state == "battling_anim"
     assert dec.action == "wait"
+
+    from core.autonomous.auto_player import build_pre_action_thought
+    from core.autonomous.card_battle_ai import BloodtitheState
+
+    thought = build_pre_action_thought(
+        dec,
+        frame,
+        boxes,
+        bt_state=BloodtitheState(bloodtithe_points=32, max_bloodtithe=64),
+    )
+    assert "NHÌN THẤY:" in thought
+    assert "PHÂN TÍCH:" in thought
+    assert "KHUYẾN NGHỊ:" in thought

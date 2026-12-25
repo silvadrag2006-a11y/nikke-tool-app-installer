@@ -501,7 +501,7 @@ def classify_screen_and_decide(
                                     config.mode == "bloodtithe"
                                     and c.is_ultimate
                                     and bloodtithe_state is not None
-                                    and not bloodtithe_state.is_golden_window
+                                    and not (bloodtithe_state.ratio >= 0.85 and bloodtithe_state.buff_ready)
                                 )
                             ] or hand
                             alt = max(
@@ -562,6 +562,61 @@ def classify_screen_and_decide(
     return AutoPlayDecision("unknown", "wait", reason="Chưa nhận diện màn hình thao tác")
 
 
+def build_pre_action_thought(
+    decision: AutoPlayDecision,
+    norm_bgr: np.ndarray | None,
+    boxes: list[OcrBox],
+    bt_state: BloodtitheState | None = None,
+    intel_rules: BattleIntelRules | None = None,
+) -> str:
+    """Format a structured Pre-Action AI Thought trace (Perceive -> Analyze -> Recommend)."""
+    ts = time.strftime("%H:%M:%S")
+    lines = [f"━━━ [{ts}] Pha: {decision.screen_state.upper()} ━━━"]
+
+    # 1. Perceive
+    perceive_parts: list[str] = []
+    if bt_state is not None:
+        perceive_parts.append(f"Bloodtithe {bt_state.bloodtithe_points}/{bt_state.max_bloodtithe} ({int(bt_state.ratio * 100)}%)")
+    if norm_bgr is not None:
+        hp_r = estimate_team_hp_ratio(norm_bgr)
+        perceive_parts.append(f"Team HP ~{int(hp_r * 100)}%")
+        cards, _ = detect_hand_cards_with_xy(norm_bgr, ocr_boxes=boxes)
+        if cards:
+            c_desc = ", ".join(
+                f"#{c.slot_index + 1}:{c.character} {c.skill_id}({'ULT' if c.is_ultimate else f'{c.star_rank}★'}/{c.card_type})"
+                for c in cards[:6]
+            )
+            perceive_parts.append(f"Bài({len(cards)}): [{c_desc}]")
+        else:
+            perceive_parts.append("Bài: 0 (đang ẩn)")
+        de, da = detect_battlefield_targets(norm_bgr)
+        if de:
+            auras = [a for a in sense_unit_auras(norm_bgr, de, da) if a.side == "enemy"]
+            if auras:
+                a_desc = ", ".join(
+                    f"{a.afflatus}(B:{a.buff_count}/D:{a.debuff_count}{'/Khiên' if a.has_shield_or_counter else ''})"
+                    for a in auras[:3]
+                )
+                perceive_parts.append(f"Địch: [{a_desc}]")
+    lines.append("👁️ NHÌN THẤY: " + " | ".join(perceive_parts))
+
+    # 2. Analyze
+    notes: list[str] = []
+    if bt_state is not None:
+        if bt_state.ratio >= 0.85 and bt_state.buff_ready:
+            notes.append("Bloodtithe ĐẠT NGƯỠNG VÀNG -> xả Ultimate")
+        else:
+            notes.append("Bloodtithe chưa đủ ngưỡng vàng -> ưu tiên tích điểm/buff, giữ Ultimate")
+    if intel_rules and intel_rules.notes:
+        notes.extend(intel_rules.notes)
+    lines.append("🧠 PHÂN TÍCH: " + ("; ".join(notes) if notes else "Đánh giá theo Calculate/Proportion/Risk/Predict/Guess"))
+
+    # 3. Recommend
+    xy_txt = f" @ {decision.target_xy}" if decision.target_xy else ""
+    lines.append(f"🎯 KHUYẾN NGHỊ: {decision.action.upper()} '{decision.label or decision.screen_state}'{xy_txt} — {decision.reason}")
+    return "\n".join(lines)
+
+
 class Reverse1999AutoPlayer:
     """Background Auto-Play controller bound to an embedded or active Reverse: 1999 window."""
 
@@ -572,12 +627,14 @@ class Reverse1999AutoPlayer:
         on_log: Callable[[str, str], None] | None = None,
         on_status: Callable[[dict[str, Any]], None] | None = None,
         on_cursor: Callable[[int, int, str], None] | None = None,
+        on_thought: Callable[[str], None] | None = None,
     ) -> None:
         self.game_dir = Path(game_dir)
         self.hwnd_provider = hwnd_provider
         self.on_log = on_log
         self.on_status = on_status
         self.on_cursor = on_cursor
+        self.on_thought = on_thought
 
         self.config = AutoPlayConfig()
         self.safety_guard = SafetyGuard.from_file(self.game_dir / "safety_policy.json")
@@ -603,6 +660,10 @@ class Reverse1999AutoPlayer:
     def _emit_log(self, level: str, msg: str) -> None:
         if self.on_log is not None:
             self.on_log(level, msg)
+
+    def _emit_thought(self, text: str) -> None:
+        if self.on_thought is not None:
+            self.on_thought(text)
 
     def _emit_status(self, status: str | None = None) -> None:
         if status is not None:
@@ -687,6 +748,7 @@ class Reverse1999AutoPlayer:
         intel_rules = BattleIntelRules()
         avoid_modal_slots: set[int] = set()
         scrolled_intel_this_run = False
+        last_thought_sig = ""
 
         while not self._stop_ev.is_set():
             if self._pause_ev.is_set():
@@ -921,6 +983,19 @@ class Reverse1999AutoPlayer:
                     self._emit_status("IDLE")
                     self._emit_log("INFO", decision.reason)
                     break
+
+                thought_sig = f"{decision.screen_state}:{decision.action}:{decision.label}:{decision.target_xy}"
+                if thought_sig != last_thought_sig or decision.action in ("click", "drag"):
+                    self._emit_thought(
+                        build_pre_action_thought(
+                            decision,
+                            norm,
+                            boxes,
+                            bt_state=bt_state if self.config.mode == "bloodtithe" else None,
+                            intel_rules=intel_rules,
+                        )
+                    )
+                    last_thought_sig = thought_sig
 
                 if decision.action in ("click", "drag") and decision.target_xy is not None:
                     now = time.monotonic()

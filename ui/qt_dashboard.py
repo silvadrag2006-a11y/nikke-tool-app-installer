@@ -184,6 +184,7 @@ class Reverse1999StudioWindow(QMainWindow):
             hwnd_provider=lambda: self.embedder.embedded_hwnd,
             on_log=lambda lvl, msg: self._append_log(lvl, msg),
             on_status=lambda st: self._bridge.autoplay_status.emit(st),
+            on_thought=lambda txt: self.telemetry_queue.put(TelemetryEvent("THOUGHT", {"text": txt})),
         )
         self._explore_proc: subprocess.Popen[str] | None = None
         self._log_buffer: list[tuple[str, str, str]] = []
@@ -317,6 +318,7 @@ class Reverse1999StudioWindow(QMainWindow):
         self.right_tabs = QTabWidget()
         self.right_tabs.addTab(self._build_planner_tab(), "🎯 Build Plan")
         self.right_tabs.addTab(self._build_autoplay_tab(), "🤖 Auto Play")
+        self.right_tabs.addTab(self._build_thought_tab(), "🧠 AI Thought")
         self.right_tabs.addTab(self._build_rules_tab(), "📜 Logs")
         r_lay.addWidget(self.right_tabs, 1)
 
@@ -1550,6 +1552,33 @@ class Reverse1999StudioWindow(QMainWindow):
         self.ap_status_lbl.setText(f"Trạng thái: {status}  |  Lượt: {runs_done}/{max_runs}  |  Màn hình: {screen}")
         self.lbl_state.setText(f"Auto Play: {status}  |  Lượt: {runs_done}/{max_runs}  |  Screen: {screen}")
 
+    def _build_thought_tab(self) -> QWidget:
+        tab = QWidget()
+        lay = QVBoxLayout(tab)
+        lay.setContentsMargins(6, 6, 6, 6)
+        lay.setSpacing(6)
+
+        hdr = QHBoxLayout()
+        lbl = QLabel("SUY NGHĨ PRE-ACTION & KHUYẾN NGHỊ")
+        lbl.setObjectName("SectionTitle")
+        hdr.addWidget(lbl)
+        hdr.addStretch(1)
+        btn_clr = QPushButton("🧹 Xóa")
+        btn_clr.clicked.connect(lambda: self.thought_out.clear())
+        hdr.addWidget(btn_clr)
+        lay.addLayout(hdr)
+
+        self.thought_out = QTextEdit()
+        self.thought_out.setReadOnly(True)
+        self.thought_out.setPlaceholderText(
+            "Luồng suy nghĩ Pre-Action của AI sẽ hiển thị tại đây khi Auto Play chạy:\n"
+            "👁️ NHÌN THẤY (pha, bài, Bloodtithe, HP, Buff/Debuff)\n"
+            "🧠 PHÂN TÍCH (ràng buộc, rủi ro, dự đoán)\n"
+            "🎯 KHUYẾN NGHỊ (hành động được chọn & áp dụng)"
+        )
+        lay.addWidget(self.thought_out, 1)
+        return tab
+
     def _build_rules_tab(self) -> QWidget:
         tab = QWidget()
         lay = QVBoxLayout(tab)
@@ -2155,6 +2184,12 @@ class Reverse1999StudioWindow(QMainWindow):
                 self.lbl_state.setText(
                     f"State: {status}  |  Elapsed: {p.get('elapsed', 0.0):.1f}s  |  Rule: {p.get('last_action', '-')}"
                 )
+            elif ev.kind == "THOUGHT":
+                txt = str(ev.payload.get("text", "")).strip()
+                if txt and hasattr(self, "thought_out"):
+                    self.thought_out.append(txt)
+                    sb = self.thought_out.verticalScrollBar()
+                    sb.setValue(sb.maximum())
             elif ev.kind == "LOG":
                 p = ev.payload
                 line_txt = f"[{p.get('time', '')}] [{p.get('level', 'INFO')}] {p.get('message', '')}"
