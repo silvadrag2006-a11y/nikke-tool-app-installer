@@ -32,8 +32,8 @@ DEFAULT_CARD_SLOTS_1280: tuple[tuple[int, int], ...] = (
     (830, 610),
     (920, 610),
 )
-ENEMY_TARGET_POINTS_1280: tuple[tuple[int, int], ...] = ((380, 320), (500, 300), (260, 340))
-ALLY_TARGET_POINTS_1280: tuple[tuple[int, int], ...] = ((540, 365), (350, 365), (730, 365), (920, 365))
+ENEMY_TARGET_POINTS_1280: tuple[tuple[int, int], ...] = ((215, 415), (105, 340), (285, 420), (160, 410))
+ALLY_TARGET_POINTS_1280: tuple[tuple[int, int], ...] = ((595, 385), (695, 420), (745, 420), (815, 420))
 TARGET_PROMPT_KEYWORDS = (
     "select a skill target",
     "skill target",
@@ -493,6 +493,8 @@ class Reverse1999AutoPlayer:
         prev_full_small: np.ndarray | None = None
         pending_target_side: str | None = None
         target_retry_idx = 0
+        card_stuck_count = 0
+        last_card_label = ""
         unknown_streak = 0
         stuck_clicks = 0
         vlm_provider: Any = None
@@ -530,29 +532,48 @@ class Reverse1999AutoPlayer:
                     bloodtithe_state=bt_state,
                 )
 
-                # If we just clicked a card and the hand bar didn't change, the game is likely waiting for a target click
+                # If we just clicked a card and the hand bar didn't change, try target clicks or rotate card slot
                 cur_hand_crop = norm[550:690, 420:980]
+                hand_unchanged = (
+                    prev_hand_crop is not None
+                    and frame_diff_ratio(prev_hand_crop, cur_hand_crop) < 0.025
+                )
+                if not hand_unchanged:
+                    target_retry_idx = 0
+                    card_stuck_count = 0
+
                 if (
                     pending_target_side is not None
                     and decision.screen_state == "combat"
                     and decision.label.startswith("CardSlot-")
-                    and prev_hand_crop is not None
-                    and frame_diff_ratio(prev_hand_crop, cur_hand_crop) < 0.025
+                    and hand_unchanged
                 ):
-                    use_ally = (pending_target_side == "ally") ^ (target_retry_idx >= 3)
-                    pts = ALLY_TARGET_POINTS_1280 if use_ally else ENEMY_TARGET_POINTS_1280
-                    txy = pts[target_retry_idx % len(pts)]
-                    side_lbl = "ally" if use_ally else "enemy"
-                    decision = AutoPlayDecision(
-                        "combat_target",
-                        "click",
-                        target_xy=txy,
-                        label=f"Target-{side_lbl}",
-                        reason="Thẻ chưa tiêu thụ — tự động chọn mục tiêu trên sân",
-                    )
-                    target_retry_idx += 1
-                elif decision.screen_state != "combat_target":
-                    target_retry_idx = 0
+                    card_stuck_count += 1
+                    if card_stuck_count >= 3 and last_card_label == decision.label:
+                        # Rotate to a different card slot so we never loop forever on one unplayable slot
+                        alt_idx = (card_stuck_count % 4)
+                        alt_xy = DEFAULT_CARD_SLOTS_1280[alt_idx]
+                        decision = AutoPlayDecision(
+                            "combat",
+                            "click",
+                            target_xy=alt_xy,
+                            label=f"CardSlot-{alt_idx + 1}",
+                            reason=f"Đổi sang thẻ #{alt_idx + 1} (tránh kẹt {last_card_label})",
+                            target_hint="enemy",
+                        )
+                    else:
+                        use_ally = (pending_target_side == "ally") ^ (target_retry_idx >= 3)
+                        pts = ALLY_TARGET_POINTS_1280 if use_ally else ENEMY_TARGET_POINTS_1280
+                        txy = pts[target_retry_idx % len(pts)]
+                        side_lbl = "ally" if use_ally else "enemy"
+                        decision = AutoPlayDecision(
+                            "combat_target",
+                            "click",
+                            target_xy=txy,
+                            label=f"Target-{side_lbl}",
+                            reason=f"Thẻ chưa tiêu thụ — chọn mục tiêu #{(target_retry_idx % len(pts)) + 1}",
+                        )
+                        target_retry_idx += 1
 
                 # Detect if previous click didn't change the screen at all (stuck on an unknown modal)
                 cur_full_small = cv2.resize(norm, (320, 180), interpolation=cv2.INTER_AREA)
@@ -686,10 +707,12 @@ class Reverse1999AutoPlayer:
                                 bt_state.buff_ready = False
                         if decision.label.startswith("CardSlot-"):
                             pending_target_side = decision.target_hint or "enemy"
+                            last_card_label = decision.label
                             prev_hand_crop = cur_hand_crop.copy()
                         else:
                             pending_target_side = None
-                            prev_hand_crop = None
+                            if decision.screen_state != "combat_target":
+                                prev_hand_crop = None
 
                 self._emit_status()
             except Exception as exc:
