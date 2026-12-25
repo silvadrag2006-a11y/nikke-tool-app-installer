@@ -456,6 +456,10 @@ class Reverse1999StudioWindow(QMainWindow):
         btn_sync_pw.setToolTip("Cào dữ liệu nhân vật & skill mới nhất từ Prydwen.gg đang mở vào DB cục bộ")
         btn_sync_pw.clicked.connect(self._sync_prydwen_from_webview)
         url_row.addWidget(btn_sync_pw)
+        btn_sync_guides = QPushButton("📚 Sync Guides")
+        btn_sync_guides.setToolTip("Cào toàn bộ bài hướng dẫn gameplay A-Z & hình ảnh từ Prydwen /re1999/guides")
+        btn_sync_guides.clicked.connect(self._sync_prydwen_guides_from_webview)
+        url_row.addWidget(btn_sync_guides)
         bl.addLayout(url_row)
         lay.addWidget(bar)
 
@@ -1203,6 +1207,173 @@ class Reverse1999StudioWindow(QMainWindow):
                 self._append_log("WARN", f"Sync Prydwen lỗi: {exc}")
 
         self.web_view.page().runJavaScript(js_list, _on_list_done)
+
+    def _sync_prydwen_guides_from_webview(self) -> None:
+        if self.web_view is None:
+            self._append_log("WARN", "Cần PySide6 WebEngine để Sync Guides trực tiếp.")
+            return
+        if getattr(self, "_prydwen_sync_running", False):
+            self._append_log("INFO", "Đang có tiến trình Sync Prydwen chạy, vui lòng đợi hoàn tất...")
+            return
+        cur_url = self.web_view.url().toString()
+        if "prydwen.gg/re1999/guides" not in cur_url:
+            self.web_view.setUrl(QUrl("https://www.prydwen.gg/re1999/guides"))
+            self._append_log("INFO", "Đang mở Prydwen Guides... hãy bấm lại '📚 Sync Guides' sau khi trang tải xong.")
+            return
+
+        self._prydwen_sync_running = True
+        self._append_log("INFO", "Prydwen Guides: đang lấy danh sách toàn bộ bài hướng dẫn A-Z...")
+
+        js_links = """
+        (() => {
+            const links = Array.from(document.querySelectorAll('a[href*="/re1999/guides/"]'));
+            const seen = new Set();
+            const out = [];
+            for (const a of links) {
+                const href = a.getAttribute('href') || '';
+                const slug = (href.split('/re1999/guides/')[1] || '').replace(/\\/+$/, '').split('?')[0];
+                if (!slug || seen.has(slug)) continue;
+                seen.add(slug);
+                out.push({slug, title: (a.innerText || slug).trim(), url: a.href});
+            }
+            return JSON.stringify(out);
+        })();
+        """
+
+        def _on_links_done(raw: Any) -> None:
+            try:
+                from core.autonomous.prydwen_sync import (
+                    PrydwenGuidesStore,
+                    download_prydwen_image,
+                    parse_prydwen_guide_dom,
+                )
+
+                items = json.loads(str(raw or "[]"))
+                slugs = [str(x.get("slug", "")).strip() for x in items if x.get("slug")]
+                if not slugs:
+                    self._prydwen_sync_running = False
+                    self._append_log("WARN", "Prydwen Guides: chưa thấy link guide nào trên trang.")
+                    return
+
+                store = PrydwenGuidesStore(ROOT_DIR / "games" / "reverse_1999" / "knowledge" / "prydwen_guides.json")
+                assets_root = ROOT_DIR / "datasets" / "cv_classifier" / "prydwen_guides"
+                total = len(slugs)
+                batch_size = 3
+                state = {"idx": 0, "saved_guides": 0, "saved_imgs": 0}
+                self._append_log("INFO", f"Prydwen Guides: bắt đầu cào {total} bài hướng dẫn & hình ảnh...")
+
+                def _next_batch() -> None:
+                    if not getattr(self, "_prydwen_sync_running", False):
+                        return
+                    start = state["idx"]
+                    if start >= total:
+                        self._prydwen_sync_running = False
+                        self._append_log(
+                            "INFO",
+                            f"Prydwen Guides HOÀN TẤT: {state['saved_guides']}/{total} bài, "
+                            f"{state['saved_imgs']} ảnh -> datasets/cv_classifier/prydwen_guides/",
+                        )
+                        return
+
+                    batch_slugs = slugs[start : start + batch_size]
+                    state["idx"] = start + len(batch_slugs)
+                    js_fetch = f"""
+                    (() => {{
+                        window.__r1999Guides = {{done: false, items: []}};
+                        const slugs = {json.dumps(batch_slugs)};
+                        const parseGuide = (html, slug) => {{
+                            const doc = new DOMParser().parseFromString(html, 'text/html');
+                            const mainEl = doc.querySelector('main, article, .content') || doc.body;
+                            const h1 = doc.querySelector('h1');
+                            const title = (h1 ? h1.textContent : slug).trim();
+                            const sections = [];
+                            const blocks = Array.from(mainEl.querySelectorAll('h2, h3, p, li, .guide-section'));
+                            let curHeading = 'Overview';
+                            let buf = [];
+                            for (const el of blocks) {{
+                                const tag = el.tagName.toLowerCase();
+                                const txt = (el.innerText || el.textContent || '').replace(/\\s+/g, ' ').trim();
+                                if (!txt) continue;
+                                if (tag === 'h2' || tag === 'h3') {{
+                                    if (buf.length) {{
+                                        sections.push({{heading: curHeading, text: buf.join(' ')}});
+                                        buf = [];
+                                    }}
+                                    curHeading = txt;
+                                }} else {{
+                                    buf.push(txt);
+                                }}
+                            }}
+                            if (buf.length) sections.push({{heading: curHeading, text: buf.join(' ')}});
+                            const image_urls = [];
+                            for (const im of Array.from(mainEl.querySelectorAll('img'))) {{
+                                const s = im.currentSrc || im.getAttribute('src') || im.getAttribute('data-src') || '';
+                                if (s && !s.startsWith('data:image/svg') && !/logo|discord|kofi|twitter|youtube/i.test(s)) {{
+                                    image_urls.push(s);
+                                }}
+                            }}
+                            return {{slug, title, sections, image_urls}};
+                        }};
+                        Promise.all(slugs.map(async (slug) => {{
+                            try {{
+                                const r = await fetch('/re1999/guides/' + slug, {{credentials: 'include'}});
+                                if (!r.ok) return {{slug, ok: false}};
+                                const html = await r.text();
+                                return {{slug, ok: true, domObj: parseGuide(html, slug)}};
+                            }} catch (e) {{
+                                return {{slug, ok: false}};
+                            }}
+                        }})).then((items) => {{
+                            window.__r1999Guides = {{done: true, items}};
+                        }});
+                    }})();
+                    """
+                    self.web_view.page().runJavaScript(js_fetch)
+                    QTimer.singleShot(250, _poll_batch)
+
+                def _poll_batch() -> None:
+                    self.web_view.page().runJavaScript(
+                        "JSON.stringify(window.__r1999Guides || {done: false})",
+                        _on_polled,
+                    )
+
+                def _on_polled(raw_b: Any) -> None:
+                    try:
+                        res = json.loads(str(raw_b or "{}"))
+                    except Exception:
+                        res = {}
+                    if not res.get("done"):
+                        QTimer.singleShot(250, _poll_batch)
+                        return
+
+                    parsed_list: list[dict[str, Any]] = []
+                    for item in res.get("items") or []:
+                        if not item.get("ok"):
+                            continue
+                        g = parse_prydwen_guide_dom(item.get("domObj") or {}, fallback_slug=str(item.get("slug", "")))
+                        if g is None:
+                            continue
+                        g_dir = assets_root / g["slug"]
+                        local_imgs: list[str] = []
+                        for i_idx, img_u in enumerate(g.get("image_urls") or [], start=1):
+                            dest = g_dir / f"img_{i_idx:02d}.png"
+                            if dest.exists() or download_prydwen_image(img_u, dest) is not None:
+                                local_imgs.append(str(dest))
+                                state["saved_imgs"] += 1
+                        g["local_images"] = local_imgs
+                        parsed_list.append(g)
+
+                    if parsed_list:
+                        state["saved_guides"] += store.save_guides(parsed_list)
+                    self._append_log("INFO", f"Prydwen Guides: {state['idx']}/{total} bài (đã tải {state['saved_imgs']} ảnh)...")
+                    QTimer.singleShot(80, _next_batch)
+
+                _next_batch()
+            except Exception as exc:
+                self._prydwen_sync_running = False
+                self._append_log("WARN", f"Sync Guides lỗi: {exc}")
+
+        self.web_view.page().runJavaScript(js_links, _on_links_done)
 
     def _learn_from_video_or_youtube(self) -> None:
         choice, ok = QInputDialog.getItem(

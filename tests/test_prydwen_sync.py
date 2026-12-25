@@ -12,9 +12,11 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from core.autonomous.prydwen_sync import (
+    PrydwenGuidesStore,
     _extract_image_url,
     parse_prydwen_character_detail,
     parse_prydwen_dom_character,
+    parse_prydwen_guide_dom,
     save_prydwen_image_data_url,
 )
 
@@ -84,6 +86,22 @@ def test_parse_prydwen_character_detail_and_image_urls(tmp_path: Path) -> None:
     assert dom_char is not None
     assert dom_char["portrait_url"] == "https://www.prydwen.gg/static/nautika.png"
     assert len(dom_char["skills"]) == 1
+
+
+def test_parse_and_store_prydwen_guides(tmp_path: Path) -> None:
+    guide = parse_prydwen_guide_dom(
+        {
+            "slug": "beginner-guide",
+            "title": "Beginner guide",
+            "sections": [{"heading": "Combat Basics", "text": "Use AP wisely and merge incantations."}],
+            "image_urls": ["/static/guide_ui.png", "https://www.prydwen.gg/re1999/guides/x"],
+        }
+    )
+    assert guide is not None
+    assert guide["image_urls"] == ["https://www.prydwen.gg/static/guide_ui.png"]
+    store = PrydwenGuidesStore(tmp_path / "prydwen_guides.json")
+    assert store.save_guides([guide]) == 1
+    assert "beginner-guide" in store._data["guides"]
 
     # Test DataURL decoding to PNG
     buf = io.BytesIO()

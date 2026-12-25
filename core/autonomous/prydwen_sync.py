@@ -301,6 +301,70 @@ def parse_prydwen_dom_character(dom_obj: dict[str, Any], fallback_slug: str = ""
     }
 
 
+def parse_prydwen_guide_dom(dom_obj: dict[str, Any], fallback_slug: str = "") -> dict[str, Any] | None:
+    """Normalize a Prydwen `/re1999/guides/<slug>` page into structured sections and image URLs."""
+    title = re.sub(r"\s+", " ", str(dom_obj.get("title") or fallback_slug)).strip()
+    if not title:
+        return None
+    slug = str(dom_obj.get("slug") or fallback_slug or re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-"))
+    sections: list[dict[str, str]] = []
+    for sec in dom_obj.get("sections") or []:
+        if not isinstance(sec, dict):
+            continue
+        heading = re.sub(r"\s+", " ", str(sec.get("heading") or "")).strip()
+        text = re.sub(r"\s+", " ", str(sec.get("text") or "")).strip()
+        if text or heading:
+            sections.append({"heading": heading, "text": text})
+    img_urls: list[str] = []
+    seen_u: set[str] = set()
+    for raw_u in dom_obj.get("image_urls") or []:
+        u = _extract_image_url(raw_u)
+        if u and u not in seen_u:
+            seen_u.add(u)
+            img_urls.append(u)
+    return {
+        "slug": slug,
+        "title": title,
+        "url": str(dom_obj.get("url") or f"https://www.prydwen.gg/re1999/guides/{slug}"),
+        "sections": sections,
+        "image_urls": img_urls,
+        "local_images": [str(x) for x in (dom_obj.get("local_images") or [])],
+    }
+
+
+class PrydwenGuidesStore:
+    """JSON-backed local mirror of Prydwen.gg Reverse: 1999 gameplay guides & images."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = Path(path)
+        self._data: dict[str, Any] = self._load()
+
+    def _load(self) -> dict[str, Any]:
+        if self.path.exists():
+            try:
+                raw = json.loads(self.path.read_text(encoding="utf-8-sig"))
+                if isinstance(raw, dict) and isinstance(raw.get("guides"), dict):
+                    return raw
+            except Exception:
+                pass
+        return {"source": "https://www.prydwen.gg/re1999/guides", "guides": {}}
+
+    def save_guides(self, entries: list[dict[str, Any]]) -> int:
+        guides = self._data.setdefault("guides", {})
+        count = 0
+        for e in entries:
+            slug = str(e.get("slug", "")).strip()
+            if not slug:
+                continue
+            guides[slug] = e
+            count += 1
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self._data, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(tmp, self.path)
+        return count
+
+
 class PrydwenKnowledgeStore:
     """JSON-backed local mirror of Prydwen.gg Reverse: 1999 character & skill data."""
 
