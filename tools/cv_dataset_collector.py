@@ -167,7 +167,11 @@ def extract_frames_from_video(
 
         tmp_dir = Path(tempfile.mkdtemp(prefix="r1999_vid_"))
         out_tmpl = str(tmp_dir / "video.%(ext)s")
-        cmd = ["yt-dlp", "-f", "best[height<=720][ext=mp4]/best[height<=720]", "-o", out_tmpl, video_source]
+        cmd = ["yt-dlp", "-f", "b[height<=720]/bv*[height<=720]/b", "-o", out_tmpl]
+        node_bin = shutil.which("node")
+        if node_bin:
+            cmd.extend(["--js-runtimes", f"node:{node_bin}", "--remote-components", "ejs:github"])
+        cmd.append(video_source)
         subprocess.run(cmd, check=True)
         files = list(tmp_dir.glob("video.*"))
         if not files:
