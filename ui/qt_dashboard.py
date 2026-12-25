@@ -278,6 +278,11 @@ class Reverse1999StudioWindow(QMainWindow):
         self.btn_rec_dir.clicked.connect(self._choose_recordings_dir)
         rib_lay.addWidget(self.btn_rec_dir)
 
+        self.btn_snap_git = QPushButton("📸 Snap→Git")
+        self.btn_snap_git.setToolTip("Chụp cửa sổ game, phân tích đặt tên thông minh, push GitHub & dọn bản local")
+        self.btn_snap_git.clicked.connect(self._capture_smart_snapshot)
+        rib_lay.addWidget(self.btn_snap_git)
+
         self.btn_f8 = QPushButton("⛔ F8 STOP")
         self.btn_f8.setObjectName("DangerButton")
         self.btn_f8.clicked.connect(self._emergency_stop_all)
@@ -2718,6 +2723,28 @@ class Reverse1999StudioWindow(QMainWindow):
         prefs.write_text(json.dumps({"output_dir": chosen}, ensure_ascii=False, indent=2), encoding="utf-8")
         self.btn_clips.setToolTip(f"Mở thư mục lưu video: {chosen}")
         self._append_log("INFO", f"Đã đổi thư mục lưu video -> {chosen}")
+
+    def _capture_smart_snapshot(self) -> None:
+        hwnd = self.embedder.embedded_hwnd
+        if not hwnd:
+            self._append_log("WARN", "Chưa nhúng cửa sổ game để chụp Snapshot.")
+            return
+        from core.capture.recorder import _capture_hwnd_bgra
+
+        bgra = _capture_hwnd_bgra(hwnd)
+        if bgra is None:
+            self._append_log("WARN", "Không chụp được khung hình cửa sổ game.")
+            return
+        frame_bgr = bgra[:, :, :3].copy()
+        self._append_log("INFO", "📸 Đang phân tích ngữ cảnh & đẩy Snapshot lên GitHub...")
+
+        def _worker() -> None:
+            from core.autonomous.smart_snapshot import capture_and_archive_snapshot
+
+            res = capture_and_archive_snapshot(frame_bgr, ROOT_DIR, push_git=True, cleanup_local=True)
+            self._append_log("INFO" if res.ok else "ERROR", f"📸 Snapshot [{res.phase}]: {res.message}")
+
+        threading.Thread(target=_worker, daemon=True).start()
 
     def _open_recordings_dir(self) -> None:
         rec_dir = self._get_recordings_dir()
