@@ -24,3 +24,14 @@ models/*.gguf
 models/*.bin
 models/*.safetensors
 models/*.zip
+
+# Local CV Classifier working datasets (keep archive/ & cv_dataset.zip)
+datasets/cv_classifier/prydwen_assets/
+datasets/cv_classifier/prydwen_guides/
+datasets/cv_classifier/m9a_assets/
+datasets/cv_classifier/cleaned/
+datasets/cv_classifier/prepared/
+datasets/cv_classifier/screens/
+datasets/cv_classifier/cards/
+datasets/cv_classifier/unknown_crops/
+datasets/cv_classifier/known_crops/
