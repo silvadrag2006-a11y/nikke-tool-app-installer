@@ -37,7 +37,7 @@ def test_build_vocabulary_and_fuzzy_fix_pdf_sample() -> None:
 def test_prefilter_and_batch_clean_and_sft_export(tmp_path: Path) -> None:
     long_ok = (
         "In this Limbow showcase we use Nautika and Semmelweis in a Bloodtithe team "
-        "to clear Reveries in the Rain with high Moxie and Psychub optimization."
+        "to clear Reveries in the Rain with high Moxie and Psychub optimization and full rotation analysis for every turn."
     )
     rows = [
         {"title": "Empty", "url": "u1", "transcript": "   [Music]  "},

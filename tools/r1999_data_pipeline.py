@@ -156,41 +156,100 @@ def export_sft_jsonl(
     knowledge_dir: Path,
     output_jsonl: Path,
 ) -> int:
-    """Export Prydwen skills, Kornblume arcanists, and cleaned transcripts to SFT JSONL."""
-    records: list[dict[str, Any]] = []
-    sys_msg = "Bạn là trợ lý chiến thuật chuyên sâu về game Reverse: 1999."
+    """Export clean Vietnamese Q&A (Kornblume, Bloodtithe, Prydwen) + cleaned transcripts to SFT JSONL."""
+    from core.autonomous.transcript_cleaner import strip_caption_noise
 
-    prydwen_path = knowledge_dir / "prydwen_skills.json"
-    if prydwen_path.exists():
-        raw = json.loads(prydwen_path.read_text(encoding="utf-8-sig"))
-        for c in (raw.get("characters") or {}).values():
-            name = c.get("name", "Unknown")
+    records: list[dict[str, Any]] = []
+    sys_msg = "Bạn là trợ lý chiến thuật chuyên sâu về game Reverse: 1999. Trả lời tiếng Việt rõ ràng, chính xác."
+
+    # 1. Kornblume Arcanists -> clean Vietnamese Insight & Afflatus Q&A
+    korn_path = knowledge_dir / "kornblume" / "arcanists.json"
+    if korn_path.exists():
+        for a in json.loads(korn_path.read_text(encoding="utf-8-sig")):
+            name = str(a.get("Name", "")).strip()
+            if not name:
+                continue
+            rarity = a.get("Rarity", "?")
+            aff = a.get("Afflatus", "?")
+            ins_lines = []
+            for ins in a.get("Insight", []) or []:
+                mats = ", ".join(f"{m} x{q}" for m, q in zip(ins.get("Material", []), ins.get("Quantity", [])))
+                ins_lines.append(f"- **Insight {ins.get('Id')}:** {mats}")
+            ans = f"**{name}** là Arcanist **{rarity}★** hệ **{aff}**.\n" + ("\n".join(ins_lines) if ins_lines else "")
             records.append(
                 {
                     "messages": [
                         {"role": "system", "content": sys_msg},
-                        {"role": "user", "content": f"Tổng hợp thông tin, vai trò và bộ kỹ năng của nhân vật {name}."},
-                        {"role": "assistant", "content": json.dumps(c, ensure_ascii=False)},
+                        {"role": "user", "content": f"Cho biết hệ (Afflatus), độ hiếm và nguyên liệu nâng Insight của {name}."},
+                        {"role": "assistant", "content": ans.strip()},
                     ]
                 }
             )
 
+    # 2. Bloodtithe archetype & team rotation Q&A
+    bt_path = knowledge_dir / "bloodtithe_skills.json"
+    if bt_path.exists():
+        bt_ans = (
+            "**Đội hình Bloodtithe chuẩn (Nautika – Semmelweis – Sentinel – Rubuska):**\n"
+            "- **Cơ chế chung:** Tự rút HP chủ động để nạp thanh **Blood Chalice** (tối đa 64 điểm), giữ Ulti của **Nautika** đến thời điểm vàng (`>= 54/64` điểm + có Buff/Array) mới xả.\n"
+            "- **Nautika (6★ Spirit - Carry):** Sát thương scale theo Max HP; S2 (`Blood Channel`) tự rút HP nạp Huyết Tế; Ulti xả nuke cực lớn theo điểm Bloodtithe.\n"
+            "- **Semmelweis (6★ Mineral - Enabler):** S2 (`Blood Pact Buff`) trừ HP đội để buff & nạp +12 Huyết Tế; Ulti bật Array `Bloody Field`.\n"
+            "- **Sentinel (6★ Mineral - Sub-DPS/Enabler):** S1 `[Retribution]` & S2 `[Fresh Wound]` nạp Huyết Tế và hưởng lợi khi đồng đội mất HP.\n"
+            "- **Rubuska (6★ Mineral - Sustain/Healer):** Hồi máu theo % Max HP mà không tạo khiên dày cản nạp Bloodtithe; chỉ ưu tiên heal khi HP < 45% hoặc giữ nhịp sống an toàn."
+        )
+        for q in (
+            "Giải thích ngắn gọn rotation team Bloodtithe (Nautika, Semmelweis, Sentinel, Rubuska).",
+            "Cơ chế Bloodtithe và cách căn thời điểm xả Ultimate của Nautika?",
+            "Vai trò của Semmelweis, Sentinel và Rubuska trong đội hình Bloodtithe là gì?",
+        ):
+            records.append(
+                {
+                    "messages": [
+                        {"role": "system", "content": sys_msg},
+                        {"role": "user", "content": q},
+                        {"role": "assistant", "content": bt_ans},
+                    ]
+                }
+            )
+
+    # 3. Meta teams seed
+    meta_path = knowledge_dir / "meta_teams_seed.json"
+    if meta_path.exists():
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8-sig"))
+            for t in meta.get("teams", []) if isinstance(meta, dict) else meta:
+                tname = t.get("name", "Team")
+                core = ", ".join(t.get("core", []))
+                notes = t.get("notes", "")
+                records.append(
+                    {
+                        "messages": [
+                            {"role": "system", "content": sys_msg},
+                            {"role": "user", "content": f"Gợi ý đội hình {tname} trong Reverse: 1999."},
+                            {"role": "assistant", "content": f"**{tname}**: Khung chính gồm **{core}**. {notes}".strip()},
+                        ]
+                    }
+                )
+        except Exception:
+            pass
+
+    # 4. Cleaned YouTube commentary (stripped of >> and [music])
     cleaned_csv = knowledge_dir / "datasets" / "re1999_videos_cleaned.csv"
     if not cleaned_csv.exists():
         cleaned_csv = knowledge_dir / "re1999_videos_cleaned.csv"
     if cleaned_csv.exists():
         with cleaned_csv.open(mode="r", encoding="utf-8-sig", newline="") as f:
             for row in csv.DictReader(f):
-                txt = (row.get("transcript_cleaned") or "").strip()
-                if not txt:
+                txt = strip_caption_noise(row.get("transcript_cleaned") or "")
+                if len(txt) < 180:
                     continue
                 title = row.get("title") or "Gameplay"
                 records.append(
                     {
                         "messages": [
                             {"role": "system", "content": sys_msg},
-                            {"role": "user", "content": f"Phân tích chiến thuật trong video: {title}"},
-                            {"role": "assistant", "content": txt},
+                            {"role": "user", "content": f"Tóm tắt nội dung gameplay Reverse: 1999 từ video: {title}"},
+                            {"role": "assistant", "content": txt[:2200]},
                         ]
                     }
                 )

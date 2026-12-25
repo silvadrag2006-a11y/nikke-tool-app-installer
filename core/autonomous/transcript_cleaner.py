@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import html
 import json
 import os
 import re
@@ -68,6 +69,17 @@ NOISE_ONLY_RE = re.compile(
     r"^[\s\[\]().,!?-]*(\[?(music|applause|laughter|silence)\]?[\s\[\]().,!?-]*)+$",
     re.IGNORECASE,
 )
+INLINE_NOISE_RE = re.compile(
+    r"(?:>>+|<<+|\[(?:music|applause|laughter|silence|inaudible|cheering)\])",
+    re.IGNORECASE,
+)
+
+
+def strip_caption_noise(text: str) -> str:
+    """Unescape HTML entities and remove >> / [music] caption markers."""
+    unescaped = html.unescape(text or "")
+    cleaned = INLINE_NOISE_RE.sub(" ", unescaped)
+    return re.sub(r"\s+", " ", cleaned).strip()
 
 _WORKER_VOCAB_MAP: dict[str, str] = {}
 _WORKER_VOCAB_LOWER: list[str] = []
@@ -131,7 +143,7 @@ def prefilter_rows(
     stats: Counter[str] = Counter()
 
     for idx, row in enumerate(rows):
-        raw_text = (row.get(transcript_col) or "").strip()
+        raw_text = strip_caption_noise(row.get(transcript_col) or "")
         video_id = (row.get(id_col) or "").strip()
         row_ref = video_id or str(row.get("title") or f"row_{idx}")
         reason: str | None = None
@@ -285,7 +297,7 @@ def process_csv_batch(
         w.writerows(rejected_rows)
 
     vocab_map, vocab_lower = build_vocabulary(prydwen_json, kornblume_arcanists_json)
-    texts = [(r.get(transcript_col, "") or "") for r in kept_rows]
+    texts = [strip_caption_noise(r.get(transcript_col, "") or "") for r in kept_rows]
     if workers > 1 and len(texts) >= 20:
         with Pool(processes=workers, initializer=_init_worker, initargs=(vocab_map, vocab_lower, threshold)) as pool:
             cleaned_results = list(pool.imap(_worker_clean, texts, chunksize=8))
